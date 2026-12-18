@@ -1,0 +1,258 @@
+<!-- ================= HALAMAN: HISTORY ================= -->
+<div id="page-History" class="page-section">
+  <div class="card-container-erp">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <h3 style="margin: 0; color: #333;"><i class="fi fi-rr-time-past"></i> Log Aktivitas Sistem</h3>
+        <p style="margin: 4px 0 0 0; font-size: 12px; color: #6c757d;">
+          Menampilkan log bulan berjalan. Arsip 3 bulan sebelumnya dapat diunduh ke Excel/Sheet (Log > 3 bulan dihapus otomatis).
+        </p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="limit-tampil-history" style="font-size: 14px; color: #495057; font-weight: 500;">Tampilkan:</label>
+        <select id="limit-tampil-history" onchange="gantiLimitHistory()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="all">Semua</option>
+        </select>
+        <span style="font-size: 14px; color: #6c757d;" id="info-total-history"></span>
+      </div>
+    </div>
+
+    <!-- BARIS 3 TOMBOL DOWNLOAD ARSIP BULANAN (MAKSIMAL 3 BULAN SEBELUMNYA) -->
+    <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 10px 14px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div style="font-size: 12.5px; font-weight: bold; color: #495057; display: flex; align-items: center; gap: 6px;">
+        <i class="fi fi-rr-file-spreadsheet" style="color: #198754; font-size: 15px;"></i>
+        <span>Unduh Arsip Bulanan (Excel / Sheet):</span>
+      </div>
+      <div id="container-btn-arsip-history" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <!-- 3 Tombol Bulan otomatis di-render oleh JavaScript -->
+      </div>
+    </div>
+    
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+      <table class="tabel-erp">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama User</th>
+            <th>Role</th>
+            <th>Tanggal & Waktu</th>
+            <th>Perubahan (Catatan)</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-history">
+          <tr><td colspan="5" style="text-align:center;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination-container-history" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= SCRIPT KHUSUS HISTORY ================= -->
+<script>
+  var allHistoryRawList = [];
+  var dataHistoryList = [];
+  var currentPageHistory = 1;
+
+  var namaBulanIndoHistory = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
+
+  function initHistory() { 
+    muatDataHistory(); 
+  }
+
+  function muatDataHistory() {
+    var tbody = document.getElementById('tabel-body-history');
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat data dari Google Sheet...</td></tr>';
+    google.script.run
+      .withSuccessHandler(function(data) {
+        allHistoryRawList = (data && data.length > 0) ? data.slice().reverse() : [];
+        
+        // Filter tabel utama untuk menampilkan log bulan berjalan
+        var now = new Date();
+        var currentYm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        
+        dataHistoryList = allHistoryRawList.filter(function(row) {
+          var tgl = (row[2] || '').toString().trim();
+          return tgl.indexOf(currentYm) === 0;
+        });
+
+        renderTombolArsipBulanan();
+        renderTabelHistory();
+      })
+      .withFailureHandler(function(error) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Gagal memuat data: ' + error.message + '</td></tr>';
+      })
+      .getHistoryData();
+  }
+
+  // Render 3 Tombol untuk 3 Bulan Sebelum Bulan Berjalan
+  function renderTombolArsipBulanan() {
+    var container = document.getElementById('container-btn-arsip-history');
+    if (!container) return;
+    container.innerHTML = '';
+
+    var now = new Date();
+    for (var m = 1; m <= 3; m++) {
+      var targetDate = new Date(now.getFullYear(), now.getMonth() - m, 1);
+      var yyyy = targetDate.getFullYear();
+      var mmNum = targetDate.getMonth();
+      var mmStr = String(mmNum + 1).padStart(2, '0');
+      var ymKey = yyyy + '-' + mmStr;
+      var labelBulan = namaBulanIndoHistory[mmNum] + ' ' + yyyy;
+
+      // Hitung jumlah log pada bulan tersebut
+      var countBulan = allHistoryRawList.filter(function(row) {
+        return (row[2] || '').toString().trim().indexOf(ymKey) === 0;
+      }).length;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-secondary-action';
+      btn.style.cssText = 'background-color: ' + (countBulan > 0 ? '#198754' : '#6c757d') + '; padding: 6px 12px; font-size: 12px; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;';
+      btn.innerHTML = `<i class="fi fi-rr-download"></i> ${labelBulan} (${countBulan})`;
+      
+      (function(ym, label, count) {
+        btn.onclick = function() {
+          downloadHistoryBulanExcel(ym, label, count);
+        };
+      })(ymKey, labelBulan, countBulan);
+
+      container.appendChild(btn);
+    }
+  }
+
+  // Fungsi Unduh History Bulan Tertentu ke Format Excel (.xls)
+  function downloadHistoryBulanExcel(ymKey, labelBulan, count) {
+    var rowsBulan = allHistoryRawList.filter(function(row) {
+      return (row[2] || '').toString().trim().indexOf(ymKey) === 0;
+    });
+
+    if (rowsBulan.length === 0) {
+      if (typeof showAppAlert === 'function') {
+        showAppAlert('Tidak ada data History Log pada bulan ' + labelBulan + '.', 'info', 'Arsip Kosong');
+      } else {
+        alert('Tidak ada data History Log pada bulan ' + labelBulan + '.');
+      }
+      return;
+    }
+
+    // Urutkan kronologis dari tanggal awal (1) ke akhir bulan (30/31)
+    var sortedRows = rowsBulan.slice().reverse();
+
+    var tableHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; }
+          th { background-color: #198754; color: #ffffff; font-weight: bold; border: 1px solid #000000; padding: 8px; text-align: center; }
+          td { border: 1px solid #000000; padding: 6px 8px; vertical-align: middle; }
+        </style>
+      </head>
+      <body>
+        <h3>LOG AKTIVITAS SISTEM ERP - KDH JAYA TEXTILE (${labelBulan.toUpperCase()})</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 50px;">No</th>
+              <th style="width: 150px;">Nama User</th>
+              <th style="width: 90px;">Role</th>
+              <th style="width: 160px;">Tanggal & Waktu</th>
+              <th style="width: 520px;">Perubahan (Catatan)</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    sortedRows.forEach(function(r, idx) {
+      var nama = (r[0] || '-').toString().replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      var role = (r[1] || '-').toString().replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      var tgl = (r[2] || '-').toString();
+      var cat = (r[3] || '-').toString().replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      tableHtml += `
+        <tr>
+          <td style="text-align: center;">${idx + 1}</td>
+          <td>${nama}</td>
+          <td style="text-align: center;">${role}</td>
+          <td style="mso-number-format:'\\@'; text-align: center;">${tgl}</td>
+          <td>${cat}</td>
+        </tr>
+      `;
+    });
+
+    tableHtml += `
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    var blob = new Blob(['\ufeff', tableHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'History_Log_KDH_' + labelBulan.replace(/\s+/g, '_') + '.xls';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function gantiLimitHistory() { 
+    currentPageHistory = 1; 
+    renderTabelHistory(); 
+  }
+
+  function renderTabelHistory() {
+    var tbody = document.getElementById('tabel-body-history');
+    tbody.innerHTML = '';
+
+    if (!dataHistoryList || dataHistoryList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada catatan aktivitas pada bulan berjalan ini.</td></tr>';
+      document.getElementById('info-total-history').innerText = '(0 log)';
+      document.getElementById('pagination-container-history').innerHTML = '';
+      return;
+    }
+
+    var limitPilihan = document.getElementById('limit-tampil-history').value;
+    var itemsPerPage = (limitPilihan === 'all') ? dataHistoryList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(dataHistoryList.length / itemsPerPage);
+    if (currentPageHistory > totalPages) currentPageHistory = totalPages;
+    if (currentPageHistory < 1) currentPageHistory = 1;
+
+    var startIndex = (currentPageHistory - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, dataHistoryList.length);
+    var dataTampil = dataHistoryList.slice(startIndex, endIndex);
+
+    document.getElementById('info-total-history').innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${dataHistoryList.length} log bulan ini)`;
+
+    for (var i = 0; i < dataTampil.length; i++) {
+      var row = dataTampil[i];
+      var tr = document.createElement('tr');
+      var roleBadge = (row[1] && row[1].toLowerCase() === 'admin') 
+        ? '<span style="background-color:#0dcaf0;color:black;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;">Admin</span>' 
+        : '<span style="background-color:#6c757d;color:white;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;">User</span>';
+
+      tr.innerHTML = `
+        <td>${startIndex + i + 1}</td>
+        <td style="font-weight:bold; color:#0d6efd;">${row[0]}</td>
+        <td>${roleBadge}</td>
+        <td>${row[2]}</td>
+        <td>${row[3]}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+    
+    AppUtils.renderPagination('pagination-container-history', currentPageHistory, totalPages, function(pg) {
+      currentPageHistory = pg;
+      renderTabelHistory();
+    });
+  }
+</script>

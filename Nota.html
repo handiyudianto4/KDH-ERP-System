@@ -1,0 +1,27 @@
+<!-- ================= HALAMAN: NOTA (HUB UTAMA) ================= -->
+<div id="page-Nota" class="page-section">
+  <div class="card-container-erp">
+    <div style="margin-bottom: 20px; border-bottom: 2px solid #e9ecef; padding-bottom: 10px;">
+      <h2 style="margin: 0; color: #212529;">Pusat Nota</h2>
+      <p style="color: #6c757d; margin-top: 5px;">Silakan pilih jenis transaksi yang ingin Anda kelola.</p>
+    </div>
+
+    <div style="display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
+      
+      <!-- TOMBOL NOTA PEMBELIAN -->
+      <div onclick="gantiMenu('NotaPembelian')" style="flex: 1; min-width: 250px; background: linear-gradient(135deg, #0d6efd, #0a58ca); color: white; padding: 40px 20px; border-radius: 12px; text-align: center; cursor: pointer; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 15px rgba(13, 110, 253, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 10px rgba(13, 110, 253, 0.3)'">
+        <i class="fi fi-rr-shopping-cart-add" style="font-size: 50px; display: block; margin-bottom: 15px;"></i>
+        <h3 style="margin: 0; font-size: 22px; font-weight: bold;">NOTA PEMBELIAN</h3>
+        <p style="margin-top: 10px; font-size: 14px; opacity: 0.8;">Kelola barang masuk & pembelian dari Supplier.</p>
+      </div>
+
+      <!-- TOMBOL NOTA PENJUALAN -->
+      <div onclick="gantiMenu('NotaPenjualan')" style="flex: 1; min-width: 250px; background: linear-gradient(135deg, #198754, #146c43); color: white; padding: 40px 20px; border-radius: 12px; text-align: center; cursor: pointer; box-shadow: 0 4px 10px rgba(25, 135, 84, 0.3); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 15px rgba(25, 135, 84, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 10px rgba(25, 135, 84, 0.3)'">
+        <i class="fi fi-rr-shopping-bag" style="font-size: 50px; display: block; margin-bottom: 15px;"></i>
+        <h3 style="margin: 0; font-size: 22px; font-weight: bold;">NOTA PENJUALAN</h3>
+        <p style="margin-top: 10px; font-size: 14px; opacity: 0.8;">Kelola barang keluar & penjualan ke Pelanggan.</p>
+      </div>
+
+    </div>
+  </div>
+</div>

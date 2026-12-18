@@ -1,0 +1,955 @@
+<!-- ================= HALAMAN: PAYROLL ================= -->
+<div id="page-Payroll" class="page-section">
+  <div class="card-container-erp">
+    
+    <!-- BARIS ATAS 1: JUDUL & TOMBOL INPUT -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <h2 style="margin: 0; color: #0d6efd;"><i class="fi fi-rr-money-bill-wave"></i> Payroll & Slip Gaji</h2>
+        <p style="color: #6c757d; font-size: 13px; margin: 4px 0 0 0;" id="payroll-desc-subtitle">
+          Rekap slip gaji karyawan KDH Jaya Tex per 4 minggu (24 hari kerja).
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button id="btn-tambah-payroll-admin" class="btn-action" style="margin-bottom: 0; display: none;" onclick="bukaModalPayroll()">
+          <i class="fi fi-rr-plus"></i> Input Payroll Baru
+        </button>
+      </div>
+    </div>
+
+    <!-- BARIS ATAS 2: PENCARIAN & LIMIT DATA -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8f9fa; padding: 10px 14px; border-radius: 8px; border: 1px solid #e9ecef;">
+      <!-- KOTAK PENCARIAN NAMA KARYAWAN -->
+      <div style="position: relative; flex: 1; max-width: 320px; min-width: 220px;">
+        <input type="text" id="search-payroll" placeholder="Cari Nama Karyawan..." oninput="cariPayroll()" style="padding: 7px 12px; padding-left: 32px; border: 1px solid #ced4da; border-radius: 5px; outline: none; width: 100%; box-sizing: border-box; font-size: 13px; margin: 0;">
+        <i class="fi fi-rr-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+      </div>
+
+      <!-- KONTROL LIMIT TAMPILAN -->
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="limit-tampil-payroll" style="font-size: 13px; color: #495057; font-weight: 500;">Tampilkan:</label>
+        <select id="limit-tampil-payroll" onchange="gantiLimitPayroll()" style="padding: 6px 10px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer; font-size: 13px;">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="all">Semua</option>
+        </select>
+        <span style="font-size: 13px; color: #6c757d;" id="info-total-payroll"></span>
+      </div>
+    </div>
+
+    <!-- TABEL DATA SLIP GAJI -->
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+      <table class="tabel-erp" style="min-width: 650px;">
+        <thead>
+          <tr>
+            <th class="th-admin-payroll">ID Slip</th>
+            <th>Tgl Gajian</th>
+            <th>Nama Karyawan</th>
+            <th>Periode Kerja</th>
+            <th class="th-admin-payroll" style="text-align: right;">Gaji Pokok</th>
+            <th class="th-admin-payroll" style="text-align: center;">Hadir / Absen</th>
+            <th class="th-admin-payroll" style="text-align: right;">Potongan Absen</th>
+            <th class="th-admin-payroll" style="text-align: right;">Total Deduction</th>
+            <th class="th-admin-payroll" style="text-align: right; color: #198754;">Take Home Pay</th>
+            <th style="text-align: center;">Status</th>
+            <th class="aksi-cell" style="text-align: center;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-payroll">
+          <tr><td colspan="11" style="text-align: center; padding: 20px;">Memuat data slip gaji...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- NAVIGASI PAGINATION -->
+    <div id="pagination-container-payroll" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+
+  </div>
+</div>
+
+<!-- ================= MODAL INPUT & EDIT PAYROLL ================= -->
+<div id="modal-payroll" class="modal-overlay" style="display: none; z-index: 9999;">
+  <div class="modal-content" style="max-width: 600px;">
+    <h3 id="modal-title-payroll" style="margin-top: 0; color: #333; border-bottom: 1px solid #dee2e6; padding-bottom: 10px;">
+      Input Payroll Karyawan (Siklus 4 Minggu)
+    </h3>
+    <input type="hidden" id="input-row-index-payroll">
+    <input type="hidden" id="payroll-periode-selesai">
+
+    <!-- BARIS 1: KARYAWAN & TANGGAL GAJIAN -->
+    <div class="form-row-payroll" style="margin-top: 15px;">
+      <div class="form-col-payroll">
+        <label style="font-weight: bold; font-size: 12px;">Pilih Karyawan (Role User)</label>
+        <select id="payroll-karyawan" onchange="sinkronDataAbsensiOtomatis()" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px; box-sizing: border-box;">
+          <option value="">- Pilih Karyawan -</option>
+        </select>
+      </div>
+      <div class="form-col-payroll">
+        <label style="font-weight: bold; font-size: 12px;">Tanggal Gajian</label>
+        <input type="date" id="payroll-tanggal-gajian" onchange="hitungMundurPeriodeMulai(); sinkronDataAbsensiOtomatis();" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px; box-sizing: border-box;">
+      </div>
+    </div>
+
+    <!-- BARIS 2: PERIODE MULAI & STATUS -->
+    <div class="form-row-payroll" style="margin-top: 12px;">
+      <div class="form-col-payroll">
+        <label style="font-weight: bold; font-size: 12px;">Periode Mulai <span style="font-size: 11px; color: #0d6efd;">(Auto -4 Minggu)</span></label>
+        <input type="date" id="payroll-periode-mulai" onchange="sinkronDataAbsensiOtomatis()" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px; box-sizing: border-box;">
+      </div>
+      <div class="form-col-payroll">
+        <label style="font-weight: bold; font-size: 12px;">Status Payroll</label>
+        <select id="payroll-status" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px; box-sizing: border-box;">
+          <option value="Pending" selected>Pending (Draft / Belum Dikirim)</option>
+          <option value="Terkirim">Terkirim (Dapat Dilihat Karyawan)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- BARIS 3: GAJI POKOK & BONUS -->
+    <div class="form-row-payroll" style="margin-top: 12px;">
+      <div class="form-col-payroll">
+        <label style="font-weight: bold; font-size: 12px;">Gaji Pokok (Rp)</label>
+        <input type="text" inputmode="numeric" id="payroll-gapok" oninput="formatRupiahInput(this); kalkulasiPayrollOtomatis();" placeholder="0" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px; box-sizing: border-box;">
+      </div>
+      <div class="form-col-payroll">
+        <label style="font-weight: bold; font-size: 12px; color: #198754;">Bonus / Tunjangan (Rp)</label>
+        <input type="text" inputmode="numeric" id="payroll-bonus" oninput="formatRupiahInput(this); kalkulasiPayrollOtomatis();" placeholder="0" style="width: 100%; padding: 8px; border: 1px solid #198754; border-radius: 4px; margin-top: 4px; box-sizing: border-box;">
+      </div>
+    </div>
+
+    <!-- INFO KEHADIRAN -->
+    <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 12px; margin-top: 15px;">
+      <div style="display: flex; justify-content: space-between; font-size: 12px;">
+        <span>Standar Hari Kerja: <b>24 Hari</b></span>
+        <span>Hadir Riil: <b id="label-hadir" style="color: #198754;">0 Hari</b></span>
+        <span>Absen/Izin/Sakit: <b id="label-tidak-hadir" style="color: #dc3545;">0 Hari</b></span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; margin-top: 8px; border-top: 1px dashed #ccc; padding-top: 8px;">
+        <span style="color: #dc3545;">Potongan Absen:</span>
+        <b style="color: #dc3545;" id="label-potongan-absen">Rp 0</b>
+      </div>
+    </div>
+
+    <!-- SECTION DEDUCTION DINAMIS -->
+    <div style="margin-top: 15px; border-top: 1px dashed #dee2e6; padding-top: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+        <label style="font-weight: bold; font-size: 13px; color: #333; margin: 0; white-space: nowrap;">Deduction / Potongan Lain</label>
+        <button type="button" id="btn-tambah-deduction-row" onclick="tambahBarisDeduction()" style="padding: 5px 10px !important; font-size: 11px !important; font-weight: 600; background-color: #0d6efd; color: white; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin: 0 !important; width: auto !important; min-width: auto !important; line-height: 1.2; flex-shrink: 0;">
+          <i class="fi fi-rr-plus" style="font-size: 10px;"></i> Tambah Deduction
+        </button>
+      </div>
+
+      <div id="container-deduction-list" style="display: flex; flex-direction: column; gap: 10px; max-height: 180px; overflow-y: auto; padding-right: 4px;"></div>
+    </div>
+
+    <!-- TAKE HOME PAY -->
+    <div style="background: #eef7ed; border: 1.5px solid #198754; border-radius: 6px; padding: 12px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-weight: bold; font-size: 14px; color: #198754;">TAKE HOME PAY (THP):</span>
+      <span style="font-size: 18px; font-weight: bold; color: #198754;" id="label-thp-final">Rp 0</span>
+    </div>
+
+    <div class="modal-footer" style="margin-top: 20px;">
+      <button class="btn-tutup" onclick="tutupModalPayroll()">Batal</button>
+      <button class="btn-simpan" id="btn-kirim-payroll" style="background-color: #0d6efd;" onclick="prosesKirimPayroll()">Simpan Slip Gaji</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS PAYROLL ================= -->
+<div id="modal-hapus-payroll" class="modal-overlay" style="display: none; z-index: 9999;">
+  <div class="modal-content" style="max-width: 360px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; margin-bottom: 10px;">Hapus Slip Gaji</h3>
+    <p style="color: #555; margin-bottom: 20px;" id="teks-hapus-payroll">Apakah Anda yakin ingin menghapus catatan slip gaji ini?</p>
+    <input type="hidden" id="hapus-row-index-payroll">
+    <div class="modal-footer" style="justify-content: center; gap: 10px;">
+      <button class="btn-tutup" onclick="tutupModalHapusPayroll()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-payroll" onclick="eksekusiHapusPayroll()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL PRATINJAU SLIP GAJI A5 VERTICAL ================= -->
+<div id="modal-cetak-slip-gaji" class="modal-overlay" style="display: none; z-index: 10000;">
+  <div class="modal-content" style="max-width: 580px; width: 95%; max-height: 95vh; overflow-y: auto;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dee2e6; padding-bottom: 10px; margin-bottom: 15px;">
+      <h3 style="margin: 0; color: #212529;"><i class="fi fi-rr-document"></i> Pratinjau Slip Gaji</h3>
+      <button class="btn-tutup" style="margin: 0; padding: 4px 8px;" onclick="tutupModalSlipGaji()">✕</button>
+    </div>
+
+    <!-- WADAH CETAK SLIP GAJI (STANDAR A5 VERTICAL) -->
+    <div id="slip-gaji-print-paper" style="background: white; border: 1px solid #212529; padding: 24px 22px; border-radius: 4px; color: #111; font-family: 'Courier New', Courier, monospace; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+      
+      <!-- HEADER BANNER BRAND KDH -->
+      <div style="padding: 0 0 10px 0; text-align: center;">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
+          <span style="background-color: #e63946; color: #fff; font-weight: 900; font-size: 20px; padding: 2px 8px; border-radius: 3px; letter-spacing: 2px; font-family: sans-serif;">KDH</span>
+          <span style="color: #e63946; font-weight: 900; font-size: 20px; letter-spacing: 2px; font-family: sans-serif;">JAYA TEXTILE</span>
+        </div>
+        <div style="color: #000; font-size: 10px; font-weight: 600; margin-top: 5px; font-family: sans-serif; letter-spacing: 0.5px;">
+          GRAND COMAL EA 15, COMAL, JAWA TENGAH || Hp : 0822 1778 4543
+        </div>
+      </div>
+
+      <div style="border-bottom: 3px double #000; margin-bottom: 12px;"></div>
+      <div style="font-size: 16px; font-weight: 900; text-decoration: underline; margin-top: 8px; font-family: sans-serif; letter-spacing: 1px; margin-bottom: 32px; display: flex; align-items: center; justify-content: center;">
+        SLIP GAJI KARYAWAN
+      </div>
+
+      <div style="display: flex; justify-content: space-between; font-size: 12px; line-height: 1.6; border-bottom: 1px dashed #444; padding-bottom: 8px; margin-bottom: 12px;">
+        <div style="flex: 1;">
+          <div><b>ID Slip   :</b> <span id="slip-id">-</span></div>
+          <div><b>Karyawan  :</b> <span id="slip-karyawan" style="font-weight: bold; font-size: 13px;">-</span></div>
+          <div><b>Status    :</b> <span style="color: #198754; font-weight: bold;">Tetap / Aktif</span></div>
+        </div>
+        <div style="text-align: right; flex: 1;">
+          <div><b>Tgl Gajian :</b> <span id="slip-tanggal">-</span></div>
+          <div><b>Periode    :</b> <span id="slip-periode">-</span></div>
+        </div>
+      </div>
+
+      <!-- TABEL RINCIAN KOMPONEN GAJI -->
+      <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px;">
+        <thead>
+          <tr style="border-bottom: 1.5px solid #000; border-top: 1.5px solid #000; background: #fdfdfd;">
+            <th style="padding: 6px 4px; text-align: left;">DESKRIPSI PENDAPATAN</th>
+            <th style="padding: 6px 4px; text-align: right; width: 130px;">JUMLAH (RP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 6px 4px;">Gaji Pokok (Siklus 24 Hari Kerja)</td>
+            <td style="padding: 6px 4px; text-align: right;" id="slip-gapok">Rp 0</td>
+          </tr>
+          <tr id="slip-row-bonus" style="display: none;">
+            <td style="padding: 6px 4px; color: #198754;">Bonus / Tunjangan Tambahan</td>
+            <td style="padding: 6px 4px; text-align: right; color: #198754;" id="slip-bonus">+ Rp 0</td>
+          </tr>
+          <tr style="border-top: 1px solid #eee;">
+            <td style="padding: 4px 4px; font-size: 11px; color: #555;">
+              Kehadiran: <b id="slip-kehadiran">0</b> Hari Hadir / <span style="color: #dc3545;" id="slip-absen">0</span> Hari Absen
+            </td>
+            <td></td>
+          </tr>
+          <tr style="border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; background: #fdfdfd;">
+            <th style="padding: 6px 4px; text-align: left;">POTONGAN (DEDUCTION)</th>
+            <th style="padding: 6px 4px; text-align: right;">JUMLAH (RP)</th>
+          </tr>
+          <tr>
+            <td style="padding: 6px 4px; color: #dc3545;">Potongan Ketidakhadiran (Absen/Izin/Sakit)</td>
+            <td style="padding: 6px 4px; text-align: right; color: #dc3545;" id="slip-potongan-absen">- Rp 0</td>
+          </tr>
+        </tbody>
+        <tbody id="slip-body-deductions-custom"></tbody>
+      </table>
+
+      <!-- TOTAL TAKE HOME PAY -->
+      <div style="border-top: 2px solid #000; border-bottom: 2px double #000; padding: 8px 4px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; background: #fafafa;">
+        <span style="font-weight: 900; letter-spacing: 0.5px;">TAKE HOME PAY (THP BERSIH):</span>
+        <span style="font-weight: 900; font-size: 15px; color: #000;" id="slip-thp">Rp 0</span>
+      </div>
+
+      <!-- CATATAN & TANDA TANGAN -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 25px; font-size: 11px;">
+        <div style="max-width: 55%;">
+          <div style="font-size: 9px; color: #777;">* Slip gaji ini merupakan bukti pembayaran resmi dari manajemen KDH Jaya Tex.</div>
+        </div>
+
+        <div style="display: flex; gap: 25px; text-align: center; align-items: flex-end;">
+          <div>
+            <div>Karyawan,</div>
+            <div style="margin-top: 50px; border-bottom: 1px solid #000; width: 90px;" id="slip-ttd-nama">-</div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; position: relative;">
+            <div>Admin Keuangan,</div>
+            <div style="height: 50px; display: flex; align-items: center; justify-content: center; position: relative;">
+              <div style="border: 2px solid #dc3545; color: #dc3545; padding: 2px 6px; border-radius: 4px; font-weight: 900; font-size: 9px; letter-spacing: 1px; font-family: sans-serif; text-transform: uppercase; transform: rotate(-8deg); opacity: 0.35; user-select: none; pointer-events: none; text-align: center;">
+                KDH JAYA<br>TEXTILE
+              </div>
+            </div>
+            <div style="border-bottom: 1px solid #000; width: 90px;">( Pengelola )</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TOMBOL AKSI SLIP GAJI -->
+    <div class="modal-footer" style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-action" id="btn-share-slip-png" style="background-color: #198754; display: none !important;" onclick="bagikanSlipGajiPNG()">
+          <i class="fi fi-rr-share"></i> Bagikan Slip Gaji
+        </button>
+
+        <button class="btn-action" id="btn-download-slip-png" style="background-color: #0d6efd;" onclick="downloadSlipGajiPNG()">
+          <i class="fi fi-rr-download"></i> Simpan Gambar (PNG)
+        </button>
+      </div>
+
+      <button class="btn-tutup" onclick="tutupModalSlipGaji()">Tutup</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= SCRIPT PAYROLL ================= -->
+<script>
+  function formatTanggalDDMMYYYY(tglStr) {
+    if (!tglStr) return "-";
+    var s = tglStr.toString().trim();
+    if (s.includes("-")) {
+      var p = s.split("-");
+      if (p.length === 3 && p[0].length === 4) {
+        return `${p[2].padStart(2, '0')}-${p[1].padStart(2, '0')}-${p[0]}`;
+      }
+    }
+    return s;
+  }
+
+  var dataPayrollList = [];
+  var filteredPayrollList = [];
+  var currentPagePayroll = 1;
+  var currentSelectedSlipRow = null;
+  var hitunganKehadiran = { hadir: 0, tidakHadir: 0, potonganAbsen: 0, thp: 0 };
+
+  function initPayroll() {
+    var btnTambah = document.getElementById("btn-tambah-payroll-admin");
+    if (btnTambah) {
+      btnTambah.style.display = (currentUserRole === "admin") ? "inline-flex" : "none";
+    }
+    muatDataPayroll();
+    if (currentUserRole === "admin") {
+      muatDaftarKaryawanPayroll();
+    }
+  }
+
+  function muatDataPayroll() {
+    var tbody = document.getElementById("tabel-body-payroll");
+    var totalCol = (currentUserRole === "admin") ? 11 : 5;
+    tbody.innerHTML = `<tr><td colspan="${totalCol}" style="text-align: center; padding: 20px;">Memuat data slip gaji...</td></tr>`;
+
+    google.script.run
+      .withSuccessHandler(function(data) {
+        dataPayrollList = data || [];
+        cariPayroll();
+      })
+      .getPayrollData(currentUserName, currentUserRole);
+  }
+
+  function cariPayroll() {
+    var keyword = (document.getElementById("search-payroll") ? document.getElementById("search-payroll").value.toLowerCase().trim() : "");
+    filteredPayrollList = [];
+
+    for (var i = 0; i < dataPayrollList.length; i++) {
+      var row = dataPayrollList[i];
+      var namaKaryawan = (row[2] || "").toString().toLowerCase();
+      var idSlip = (row[0] || "").toString().toLowerCase();
+
+      if (namaKaryawan.includes(keyword) || idSlip.includes(keyword)) {
+        filteredPayrollList.push({ data: row, originalIndex: i });
+      }
+    }
+
+    // Urutkan dari yang terbaru: Tanggal Gajian descending, lalu ID Slip descending
+    filteredPayrollList.sort(function(a, b) {
+      var dateA = new Date(a.data[1]).getTime() || 0;
+      var dateB = new Date(b.data[1]).getTime() || 0;
+      if (dateB !== dateA) return dateB - dateA;
+
+      var idA = (a.data[0] || "").toString();
+      var idB = (b.data[0] || "").toString();
+      return idB.localeCompare(idA);
+    });
+
+    currentPagePayroll = 1;
+    renderTabelPayroll();
+  }
+
+  function gantiLimitPayroll() {
+    currentPagePayroll = 1;
+    renderTabelPayroll();
+  }
+
+  function renderTabelPayroll() {
+    var tbody = document.getElementById("tabel-body-payroll");
+    tbody.innerHTML = "";
+
+    var isAdmin = (currentUserRole === "admin");
+    var totalCol = isAdmin ? 11 : 5;
+
+    var thAdminList = document.querySelectorAll(".th-admin-payroll");
+    thAdminList.forEach(function(th) {
+      th.style.display = isAdmin ? "" : "none";
+    });
+
+    var infoEl = document.getElementById("info-total-payroll");
+    var pagContainer = document.getElementById("pagination-container-payroll");
+
+    if (!filteredPayrollList || filteredPayrollList.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${totalCol}" style="text-align: center; padding: 20px; color: #6c757d;">Belum ada slip gaji yang tercatat.</td></tr>`;
+      if (infoEl) infoEl.innerText = "(0 slip)";
+      if (pagContainer) pagContainer.innerHTML = "";
+      return;
+    }
+
+    var elLimit = document.getElementById("limit-tampil-payroll");
+    var limitPilihan = elLimit ? elLimit.value : "10";
+    var itemsPerPage = (limitPilihan === "all") ? filteredPayrollList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(filteredPayrollList.length / itemsPerPage);
+    if (currentPagePayroll > totalPages) currentPagePayroll = totalPages;
+    if (currentPagePayroll < 1) currentPagePayroll = 1;
+
+    var startIndex = (currentPagePayroll - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, filteredPayrollList.length);
+    var dataTampil = filteredPayrollList.slice(startIndex, endIndex);
+
+    if (infoEl) {
+      infoEl.innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${filteredPayrollList.length} slip)`;
+    }
+
+    dataTampil.forEach(function(item) {
+      var row = item.data;
+      var originalIdx = item.originalIndex;
+      var tr = document.createElement("tr");
+
+      var tombolAksiHtml = `
+        <button class="btn-print" title="Lihat Slip Gaji" onclick="bukaModalPratinjauSlip(${originalIdx})">
+          <i class="fi fi-rr-document"></i>
+        </button>
+      `;
+
+      if (isAdmin) {
+        tombolAksiHtml += `
+          <button class="btn-edit" title="Edit Slip Gaji" onclick="bukaModalEditPayroll(${originalIdx})">
+            <i class="fi fi-rr-edit"></i>
+          </button>
+          <button class="btn-hapus" title="Hapus Slip Gaji" onclick="konfirmasiHapusPayroll(${originalIdx})">
+            <i class="fi fi-rr-trash"></i>
+          </button>
+        `;
+      }
+
+      var idSlipHtml = isAdmin ? `<td style="font-weight: bold;">${row[0]}</td>` : "";
+
+      var detailKeuanganHtml = "";
+      if (isAdmin) {
+        detailKeuanganHtml = `
+          <td style="text-align: right;">${AppUtils.formatRp(row[5])}</td>
+          <td style="text-align: center;">${row[7]} / <span style="color:#dc3545;">${row[8]}</span></td>
+          <td style="text-align: right; color: #dc3545;">(${AppUtils.formatRp(row[9])})</td>
+          <td style="text-align: right; color: #dc3545;">(${AppUtils.formatRp(row[10])})</td>
+          <td style="text-align: right; font-weight: bold; color: #198754;">${AppUtils.formatRp(row[11])}</td>
+        `;
+      }
+
+      var statusVal = (row[12] || "Pending").trim();
+      var isTerkirim = (statusVal === "Terkirim");
+      var badgeBg = isTerkirim ? "#198754" : "#fd7e14";
+      var badgeColor = "white";
+
+      tr.innerHTML = `
+        ${idSlipHtml}
+        <td>${row[1]}</td>
+        <td style="font-weight: bold; color: #0d6efd;">${row[2]}</td>
+        <td><small>${row[3]} s/d ${row[4]}</small></td>
+        ${detailKeuanganHtml}
+        <td style="text-align: center;"><span style="background:${badgeBg}; color:${badgeColor}; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold;">${statusVal}</span></td>
+        <td class="aksi-cell" style="text-align: center;">${tombolAksiHtml}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    AppUtils.renderPagination("pagination-container-payroll", currentPagePayroll, totalPages, function(pg) {
+      currentPagePayroll = pg;
+      renderTabelPayroll();
+    });
+  }
+
+  function muatDaftarKaryawanPayroll() {
+    google.script.run
+      .withSuccessHandler(function(users) {
+        var sel = document.getElementById("payroll-karyawan");
+        sel.innerHTML = '<option value="">- Pilih Karyawan -</option>';
+        (users || []).forEach(function(u) {
+          var role = (u[3] || "").toString().toLowerCase().trim();
+          if (role === "user") {
+            sel.innerHTML += `<option value="${u[0]}">${u[0]}</option>`;
+          }
+        });
+      })
+      .getUsersData();
+  }
+
+  // Hitung mundur periode mulai mengacu pada Tanggal Gajian
+  function hitungMundurPeriodeMulai() {
+    var tglGajianVal = document.getElementById("payroll-tanggal-gajian").value;
+    if (!tglGajianVal) return;
+
+    var elSelesai = document.getElementById("payroll-periode-selesai");
+    if (elSelesai) elSelesai.value = tglGajianVal;
+
+    var dEnd = new Date(tglGajianVal);
+    var dStart = new Date(dEnd.getTime() - 27 * 24 * 60 * 60 * 1000);
+    
+    var yyyy = dStart.getFullYear();
+    var mm = String(dStart.getMonth() + 1).padStart(2, '0');
+    var dd = String(dStart.getDate()).padStart(2, '0');
+    
+    document.getElementById("payroll-periode-mulai").value = `${yyyy}-${mm}-${dd}`;
+  }
+
+  function tambahBarisDeduction(nominal = "", catatan = "") {
+    var container = document.getElementById("container-deduction-list");
+    var rowDiv = document.createElement("div");
+    rowDiv.className = "deduction-item-row";
+    rowDiv.style.cssText = "display: flex; gap: 6px; align-items: center; background: #fff; padding: 6px; border: 1px solid #ced4da; border-radius: 6px; box-sizing: border-box; width: 100%;";
+
+    var valNomStr = nominal ? Number(nominal).toLocaleString("id-ID") : "";
+
+    rowDiv.innerHTML = `
+      <div style="flex: 1.2; min-width: 0;">
+        <input type="text" inputmode="numeric" class="input-deduction-nominal" value="${valNomStr}" placeholder="Nominal (Rp)" oninput="formatRupiahInput(this); kalkulasiPayrollOtomatis();" style="width: 100%; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 12px; margin: 0;">
+      </div>
+      <div style="flex: 2; min-width: 0;">
+        <input type="text" class="input-deduction-catatan" value="${catatan}" placeholder="Catatan potongan" style="width: 100%; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 12px; margin: 0;">
+      </div>
+      <button type="button" class="btn-hapus-deduction" onclick="hapusBarisDeduction(this)" style="background: #dc3545; color: white; border: none; border-radius: 4px; width: 32px; min-width: 32px !important; max-width: 32px !important; height: 32px; padding: 0 !important; margin: 0 !important; cursor: pointer; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        ✕
+      </button>
+    `;
+    container.appendChild(rowDiv);
+  }
+
+  function hapusBarisDeduction(btn) {
+    var row = btn.closest(".deduction-item-row");
+    if (row) {
+      row.remove();
+      kalkulasiPayrollOtomatis();
+    }
+  }
+
+  function getDeductionDataList() {
+    var list = [];
+    var rows = document.querySelectorAll(".deduction-item-row");
+    rows.forEach(function(r) {
+      var nomInput = r.querySelector(".input-deduction-nominal");
+      var catInput = r.querySelector(".input-deduction-catatan");
+      var nom = AppUtils.parseNumber(nomInput ? nomInput.value : 0);
+      var cat = catInput ? catInput.value.trim() : "";
+      if (nom > 0) {
+        list.push({ nominal: nom, catatan: cat || "Potongan Lain" });
+      }
+    });
+    return list;
+  }
+
+  function tutupModalPayroll() {
+    document.getElementById("modal-payroll").style.display = "none";
+  }
+
+  function resetKalkulasiUI() {
+    document.getElementById("label-hadir").innerText = "0 Hari";
+    document.getElementById("label-tidak-hadir").innerText = "0 Hari";
+    document.getElementById("label-potongan-absen").innerText = "Rp 0";
+    document.getElementById("label-thp-final").innerText = "Rp 0";
+  }
+
+  function sinkronDataAbsensiOtomatis() {
+    var karyawan = document.getElementById("payroll-karyawan").value;
+    var tglMulai = document.getElementById("payroll-periode-mulai").value;
+    // Periode selesai mengacu langsung ke tanggal gajian
+    var tglSelesai = document.getElementById("payroll-tanggal-gajian").value;
+
+    if (!karyawan || !tglMulai || !tglSelesai) return;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        hitunganKehadiran.hadir = res.hadir;
+        hitunganKehadiran.tidakHadir = res.tidakHadir;
+        
+        document.getElementById("label-hadir").innerText = res.hadir + " Hari";
+        document.getElementById("label-tidak-hadir").innerText = res.tidakHadir + " Hari";
+        kalkulasiPayrollOtomatis();
+      })
+      .hitungAbsensiKaryawan(karyawan, tglMulai, tglSelesai);
+  }
+
+  function kalkulasiPayrollOtomatis() {
+    var gapok = AppUtils.parseNumber(document.getElementById("payroll-gapok").value);
+    var bonus = AppUtils.parseNumber(document.getElementById("payroll-bonus").value);
+    
+    var deductList = getDeductionDataList();
+    var totalDeduction = 0;
+    deductList.forEach(function(d) { totalDeduction += d.nominal; });
+
+    var potonganPerHari = gapok > 0 ? (gapok / 24) : 0;
+    var potonganAbsen = Math.round(potonganPerHari * hitunganKehadiran.tidakHadir);
+    
+    var thp = Math.max(0, Math.round(gapok + bonus - potonganAbsen - totalDeduction));
+
+    hitunganKehadiran.potonganAbsen = potonganAbsen;
+    hitunganKehadiran.thp = thp;
+
+    document.getElementById("label-potongan-absen").innerText = AppUtils.formatRp(potonganAbsen);
+    document.getElementById("label-thp-final").innerText = AppUtils.formatRp(thp);
+  }
+
+  function bukaModalPayroll() {
+    document.getElementById("modal-title-payroll").innerText = "Input Payroll Karyawan (Siklus 4 Minggu)";
+    document.getElementById("input-row-index-payroll").value = "";
+
+    var today = new Date();
+    var tglGajianStr = today.toISOString().split("T")[0];
+    
+    document.getElementById("payroll-tanggal-gajian").value = tglGajianStr;
+    var elSelesai = document.getElementById("payroll-periode-selesai");
+    if (elSelesai) elSelesai.value = tglGajianStr;
+    
+    hitungMundurPeriodeMulai();
+
+    document.getElementById("payroll-karyawan").value = "";
+    document.getElementById("payroll-gapok").value = "";
+    document.getElementById("payroll-bonus").value = "";
+    document.getElementById("payroll-status").value = "Pending";
+    
+    var containerDeduct = document.getElementById("container-deduction-list");
+    containerDeduct.innerHTML = "";
+    tambahBarisDeduction("", "");
+
+    resetKalkulasiUI();
+    document.getElementById("modal-payroll").style.display = "flex";
+  }
+
+  function bukaModalEditPayroll(index) {
+    var row = dataPayrollList[index];
+    if (!row) return;
+
+    document.getElementById("modal-title-payroll").innerText = "Edit Payroll Karyawan";
+    document.getElementById("input-row-index-payroll").value = index;
+
+    document.getElementById("payroll-karyawan").value = row[2] || "";
+    document.getElementById("payroll-tanggal-gajian").value = row[1] || "";
+    
+    var elSelesai = document.getElementById("payroll-periode-selesai");
+    if (elSelesai) elSelesai.value = row[4] || row[1] || "";
+    
+    document.getElementById("payroll-periode-mulai").value = row[3] || "";
+
+    var gapokNum = AppUtils.parseNumber(row[5]);
+    document.getElementById("payroll-gapok").value = gapokNum > 0 ? gapokNum.toLocaleString("id-ID") : "";
+
+    var bonusNum = AppUtils.parseNumber(row[14]);
+    document.getElementById("payroll-bonus").value = bonusNum > 0 ? bonusNum.toLocaleString("id-ID") : "";
+
+    document.getElementById("payroll-status").value = row[12] || "Pending";
+
+    hitunganKehadiran.hadir = parseInt(row[7]) || 0;
+    hitunganKehadiran.tidakHadir = parseInt(row[8]) || 0;
+    document.getElementById("label-hadir").innerText = hitunganKehadiran.hadir + " Hari";
+    document.getElementById("label-tidak-hadir").innerText = hitunganKehadiran.tidakHadir + " Hari";
+
+    var containerDeduct = document.getElementById("container-deduction-list");
+    containerDeduct.innerHTML = "";
+
+    var rawDeductData = row[13] || "";
+    var deductListParsed = [];
+    try {
+      if (rawDeductData.startsWith("[") || rawDeductData.startsWith("{")) {
+        deductListParsed = JSON.parse(rawDeductData);
+      }
+    } catch(e) {}
+
+    if (Array.isArray(deductListParsed) && deductListParsed.length > 0) {
+      deductListParsed.forEach(function(item) {
+        tambahBarisDeduction(item.nominal, item.catatan);
+      });
+    } else {
+      var totalDeductNum = AppUtils.parseNumber(row[10]);
+      if (totalDeductNum > 0) {
+        tambahBarisDeduction(totalDeductNum, rawDeductData !== "-" ? rawDeductData : "");
+      } else {
+        tambahBarisDeduction("", "");
+      }
+    }
+
+    kalkulasiPayrollOtomatis();
+    document.getElementById("modal-payroll").style.display = "flex";
+  }
+
+  function prosesKirimPayroll() {
+    var rowIndex = document.getElementById("input-row-index-payroll").value;
+    var karyawan = document.getElementById("payroll-karyawan").value;
+    var tglGajian = document.getElementById("payroll-tanggal-gajian").value;
+    var tglMulai = document.getElementById("payroll-periode-mulai").value;
+    // Periode selesai otomatis bernilai sama dengan Tanggal Gajian
+    var tglSelesai = tglGajian;
+    var gapok = AppUtils.parseNumber(document.getElementById("payroll-gapok").value);
+    var bonus = AppUtils.parseNumber(document.getElementById("payroll-bonus").value);
+    var status = document.getElementById("payroll-status").value;
+
+    var deductList = getDeductionDataList();
+    var totalDeduction = 0;
+    deductList.forEach(function(d) { totalDeduction += d.nominal; });
+
+    if (!karyawan || !tglGajian || gapok <= 0) {
+      showAppAlert("Harap lengkapi Karyawan, Tanggal Gajian, dan Gaji Pokok!", "warning", "Validasi Form");
+      return;
+    }
+
+    var payload = {
+      namaKaryawan: karyawan,
+      tanggalGajian: tglGajian,
+      periodeMulai: tglMulai,
+      periodeSelesai: tglSelesai,
+      gajiPokok: gapok,
+      bonus: bonus,
+      status: status,
+      kehadiran: hitunganKehadiran.hadir,
+      tidakHadir: hitunganKehadiran.tidakHadir,
+      potonganAbsen: hitunganKehadiran.potonganAbsen,
+      deduction: totalDeduction,
+      deductionsList: deductList,
+      thp: hitunganKehadiran.thp
+    };
+
+    var btn = document.getElementById("btn-kirim-payroll");
+    btn.disabled = true;
+    btn.innerText = "Menyimpan...";
+
+    var callback = function(res) {
+      btn.disabled = false;
+      btn.innerText = "Simpan Slip Gaji";
+      if (res.success) {
+        showAppAlert(res.message, "success", "Berhasil");
+        tutupModalPayroll();
+        muatDataPayroll();
+      } else {
+        showAppAlert(res.message, "error", "Gagal");
+      }
+    };
+
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).kirimPayroll(JSON.stringify(payload), currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).editPayroll(parseInt(rowIndex), JSON.stringify(payload), currentUserName, currentUserRole);
+    }
+  }
+
+  function bukaModalPratinjauSlip(index) {
+    var row = dataPayrollList[index];
+    if (!row) return;
+
+    currentSelectedSlipRow = row;
+
+    document.getElementById("slip-id").innerText = row[0] || "-";
+    document.getElementById("slip-tanggal").innerText = formatTanggalDDMMYYYY(row[1]);
+    document.getElementById("slip-karyawan").innerText = row[2] || "-";
+    document.getElementById("slip-ttd-nama").innerText = `( ${row[2]} )`;
+    document.getElementById("slip-periode").innerText = `${formatTanggalDDMMYYYY(row[3])} s/d ${formatTanggalDDMMYYYY(row[4])}`;
+    document.getElementById("slip-gapok").innerText = AppUtils.formatRp(row[5]);
+    
+    var bonusVal = AppUtils.parseNumber(row[14]);
+    var rowBonusEl = document.getElementById("slip-row-bonus");
+    if (bonusVal > 0) {
+      rowBonusEl.style.display = "table-row";
+      document.getElementById("slip-bonus").innerText = "+ " + AppUtils.formatRp(bonusVal);
+    } else {
+      rowBonusEl.style.display = "none";
+    }
+
+    document.getElementById("slip-kehadiran").innerText = row[7] || "0";
+    document.getElementById("slip-absen").innerText = row[8] || "0";
+    document.getElementById("slip-potongan-absen").innerText = "- " + AppUtils.formatRp(row[9]);
+
+    var tbodyDeduct = document.getElementById("slip-body-deductions-custom");
+    tbodyDeduct.innerHTML = "";
+
+    var rawDeductData = row[13] || "";
+    var deductListParsed = [];
+    try {
+      if (rawDeductData.startsWith("[") || rawDeductData.startsWith("{")) {
+        deductListParsed = JSON.parse(rawDeductData);
+      }
+    } catch(e) {}
+
+    if (Array.isArray(deductListParsed) && deductListParsed.length > 0) {
+      deductListParsed.forEach(function(item) {
+        var tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="padding: 4px 4px; color: #dc3545;">
+            Potongan: <b>${item.catatan || "Potongan Lain"}</b>
+          </td>
+          <td style="padding: 4px 4px; text-align: right; color: #dc3545;">
+            - ${AppUtils.formatRp(item.nominal)}
+          </td>
+        `;
+        tbodyDeduct.appendChild(tr);
+      });
+    } else {
+      var totalDeductNum = AppUtils.parseNumber(row[10]);
+      if (totalDeductNum > 0) {
+        var tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="padding: 4px 4px; color: #dc3545;">
+            Potongan: <b>${rawDeductData !== "-" ? rawDeductData : "Potongan Lain / Kasbon"}</b>
+          </td>
+          <td style="padding: 4px 4px; text-align: right; color: #dc3545;">
+            - ${AppUtils.formatRp(totalDeductNum)}
+          </td>
+        `;
+        tbodyDeduct.appendChild(tr);
+      }
+    }
+
+    document.getElementById("slip-thp").innerText = AppUtils.formatRp(row[11]);
+
+    var btnShare = document.getElementById("btn-share-slip-png");
+    if (btnShare) {
+      btnShare.style.display = (currentUserRole === "admin") ? "inline-flex" : "none";
+    }
+
+    document.getElementById("modal-cetak-slip-gaji").style.display = "flex";
+  }
+
+  function konfirmasiHapusPayroll(index) {
+    var row = dataPayrollList[index];
+    if (!row) return;
+
+    document.getElementById("hapus-row-index-payroll").value = index;
+    document.getElementById("teks-hapus-payroll").innerText = `Yakin ingin menghapus slip gaji [${row[0]}] karyawan ${row[2]}?`;
+    document.getElementById("modal-hapus-payroll").style.display = "flex";
+  }
+
+  function tutupModalHapusPayroll() {
+    document.getElementById("modal-hapus-payroll").style.display = "none";
+  }
+
+  function eksekusiHapusPayroll() {
+    var index = document.getElementById("hapus-row-index-payroll").value;
+    var btn = document.getElementById("btn-konfirm-hapus-payroll");
+    btn.disabled = true;
+    btn.innerText = "Menghapus...";
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerText = "Ya, Hapus";
+        tutupModalHapusPayroll();
+        if (res.success) {
+          showAppAlert(res.message, "success", "Berhasil");
+          muatDataPayroll();
+        } else {
+          showAppAlert(res.message, "error", "Gagal");
+        }
+      })
+      .hapusPayroll(parseInt(index), currentUserName, currentUserRole);
+  }
+
+  function tutupModalSlipGaji() {
+    document.getElementById("modal-cetak-slip-gaji").style.display = "none";
+  }
+
+  function renderCanvasSlipGaji(callback) {
+    var element = document.getElementById("slip-gaji-print-paper");
+    if (typeof html2canvas !== "function") {
+      showAppAlert("Pustaka export gambar belum siap. Refresh halaman Anda.", "error", "Gagal Ekspor");
+      return;
+    }
+
+    var namaKaryawan = currentSelectedSlipRow ? currentSelectedSlipRow[2].replace(/\s+/g, '_') : 'Karyawan';
+    var tgl = currentSelectedSlipRow ? formatTanggalDDMMYYYY(currentSelectedSlipRow[1]) : '';
+    var namaFile = `Slip_Gaji_${namaKaryawan}_${tgl}.png`;
+
+    var targetWidth = 794;
+    var targetHeight = 1123;
+    var bgWarna = window.getComputedStyle(element).backgroundColor || '#ffffff';
+
+    var clone = element.cloneNode(true);
+    clone.style.width = targetWidth + 'px';
+    clone.style.minHeight = targetHeight + 'px';
+    clone.style.boxSizing = 'border-box';
+    clone.style.margin = '0';
+    clone.style.padding = '50px 45px';
+    clone.style.position = 'fixed';
+    clone.style.left = '-9999px';
+    clone.style.top = '0';
+    clone.style.zIndex = '-9999';
+    clone.style.backgroundColor = '#ffffff';
+
+    clone.style.display = 'flex';
+    clone.style.flexDirection = 'column';
+
+    var bottomSections = clone.children;
+    if (bottomSections.length > 0) {
+      var footerTtd = bottomSections[bottomSections.length - 1];
+      footerTtd.style.marginTop = 'auto';
+      footerTtd.style.paddingTop = '20px';
+    }
+
+    document.body.appendChild(clone);
+
+    html2canvas(clone, {
+      scale: 2,
+      width: targetWidth,
+      height: targetHeight,
+      backgroundColor: bgWarna,
+      useCORS: true
+    }).then(function(canvas) {
+      document.body.removeChild(clone);
+      callback(canvas, namaFile);
+    }).catch(function(err) {
+      if (document.body.contains(clone)) document.body.removeChild(clone);
+      showAppAlert("Gagal memproses gambar slip gaji: " + err.message, "error", "Gagal Ekspor");
+    });
+  }
+
+  function bagikanSlipGajiPNG() {
+    var btn = document.getElementById("btn-share-slip-png");
+    btn.innerText = "Menyiapkan...";
+    btn.disabled = true;
+
+    renderCanvasSlipGaji(function(canvas, namaFile) {
+      canvas.toBlob(function(blob) {
+        btn.innerHTML = '<i class="fi fi-rr-share"></i> Bagikan Slip Gaji';
+        btn.disabled = false;
+
+        if (!blob) {
+          showAppAlert("Gagal menghasilkan file gambar slip gaji.", "error", "Gagal");
+          return;
+        }
+
+        var fileGambar = new File([blob], namaFile, { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [fileGambar] })) {
+          navigator.share({
+            files: [fileGambar],
+            title: 'Slip Gaji KDH Jaya Tex',
+            text: 'Berikut slip gaji karyawan KDH Jaya Textile.'
+          }).catch(function(err) {
+            if (err.name !== 'AbortError') console.log("Share batal/gagal: " + err.message);
+          });
+        } else {
+          showAppAlert("Fitur bagikan langsung tidak didukung browser ini. Silakan gunakan tombol Simpan Gambar untuk mengunduh.", "info", "Info Perangkat");
+        }
+      }, "image/png");
+    });
+  }
+
+  function downloadSlipGajiPNG() {
+    var btn = document.getElementById("btn-download-slip-png");
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    renderCanvasSlipGaji(function(canvas, namaFile) {
+      btn.innerHTML = '<i class="fi fi-rr-download"></i> Simpan Gambar (PNG)';
+      btn.disabled = false;
+
+      var link = document.createElement("a");
+      link.download = namaFile;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  }
+</script>

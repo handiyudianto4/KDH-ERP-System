@@ -1,0 +1,499 @@
+<!-- ================= HALAMAN: KASBON ================= -->
+<div id="page-Kasbon" class="page-section">
+  <div class="card-container-erp">
+    
+    <!-- Baris Header & Aksi -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+      
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <div>
+          <h2 style="margin: 0; color: #0d6efd;"><i class="fi fi-rr-receipt"></i> Manajemen Kasbon</h2>
+          <p style="color: #6c757d; font-size: 14px; margin-top: 5px;">Pencatatan mutasi Pinjam & Bayar kasbon karyawan.</p>
+        </div>
+
+        <!-- MENU MULTI-SELECT HAPUS -->
+        <div id="bulk-action-kasbon" style="display: none; align-items: center; gap: 8px; background: #fff3cd; padding: 6px 12px; border-radius: 5px; border: 1px solid #ffeeba;">
+          <span style="font-size: 13px; font-weight: bold; color: #856404;" id="text-selected-kasbon">0 Terpilih</span>
+          <button onclick="konfirmasiBulkHapusKasbon()" style="padding: 4px 10px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+            <i class="fi fi-rr-trash"></i> Hapus Terpilih
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <!-- Kotak Pencarian -->
+        <div style="position: relative;">
+          <input type="text" id="cari-kasbon" placeholder="Cari Nama / Keterangan..." oninput="cariDataKasbon()" style="padding: 6px 12px; padding-left: 32px; border: 1px solid #ced4da; border-radius: 5px; outline: none; width: 220px;">
+          <i class="fi fi-rr-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+        </div>
+
+        <!-- Limit Tampil -->
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="limit-tampil-kasbon" style="font-size: 14px; color: #495057; font-weight: 500;">Tampilkan:</label>
+          <select id="limit-tampil-kasbon" onchange="gantiLimitKasbon()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="all">Semua</option>
+          </select>
+          <span style="font-size: 14px; color: #6c757d;" id="info-total-kasbon"></span>
+        </div>
+
+        <button class="btn-action" style="margin-bottom: 0; background-color: #0d6efd;" onclick="bukaModalKasbon()">+ Catat Transaksi</button>
+        <button class="btn-tutup" style="margin-bottom: 0;" onclick="gantiMenu('Kas')">
+          <i class="fi fi-rr-arrow-left"></i> Kembali ke Kas
+        </button>
+      </div>
+    </div>
+
+    <!-- Ringkasan Metrik Kasbon Global -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+      <div style="background: white; border: 1px solid #dee2e6; border-left: 5px solid #0d6efd; padding: 15px; border-radius: 8px;">
+        <div style="font-size: 12px; color: #6c757d; font-weight: bold;">TOTAL PINJAMAN</div>
+        <div id="stat-kasbon-total-pinjam" style="font-size: 20px; font-weight: bold; color: #0d6efd; margin-top: 5px;">Rp 0</div>
+      </div>
+      <div style="background: white; border: 1px solid #dee2e6; border-left: 5px solid #198754; padding: 15px; border-radius: 8px;">
+        <div style="font-size: 12px; color: #6c757d; font-weight: bold;">TOTAL SUDAH DIBAYAR (LUNAS)</div>
+        <div id="stat-kasbon-total-bayar" style="font-size: 20px; font-weight: bold; color: #198754; margin-top: 5px;">Rp 0</div>
+      </div>
+      <div style="background: white; border: 1px solid #dee2e6; border-left: 5px solid #dc3545; padding: 15px; border-radius: 8px;">
+        <div style="font-size: 12px; color: #6c757d; font-weight: bold;">SISA KASBON AKTIF</div>
+        <div id="stat-kasbon-sisa-aktif" style="font-size: 20px; font-weight: bold; color: #dc3545; margin-top: 5px;">Rp 0</div>
+      </div>
+    </div>
+
+    <!-- REKAP KASBON PER PEMINJAM -->
+    <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+        <h4 style="margin: 0; color: #333; font-size: 14px;">
+          <i class="fi fi-rr-users-alt"></i> Saldo Kasbon Per Orang
+        </h4>
+        <span style="font-size: 12px; color: #6c757d;" id="info-jumlah-peminjam">0 Peminjam</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="tabel-erp" style="background: white; margin-bottom: 0;">
+          <thead>
+            <tr style="background: #eef2f7;">
+              <th style="width: 45px; text-align: center;">No</th>
+              <th>Nama Peminjam</th>
+              <th style="text-align: right; color: #0d6efd;">Total Pinjam</th>
+              <th style="text-align: right; color: #198754;">Total Bayar</th>
+              <th style="text-align: right; color: #dc3545;">Sisa Kasbon</th>
+              <th style="text-align: center;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-body-rekap-peminjam">
+            <tr>
+              <td colspan="6" style="text-align: center; color: #6c757d; padding: 12px;">Memuat rekap peminjam...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tabel Mutasi Kasbon -->
+    <div style="overflow-x: auto;">
+      <table class="tabel-erp">
+        <thead>
+          <tr>
+            <th style="width: 30px; text-align: center;">
+              <input type="checkbox" id="check-all-kasbon" onchange="toggleCheckAllKasbon(this)" style="cursor: pointer;">
+            </th>
+            <th style="width: 50px; text-align: center;">No</th>
+            <th>Tanggal</th>
+            <th>Nama Peminjam</th>
+            <th style="text-align: center;">Kategori</th>
+            <th style="text-align: right;">Nominal (Rp)</th>
+            <th>Keterangan</th>
+            <th class="aksi-cell">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-kasbon">
+          <tr><td colspan="8" style="text-align: center;">Memuat data kasbon...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="pagination-container-kasbon" class="pagination-container" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL TAMBAH & EDIT KASBON ================= -->
+<div id="modal-kasbon" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 480px;">
+    <h3 id="modal-title-kasbon" style="margin-top: 0; color: #333; border-bottom: 1px solid #dee2e6; padding-bottom: 10px;">Catat Transaksi Kasbon</h3>
+    <input type="hidden" id="input-row-index-kasbon">
+
+    <div style="margin-top: 15px;">
+      <label style="font-weight: bold; font-size: 13px;">Tanggal</label>
+      <input type="date" id="input-tanggal-kasbon" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 5px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-top: 15px;">
+      <label style="font-weight: bold; font-size: 13px;">Nama Karyawan / Peminjam</label>
+      <input type="text" id="input-nama-kasbon" placeholder="Contoh: Budi Santoso" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 5px; box-sizing: border-box;">
+    </div>
+
+    <div style="margin-top: 15px;">
+      <label style="font-weight: bold; font-size: 13px;">Kategori Transaksi</label>
+      <select id="input-jenis-kasbon" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 5px;">
+        <option value="Pinjam" selected>Pinjam (Tambah Kasbon)</option>
+        <option value="Bayar">Bayar (Pelunasan/Cicilan)</option>
+      </select>
+    </div>
+
+    <div style="margin-top: 15px;">
+      <label style="font-weight: bold; font-size: 13px;">Nominal (Rp)</label>
+      <input 
+        type="text" 
+        inputmode="numeric" 
+        id="input-nominal-kasbon" 
+        placeholder="0" 
+        oninput="formatRupiahInput(this)" 
+        style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 5px; box-sizing: border-box;"
+      >
+    </div>
+
+    <div style="margin-top: 15px;">
+      <label style="font-weight: bold; font-size: 13px;">Keterangan</label>
+      <textarea id="input-keterangan-kasbon" rows="3" placeholder="Contoh: Pinjaman pribadi / Cicilan ke-1..." style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 5px; box-sizing: border-box; resize: vertical;"></textarea>
+    </div>
+
+    <div class="modal-footer" style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+      <button class="btn-tutup" onclick="tutupModalKasbon()">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-kasbon" style="background-color: #0d6efd;" onclick="prosesSimpanKasbon()">Simpan Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS KASBON (SINGLE) ================= -->
+<div id="modal-hapus-kasbon" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; margin-bottom: 10px;">Konfirmasi Hapus</h3>
+    <p style="color: #555; margin-bottom: 20px;">Yakin ingin menghapus transaksi kasbon ini?</p>
+    <input type="hidden" id="hapus-row-index-kasbon">
+    <div class="modal-footer" style="justify-content: center; gap: 10px;">
+      <button class="btn-tutup" onclick="tutupModalHapusKasbon()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-kasbon" onclick="eksekusiHapusKasbon()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS MASSAL KASBON ================= -->
+<div id="modal-hapus-massal-kasbon" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; margin-bottom: 10px;">Hapus Data Terpilih</h3>
+    <p style="color: #555; margin-bottom: 25px;" id="teks-hapus-massal-kasbon">Yakin ingin menghapus data kasbon terpilih?</p>
+    <div class="modal-footer" style="justify-content: center; gap: 10px;">
+      <button class="btn-tutup" onclick="document.getElementById('modal-hapus-massal-kasbon').style.display='none'">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-massal-kasbon" onclick="eksekusiBulkHapusKasbon()">Ya, Hapus Semua</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCRIPT KASBON ================= -->
+<script>
+  var dataKasbonList = [];
+  var filteredKasbonList = [];
+  var currentPageKasbon = 1;
+
+  function initKasbon() { muatDataKasbon(); }
+
+  function muatDataKasbon() {
+    var tbody = document.getElementById('tabel-body-kasbon');
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px; color: #6c757d;">Memuat data kasbon...</td></tr>';
+    google.script.run.withSuccessHandler(function(data) {
+      dataKasbonList = data || [];
+      cariDataKasbon();
+    }).getKasbonData();
+  }
+
+  function renderRekapPerPeminjam() {
+    var tbody = document.getElementById('tabel-body-rekap-peminjam');
+    if (!tbody) return;
+
+    var rekapMap = {};
+    dataKasbonList.forEach(function(row) {
+      var nama = (row[1] || '').trim();
+      if (!nama) return;
+      var jenis = (row[2] || 'Pinjam').trim();
+      var nominal = AppUtils.parseNumber(row[3]);
+
+      if (!rekapMap[nama]) rekapMap[nama] = { nama: nama, pinjam: 0, bayar: 0 };
+      if (jenis === 'Bayar') rekapMap[nama].bayar += nominal;
+      else rekapMap[nama].pinjam += nominal;
+    });
+
+    var daftarPeminjam = Object.values(rekapMap).sort((a, b) => (b.pinjam - b.bayar) - (a.pinjam - a.bayar));
+    document.getElementById('info-jumlah-peminjam').innerText = `${daftarPeminjam.length} Karyawan Terdata`;
+
+    if (daftarPeminjam.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #6c757d; padding: 12px;">Belum ada catatan kasbon.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = '';
+    daftarPeminjam.forEach(function(item, idx) {
+      var sisa = item.pinjam - item.bayar;
+      var statusBadge = (sisa <= 0)
+        ? '<span style="background: #198754; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">LUNAS</span>'
+        : '<span style="background: #dc3545; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">BELUM LUNAS</span>';
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align: center;">${idx + 1}</td>
+        <td style="font-weight: bold; color: #0d6efd;">${item.nama}</td>
+        <td style="text-align: right; font-weight: 500; color: #0d6efd;">Rp ${item.pinjam.toLocaleString('id-ID')}</td>
+        <td style="text-align: right; font-weight: 500; color: #198754;">Rp ${item.bayar.toLocaleString('id-ID')}</td>
+        <td style="text-align: right; font-weight: bold; color: ${sisa > 0 ? '#dc3545' : '#198754'};">
+          Rp ${(sisa > 0 ? sisa : 0).toLocaleString('id-ID')}
+        </td>
+        <td style="text-align: center;">${statusBadge}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function cariDataKasbon() {
+    var keyword = (document.getElementById('cari-kasbon') ? document.getElementById('cari-kasbon').value.toLowerCase() : '');
+    filteredKasbonList = [];
+
+    for (var i = 0; i < dataKasbonList.length; i++) {
+      if (dataKasbonList[i].join(' ').toLowerCase().includes(keyword)) {
+        filteredKasbonList.push({ data: dataKasbonList[i], originalIndex: i });
+      }
+    }
+
+    filteredKasbonList.sort((a, b) => (new Date(b.data[0]).getTime() || 0) - (new Date(a.data[0]).getTime() || 0));
+    currentPageKasbon = 1;
+    renderTabelKasbon();
+  }
+
+  function gantiLimitKasbon() {
+    currentPageKasbon = 1;
+    renderTabelKasbon();
+  }
+
+  function renderTabelKasbon() {
+    renderRekapPerPeminjam();
+    var tbody = document.getElementById('tabel-body-kasbon');
+    tbody.innerHTML = '';
+
+    var totalPinjam = 0;
+    var totalBayar = 0;
+    dataKasbonList.forEach(function(row) {
+      var nom = AppUtils.parseNumber(row[3]);
+      if ((row[2] || 'Pinjam').trim() === 'Bayar') totalBayar += nom;
+      else totalPinjam += nom;
+    });
+
+    var sisaAktif = Math.max(0, totalPinjam - totalBayar);
+    document.getElementById('stat-kasbon-total-pinjam').innerText = 'Rp ' + totalPinjam.toLocaleString('id-ID');
+    document.getElementById('stat-kasbon-total-bayar').innerText = 'Rp ' + totalBayar.toLocaleString('id-ID');
+    document.getElementById('stat-kasbon-sisa-aktif').innerText = 'Rp ' + sisaAktif.toLocaleString('id-ID');
+
+    if (!filteredKasbonList || filteredKasbonList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px; color: #6c757d;">Tidak ada transaksi kasbon ditemukan.</td></tr>';
+      document.getElementById('info-total-kasbon').innerText = '(0 transaksi)';
+      document.getElementById('pagination-container-kasbon').innerHTML = '';
+      hitungSelectedKasbon();
+      return;
+    }
+
+    var elLimit = document.getElementById('limit-tampil-kasbon');
+    var limitPilihan = elLimit ? elLimit.value : '10';
+    var itemsPerPage = (limitPilihan === 'all') ? filteredKasbonList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(filteredKasbonList.length / itemsPerPage);
+    if (currentPageKasbon > totalPages) currentPageKasbon = totalPages;
+    if (currentPageKasbon < 1) currentPageKasbon = 1;
+
+    var startIdx = (currentPageKasbon - 1) * itemsPerPage;
+    var endIdx = Math.min(startIdx + itemsPerPage, filteredKasbonList.length);
+    var dataTampil = filteredKasbonList.slice(startIdx, endIdx);
+
+    document.getElementById('info-total-kasbon').innerText = `(Menampilkan ${startIdx + 1}-${endIdx} dari${filteredKasbonList.length} transaksi)`;
+
+    dataTampil.forEach(function(item, index) {
+      var row = item.data;
+      var originalIdx = item.originalIndex;
+      var jenis = (row[2] || 'Pinjam').trim();
+      var nomAngka = AppUtils.parseNumber(row[3]);
+
+      var isBayar = jenis === 'Bayar';
+      var badgeJenis = `<span style="background: ${isBayar ? '#198754' : '#dc3545'}; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold;">${jenis}</span>`;
+      var warnaNominal = isBayar ? '#198754' : '#dc3545';
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align: center;">
+          <input type="checkbox" class="check-item-kasbon" value="${originalIdx}" onchange="updateCheckAllStateKasbon()" style="cursor: pointer;">
+        </td>
+        <td style="text-align: center;">${startIdx + index + 1}</td>
+        <td>${row[0]}</td>
+        <td style="font-weight: bold; color: #0d6efd;">${row[1]}</td>
+        <td style="text-align: center;">${badgeJenis}</td>
+        <td style="text-align: right; font-weight: bold; color: ${warnaNominal};">Rp ${nomAngka.toLocaleString('id-ID')}</td>
+        <td style="color: #495057;">${row[4] || '-'}</td>
+        <td class="aksi-cell">
+          <button class="btn-edit" onclick="bukaModalEditKasbon(${originalIdx})"><i class="fi fi-rr-edit"></i></button>
+          <button class="btn-hapus" onclick="konfirmasiHapusKasbon(${originalIdx})"><i class="fi fi-rr-trash"></i></button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+
+    AppUtils.renderPagination('pagination-container-kasbon', currentPageKasbon, totalPages, function(pg) {
+      currentPageKasbon = pg;
+      renderTabelKasbon();
+    });
+
+    var chkAll = document.getElementById('check-all-kasbon');
+    if (chkAll) chkAll.checked = false;
+    hitungSelectedKasbon();
+  }
+
+  function toggleCheckAllKasbon(source) {
+    document.querySelectorAll('.check-item-kasbon').forEach(cb => { cb.checked = source.checked; });
+    hitungSelectedKasbon();
+  }
+
+  function updateCheckAllStateKasbon() {
+    var total = document.querySelectorAll('.check-item-kasbon').length;
+    var checked = document.querySelectorAll('.check-item-kasbon:checked').length;
+    var chkAll = document.getElementById('check-all-kasbon');
+    if (chkAll) chkAll.checked = (total > 0 && total === checked);
+    hitungSelectedKasbon();
+  }
+
+  function hitungSelectedKasbon() {
+    var checked = document.querySelectorAll('.check-item-kasbon:checked').length;
+    var bulkContainer = document.getElementById('bulk-action-kasbon');
+    if (!bulkContainer) return;
+    bulkContainer.style.display = checked > 0 ? 'flex' : 'none';
+    if (checked > 0) document.getElementById('text-selected-kasbon').innerText = checked + ' Terpilih';
+  }
+
+  function getCheckedIndexesKasbon() {
+    var indexes = [];
+    document.querySelectorAll('.check-item-kasbon:checked').forEach(cb => { indexes.push(cb.value); });
+    return indexes;
+  }
+
+  function konfirmasiBulkHapusKasbon() {
+    var selected = getCheckedIndexesKasbon();
+    if (selected.length === 0) return;
+    document.getElementById('teks-hapus-massal-kasbon').innerText = `Yakin ingin menghapus ${selected.length} transaksi kasbon terpilih?`;
+    document.getElementById('modal-hapus-massal-kasbon').style.display = 'flex';
+  }
+
+  function eksekusiBulkHapusKasbon() {
+    var selected = getCheckedIndexesKasbon();
+    var btn = document.getElementById('btn-konfirm-hapus-massal-kasbon');
+    btn.innerText = "Menghapus...";
+    btn.disabled = true;
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.innerText = "Ya, Hapus Semua";
+      btn.disabled = false;
+      document.getElementById('modal-hapus-massal-kasbon').style.display = 'none';
+      if (res && res.success) {
+        showAppAlert(`Berhasil menghapus ${selected.length} transaksi kasbon!`, "success", "Berhasil");
+        muatDataKasbon();
+      } else {
+        showAppAlert(res ? res.message : "Gagal menghapus data massal!", "error", "Gagal");
+      }
+    }).hapusKasbonBanyak(selected, currentUserName, currentUserRole);
+  }
+
+  function bukaModalKasbon() {
+    document.getElementById('modal-title-kasbon').innerText = 'Catat Transaksi Kasbon';
+    document.getElementById('input-row-index-kasbon').value = '';
+    var today = new Date();
+    document.getElementById('input-tanggal-kasbon').value = new Date(today.getTime() - (today.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+    document.getElementById('input-nama-kasbon').value = '';
+    document.getElementById('input-jenis-kasbon').value = 'Pinjam';
+    document.getElementById('input-nominal-kasbon').value = '';
+    document.getElementById('input-keterangan-kasbon').value = '';
+    document.getElementById('modal-kasbon').style.display = 'flex';
+  }
+
+  function bukaModalEditKasbon(index) {
+    var row = dataKasbonList[index];
+    if (!row) return;
+
+    document.getElementById('modal-title-kasbon').innerText = 'Edit Transaksi Kasbon';
+    document.getElementById('input-row-index-kasbon').value = index;
+    document.getElementById('input-tanggal-kasbon').value = row[0];
+    document.getElementById('input-nama-kasbon').value = row[1];
+    document.getElementById('input-jenis-kasbon').value = row[2] || 'Pinjam';
+    var nom = AppUtils.parseNumber(row[3]);
+    document.getElementById('input-nominal-kasbon').value = nom > 0 ? nom.toLocaleString('id-ID') : '';
+    document.getElementById('input-keterangan-kasbon').value = row[4] || '';
+    document.getElementById('modal-kasbon').style.display = 'flex';
+  }
+
+  function tutupModalKasbon() {
+    document.getElementById('modal-kasbon').style.display = 'none';
+  }
+
+  function prosesSimpanKasbon() {
+    var rowIndex = document.getElementById('input-row-index-kasbon').value;
+    var tanggal = document.getElementById('input-tanggal-kasbon').value;
+    var nama = document.getElementById('input-nama-kasbon').value.trim();
+    var jenis = document.getElementById('input-jenis-kasbon').value;
+    var nominalAngka = AppUtils.parseNumber(document.getElementById('input-nominal-kasbon').value);
+    var keterangan = document.getElementById('input-keterangan-kasbon').value.trim();
+
+    if (!tanggal || !nama) {
+      showAppAlert("Harap lengkapi tanggal dan nama karyawan!", "warning", "Validasi Form");
+      return;
+    }
+    if (nominalAngka <= 0) {
+      showAppAlert("Nominal harus lebih dari 0!", "warning", "Nominal Tidak Valid");
+      return;
+    }
+
+    var btn = document.getElementById('btn-simpan-kasbon');
+    btn.disabled = true;
+    btn.innerText = "Menyimpan...";
+
+    var callback = function(res) {
+      btn.disabled = false;
+      btn.innerText = "Simpan Data";
+      if (res && res.success) {
+        tutupModalKasbon();
+        muatDataKasbon();
+      } else {
+        showAppAlert(res ? res.message : "Gagal menyimpan kasbon", "error", "Gagal");
+      }
+    };
+
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).tambahKasbon(tanggal, nama, jenis, nominalAngka, keterangan, currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).editKasbon(parseInt(rowIndex), tanggal, nama, jenis, nominalAngka, keterangan, currentUserName, currentUserRole);
+    }
+  }
+
+  function konfirmasiHapusKasbon(index) {
+    document.getElementById('hapus-row-index-kasbon').value = index;
+    document.getElementById('modal-hapus-kasbon').style.display = 'flex';
+  }
+
+  function tutupModalHapusKasbon() {
+    document.getElementById('modal-hapus-kasbon').style.display = 'none';
+  }
+
+  function eksekusiHapusKasbon() {
+    var index = document.getElementById('hapus-row-index-kasbon').value;
+    var btn = document.getElementById('btn-konfirm-hapus-kasbon');
+    btn.disabled = true;
+    btn.innerText = "Menghapus...";
+
+    google.script.run.withSuccessHandler(function() {
+      btn.disabled = false;
+      btn.innerText = "Ya, Hapus";
+      tutupModalHapusKasbon();
+      muatDataKasbon();
+    }).hapusKasbon(parseInt(index), currentUserName, currentUserRole);
+  }
+</script>

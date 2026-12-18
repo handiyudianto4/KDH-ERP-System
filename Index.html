@@ -1,0 +1,2624 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <?!= include('Style'); ?>
+  </head>
+  <body>
+    <!-- 1. HALAMAN LOGIN -->
+    <div id="login-wrapper">
+      <div class="login-container" id="box-login">
+        
+        <!-- LOGO BRAND BANNER (KDH JAYA TEXTILE) -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 25px;">
+          <span style="background-color: #e63946; color: #fff; font-weight: 900; font-size: 22px; padding: 3px 10px; border-radius: 4px; letter-spacing: 2px; font-family: sans-serif;">KDH</span>
+          <span style="color: #e63946; font-weight: 900; font-size: 22px; letter-spacing: 2px; font-family: sans-serif;">JAYA TEXTILE</span>
+        </div>
+
+        <input 
+          type="text" 
+          id="username" 
+          placeholder="Masukan Username" 
+          onkeydown="if(event.key === 'Enter') login()" 
+        />
+        <div class="password-wrapper">
+          <input 
+            type="password" 
+            id="password" 
+            placeholder="Masukan Password" 
+            onkeydown="if(event.key === 'Enter') login()" 
+          />
+          <i class="fi fi-rr-eye eye-icon" onclick="togglePassword('password', this)"></i>
+        </div>
+        <button class="btn-login" onclick="login()" id="loginBtn">Masuk Aplikasi</button>
+        <p id="message"></p>
+      </div>
+    </div>
+
+    <!-- 2. HALAMAN APLIKASI (ERP) -->
+    <div id="app-wrapper" style="display: none">
+      <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-logo-text">KDH ERP Sistem</span>
+        </div>
+        <ul class="menu-list">
+          <li class="menu-item active" onclick="gantiMenu('Dashboard')">
+            <span class="menu-icon"><i class="fi fi-rr-chart-pie-alt"></i></span><span class="menu-text">Dashboard</span>
+          </li>
+          <li class="menu-item" id="menu-user-admin" onclick="gantiMenu('User')" style="display: none">
+            <span class="menu-icon"><i class="fi fi-rr-user"></i></span><span class="menu-text">Data User</span>
+          </li>
+          <li class="menu-item" onclick="gantiMenu('Nota')">
+            <span class="menu-icon"><i class="fi fi-rr-document"></i></span><span class="menu-text">NOTA</span>
+          </li>
+          <li class="menu-item" onclick="gantiMenu('Barang')">
+            <span class="menu-icon"><i class="fi fi-rr-box"></i></span><span class="menu-text">BARANG</span>
+          </li>
+          <li class="menu-item" onclick="gantiMenu('Stok')">
+            <span class="menu-icon"><i class="fi fi-rr-box-open"></i></span><span class="menu-text">STOK</span>
+          </li>
+          <li class="menu-item" onclick="gantiMenu('Pelanggan')">
+            <span class="menu-icon"><i class="fi fi-rr-users"></i></span><span class="menu-text">PELANGGAN</span>
+          </li>
+          <li class="menu-item" id="menu-supplier-admin" onclick="gantiMenu('Supplier')" style="display: none">
+            <span class="menu-icon"><i class="fi fi-rr-truck-side"></i></span><span class="menu-text">SUPPLIER</span>
+          </li>
+          <li class="menu-item" onclick="gantiMenu('Retur')">
+            <span class="menu-icon"><i class="fi fi-rr-undo"></i></span><span class="menu-text">RETUR BARANG</span>
+          </li>
+          <li class="menu-item" id="menu-kas-admin" onclick="gantiMenu('Kas')" style="display: none">
+            <span class="menu-icon"><i class="fi fi-rr-wallet"></i></span><span class="menu-text">KAS</span>
+          </li>
+          <li class="menu-item" onclick="gantiMenu('Absensi')">
+            <span class="menu-icon"><i class="fi fi-rr-fingerprint"></i></span><span class="menu-text">ABSENSI</span>
+          </li>
+          <li class="menu-item" onclick="gantiMenu('Payroll')">
+            <span class="menu-icon"><i class="fi fi-rr-money-bill-wave"></i></span><span class="menu-text">PAYROLL</span>
+          </li>
+          <li class="menu-item" id="menu-history-admin" onclick="gantiMenu('History')" style="display: none">
+            <span class="menu-icon"><i class="fi fi-rr-time-past"></i></span><span class="menu-text">History Log</span>
+          </li>
+        </ul>
+      </nav>
+
+      <main class="main-content">
+        <header class="top-navbar">
+          <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+          <div class="user-profile" style="position: relative; display: flex; align-items: center; gap: 15px;">
+            
+                        <!-- TOMBOL BELL NOTIFIKASI -->
+            <div id="notif-bell-btn" onclick="toggleDropdownNotifikasi(event)" style="position: relative; cursor: pointer; padding: 5px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.2s;" title="Notifikasi">
+              <i class="fi fi-rr-bell" style="font-size: 20px; color: #495057;"></i>
+              <span id="notif-badge" style="display: none; position: absolute; top: 0px; right: 0px; background-color: #dc3545; color: white; border-radius: 50%; font-size: 10px; font-weight: bold; min-width: 18px; height: 18px; line-height: 14px; text-align: center; border: 2px solid white; box-sizing: border-box;">0</span>
+            </div>
+
+            <!-- DROPDOWN DAFTAR NOTIFIKASI -->
+            <div id="notif-dropdown" style="display: none; position: absolute; right: 0; top: 52px; width: 340px; background: white; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); z-index: 9999; overflow: hidden; text-align: left;" onclick="event.stopPropagation()">
+              <div style="padding: 10px 14px; background: #f8f9fa; border-bottom: 1px solid #dee2e6; font-weight: bold; font-size: 13px; color: #212529; display: flex; justify-content: space-between; align-items: center;">
+                <span><i class="fi fi-rr-bell"></i> Notifikasi</span>
+                <span id="notif-count-text" style="font-size: 11px; color: #6c757d; font-weight: normal;">0 Info</span>
+              </div>
+              <div id="notif-items-list" style="max-height: 320px; overflow-y: auto;">
+                <div style="padding: 15px; text-align: center; color: #6c757d; font-size: 12px;">Memeriksa notifikasi...</div>
+              </div>
+            </div>
+
+            <span>Halo, <span id="welcome-text"></span></span>
+            <button class="btn-logout" onclick="logout()">Keluar</button>
+          </div>
+        </header>
+
+        <div class="workspace">
+          <h2 id="judul-halaman" style="margin-top: 0; color: #333">Dashboard Overview</h2>
+          <p id="deskripsi-halaman" style="color: #6c757d">Selamat datang di Sistem Manajemen Terpadu KDH Jaya Tex.</p>
+
+          <!-- DASHBOARD OVERVIEW -->
+          <div id="page-Dashboard" class="page-section active">
+            <div class="card-container-erp">
+              <!-- ADMIN VIEW -->
+              <div id="dashboard-view-admin" style="display: none">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; background: #f8f9fa; padding: 12px 16px; border-radius: 8px; border: 1px solid #e9ecef;">
+                  <div>
+                    <h3 style="margin: 0; color: #212529; font-size: 17px"><i class="fi fi-rr-chart-pie-alt"></i> Executive Business Analytics</h3>
+                    <p style="margin: 3px 0 0 0; font-size: 12px; color: #6c757d">Monitoring performa penjualan, perputaran kas, piutang, dan stok tekstil secara terpadu.</p>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <label style="font-size: 13px; font-weight: bold; color: #495057">Mode:</label>
+                    <select id="dashboard-filter-mode" onchange="toggleFilterModeDashboard()" style="padding: 6px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px; background: white; cursor: pointer; font-weight: 500;">
+                      <option value="tahunan" selected>Per Tahun</option>
+                      <option value="bulanan">Per Bulan</option>
+                      <option value="ytd">Year to Date (YTD)</option>
+                    </select>
+                    <select id="dashboard-filter-tahun" onchange="muatDataDashboard()" style="padding: 6px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px; background: white; cursor: pointer; font-weight: bold;">
+                      <option value="2026" selected>2026</option>
+                      <option value="2025">2025</option>
+                      <option value="2024">2024</option>
+                    </select>
+                    <select id="dashboard-filter-bulan" onchange="muatDataDashboard()" style="display: none; padding: 6px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px; background: white; cursor: pointer; font-weight: 500;">
+                      <option value="0">Januari</option>
+                      <option value="1">Februari</option>
+                      <option value="2">Maret</option>
+                      <option value="3">April</option>
+                      <option value="4">Mei</option>
+                      <option value="5">Juni</option>
+                      <option value="6">Juli</option>
+                      <option value="7">Agustus</option>
+                      <option value="8">September</option>
+                      <option value="9">Oktober</option>
+                      <option value="10">November</option>
+                      <option value="11">Desember</option>
+                    </select>
+                    <!-- WADAH TOMBOL LAPORAN (POSISI TETAP / TIDAK MELAYANG DI MOBILE) -->
+                    <div class="dashboard-btn-group">
+                      <button id="btn-refresh-dashboard" class="btn-secondary-action" style="background-color: #0d6efd; padding: 7px 14px" onclick="muatDataDashboard()">
+                        <i id="icon-refresh-dashboard" class="fi fi-rr-refresh"></i>
+                        <span id="text-refresh-dashboard">Refresh Data</span>
+                      </button>
+                      <button type="button" class="btn-dashboard-report btn-report-laba-rugi" onclick="bukaModalLabaRugi()">
+                        <i class="fi fi-rr-document"></i> Laporan Laba Rugi
+                      </button>
+
+                      <button type="button" class="btn-dashboard-report btn-report-piutang" onclick="bukaModalRingkasanPiutang()">
+                        <i class="fi fi-rr-book-bookmark"></i> Laporan Piutang
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dashboard-cards" style="margin-top: 0; margin-bottom: 25px">
+                  <div class="card" style="border-top: 4px solid #198754; position: relative">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 12px; font-weight: bold; color: #6c757d;">TOTAL PENJUALAN</span>
+                      <i class="fi fi-rr-shopping-bag" style="font-size: 20px; color: #198754"></i>
+                    </div>
+                    <div class="value" id="dash-total-penjualan" style="color: #198754; margin-top: 8px; font-size: 22px">Rp 0</div>
+                    <span style="font-size: 11px; color: #6c757d" id="dash-volume-terjual">0 Yd / 0 Pcs</span>
+                  </div>
+
+                  <div class="card" style="border-top: 4px solid #0d6efd; position: relative">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 12px; font-weight: bold; color: #6c757d;">TOTAL SALDO LIKUID (KAS)</span>
+                      <i class="fi fi-rr-wallet" style="font-size: 20px; color: #0d6efd"></i>
+                    </div>
+                    <div class="value" id="dash-total-saldo-kas" style="color: #0d6efd; margin-top: 8px; font-size: 22px">Rp 0</div>
+                    <span style="font-size: 11px; color: #6c757d">Akumulasi 5 Akun Keuangan</span>
+                  </div>
+
+                  <div class="card" style="border-top: 4px solid #fd7e14; position: relative">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 12px; font-weight: bold; color: #6c757d;">PIUTANG BELUM LUNAS</span>
+                      <i class="fi fi-rr-receipt" style="font-size: 20px; color: #fd7e14"></i>
+                    </div>
+                    <div class="value" id="dash-total-piutang" style="color: #fd7e14; margin-top: 8px; font-size: 22px">Rp 0</div>
+                    <span style="font-size: 11px; color: #dc3545" id="dash-nota-pending-count">0 Nota Belum Lunas</span>
+                  </div>
+
+                  <div class="card" style="border-top: 4px solid #6f42c1; position: relative">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 12px; font-weight: bold; color: #6c757d;">ASET INVENTARIS GUDANG</span>
+                      <i class="fi fi-rr-box-open" style="font-size: 20px; color: #6f42c1"></i>
+                    </div>
+                    <div class="value" id="dash-total-aset-stok" style="color: #6f42c1; margin-top: 8px; font-size: 22px">Rp 0</div>
+                    <span style="font-size: 11px; color: #6c757d" id="dash-yard-stok-count">Total Yard Tersimpan</span>
+                  </div>
+                </div>
+
+                <!-- ================= TARGET PENJUALAN BULAN INI (FULL-WIDTH BANNER) ================= -->
+                <div 
+                  class="dash-target-banner"
+                  style="
+                    background: white; 
+                    border-radius: 10px; 
+                    border: 1px solid #e9ecef; 
+                    border-left: 6px solid #d63384; 
+                    padding: 16px 20px; 
+                    margin-top: 20px; 
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+                  "
+                >
+                  <div class="dash-target-top-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    
+                    <!-- Kolom Kiri: Judul, Bulan, Acuan, dan Input Growth -->
+                    <div class="dash-target-title-box" style="min-width: 220px;">
+                      <div style="display: flex; align-items: center; gap: 8px;">
+                        <i class="fi fi-rr-bullseye-arrow" style="font-size: 22px; color: #d63384;"></i>
+                        <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #212529; text-transform: uppercase; letter-spacing: 0.5px;">
+                          TARGET PENJUALAN BULAN INI (<span id="dash-target-bulan-label" style="color: #d63384;">-</span>)
+                        </h3>
+                      </div>
+
+                      <!-- Keterangan Acuan + Kotak Input Growth Persen -->
+                      <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px; flex-wrap: wrap;">
+                        <p style="margin: 0; font-size: 11.5px; color: #6c757d;" id="dash-target-yard-label">
+                          Target: 0 Yd | Acuan: Bulan Lalu
+                        </p>
+                        
+                        <!-- Kontrol Input Growth Factor (%) -->
+                        <div class="growth-input-pill" style="display: inline-flex; align-items: center; gap: 4px; background: #fdf2f8; border: 1px solid #fbcfe8; padding: 2px 6px; border-radius: 6px;">
+                          <span style="font-size: 11px; font-weight: 700; color: #9d174d;">Growth:</span>
+                          <input 
+                            type="number" 
+                            id="dash-target-growth-input" 
+                            value="10" 
+                            step="0.5" 
+                            style="width: 48px !important; padding: 2px 4px !important; font-size: 11.5px !important; font-weight: 800 !important; text-align: center; border: 1px solid #d63384 !important; border-radius: 4px; color: #d63384; background: #fff; outline: none; margin: 0 !important; height: 22px !important; box-sizing: border-box;"
+                            title="Ketik persentase pertumbuhan target, lalu klik Set"
+                          />
+                          <span style="font-size: 11px; font-weight: 800; color: #d63384;">%</span>
+                          <button 
+                            type="button" 
+                            id="btn-save-growth" 
+                            onclick="simpanGrowthTarget()" 
+                            style="background: #d63384; color: #fff; border: none; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; transition: opacity 0.2s;"
+                            title="Terapkan target baru"
+                          >
+                            Set
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Angka Target vs Realisasi -->
+                    <div class="dash-target-stats-group" style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+                      <div class="dash-target-stat-item target-omset">
+                        <span style="font-size: 11px; color: #6c757d; font-weight: 600; text-transform: uppercase;">Target Omset:</span>
+                        <div id="dash-target-penjualan-val" style="font-size: 19px; font-weight: 800; color: #d63384;">Rp 0</div>
+                      </div>
+                      <div class="dash-target-stat-item omset-berjalan" style="border-left: 1px solid #dee2e6; padding-left: 20px;">
+                        <span style="font-size: 11px; color: #6c757d; font-weight: 600; text-transform: uppercase;">Omset Berjalan:</span>
+                        <div id="dash-target-realisasi-val" style="font-size: 19px; font-weight: 800; color: #198754;">Rp 0</div>
+                      </div>
+                      <div class="dash-target-stat-item sisa-target" style="border-left: 1px solid #dee2e6; padding-left: 20px;">
+                        <span style="font-size: 11px; color: #6c757d; font-weight: 600; text-transform: uppercase;">Sisa Target:</span>
+                        <div id="dash-target-sisa-val" style="font-size: 19px; font-weight: 800; color: #dc3545;">Rp 0</div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- Baris Bawah: Progress Bar Capaian Visual -->
+                  <div class="dash-target-progress-wrap" style="margin-top: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 5px;">
+                      <span style="font-weight: 600; color: #495057;">Progress Capaian Omset</span>
+                      <span id="dash-target-progress-badge" style="font-weight: 800; color: #d63384; font-size: 13px;">0%</span>
+                    </div>
+                    <div style="background: #e9ecef; border-radius: 8px; height: 10px; width: 100%; overflow: hidden; position: relative;">
+                      <div id="dash-target-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #d63384, #e83e8c); border-radius: 8px; transition: width 0.6s ease;"></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- ================= AKHIR TARGET PENJUALAN BULAN INI ================= -->
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 25px; margin-top: 20px;">
+                  <div style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
+                    <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                      <h4 style="margin: 0; color: #212529; font-size: 15px"><i class="fi fi-rr-chart-line-up"></i> Tren Omset Penjualan vs Pembelian</h4>
+                      <span style="font-size: 11px; color: #6c757d">Perbandingan omset keluar (sales) dan modal masuk</span>
+                    </div>
+                    <div style="height: 290px; position: relative"><canvas id="chartTrenPenjualan"></canvas></div>
+                  </div>
+
+                  <div style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
+                    <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                      <h4 style="margin: 0; color: #212529; font-size: 15px"><i class="fi fi-rr-money-bill-wave"></i> Arus Kas Keuangan (Cash Flow)</h4>
+                      <span style="font-size: 11px; color: #6c757d">Pemasukan riil kas vs pengeluaran operasional toko</span>
+                    </div>
+                    <div style="height: 290px; position: relative"><canvas id="chartArusKas"></canvas></div>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                  <div style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
+                    <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                      <h4 style="margin: 0; color: #212529; font-size: 14px"><i class="fi fi-rr-vault"></i> Saldo per Akun Keuangan</h4>
+                      <span style="font-size: 11px; color: #6c757d">Distribusi dana kas & rekening</span>
+                    </div>
+                    <div style="height: 240px; position: relative"><canvas id="chartAkunBank"></canvas></div>
+                  </div>
+
+                  <div style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
+                    <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                      <h4 style="margin: 0; color: #212529; font-size: 14px"><i class="fi fi-rr-check-circle"></i> Rasio Status Pelunasan</h4>
+                      <span style="font-size: 11px; color: #6c757d">Lunas, Belum Lunas & Titip (DP)</span>
+                    </div>
+                    <div style="height: 240px; position: relative"><canvas id="chartStatusNota"></canvas></div>
+                  </div>
+
+                  <div style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
+                    <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                      <h4 style="margin: 0; color: #212529; font-size: 14px"><i class="fi fi-rr-flame"></i> Top Kain Paling Laris</h4>
+                      <span style="font-size: 11px; color: #6c757d">Kategori terlaris berdasarkan Yard</span>
+                    </div>
+                    <div style="height: 240px; position: relative"><canvas id="chartTopProduk"></canvas></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- USER VIEW -->
+              <!-- TAMPILAN HUB MENU LENGKAP PADA TAB "MORE" -->
+              <div id="dashboard-view-user" style="display: none">
+                <div style="margin-bottom: 16px; border-bottom: 1px solid #dee2e6; padding-bottom: 10px;">
+                  <h3 style="margin: 0; color: #212529; font-size: 16px"><i class="fi fi-rr-apps"></i> Menu Aplikasi</h3>
+                  <p style="margin: 3px 0 0 0; font-size: 12px; color: #6c757d">Akses seluruh modul dan administrasi sistem.</p>
+                </div>
+
+                <div class="user-dashboard-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                  <!-- Menu Operasional Standar (User & Admin) -->
+                  <div onclick="gantiMenu('Nota')" class="user-menu-card">
+                    <div class="user-menu-icon" style="background: #e7f1ff; color: #0d6efd;"><i class="fi fi-rr-document"></i></div>
+                    <h4>Kelola Nota</h4>
+                    <p>Penjualan & Pembelian</p>
+                  </div>
+                  <div onclick="gantiMenu('Barang')" class="user-menu-card">
+                    <div class="user-menu-icon" style="background: #d1e7dd; color: #198754;"><i class="fi fi-rr-box"></i></div>
+                    <h4>Master Barang</h4>
+                    <p>Katalog & varian kain</p>
+                  </div>
+                  <div onclick="gantiMenu('Stok')" class="user-menu-card">
+                    <div class="user-menu-icon" style="background: #e2d9f3; color: #6f42c1;"><i class="fi fi-rr-box-open"></i></div>
+                    <h4>Stok Gudang</h4>
+                    <p>Cek rincian roll</p>
+                  </div>
+                  <div onclick="gantiMenu('Pelanggan')" class="user-menu-card">
+                    <div class="user-menu-icon" style="background: #cff4fc; color: #055160;"><i class="fi fi-rr-users"></i></div>
+                    <h4>Data Pelanggan</h4>
+                    <p>Kontak & histori</p>
+                  </div>
+                  <div onclick="gantiMenu('Retur')" class="user-menu-card">
+                    <div class="user-menu-icon" style="background: #f8d7da; color: #dc3545;"><i class="fi fi-rr-undo"></i></div>
+                    <h4>Retur Barang</h4>
+                    <p>Pengembalian roll</p>
+                  </div>
+                  <div onclick="gantiMenu('Absensi')" class="user-menu-card">
+                    <div class="user-menu-icon" style="background: #ffe5d0; color: #fd7e14;"><i class="fi fi-rr-fingerprint"></i></div>
+                    <h4>Absensi & Kasbon</h4>
+                    <p>Presensi & kasbon</p>
+                  </div>
+                  <div onclick="gantiMenu('Payroll')" class="user-menu-card">
+                    <div class="user-menu-icon" style="background: #d1e7dd; color: #198754;"><i class="fi fi-rr-money-bill-wave"></i></div>
+                    <h4>Payroll & Gaji</h4>
+                    <p>Slip gaji karyawan</p>
+                  </div>
+
+                  <!-- Menu Khusus Admin (Hanya tampil saat Admin login) -->
+                  <div id="dash-card-kas-admin" onclick="gantiMenu('Kas')" class="user-menu-card" style="display: none;">
+                    <div class="user-menu-icon" style="background: #d1e7dd; color: #198754;"><i class="fi fi-rr-wallet"></i></div>
+                    <h4>Manajemen Kas</h4>
+                    <p>Arus kas keuangan</p>
+                  </div>
+                  <div id="dash-card-supplier-admin" onclick="gantiMenu('Supplier')" class="user-menu-card" style="display: none;">
+                    <div class="user-menu-icon" style="background: #e7f1ff; color: #0d6efd;"><i class="fi fi-rr-truck-side"></i></div>
+                    <h4>Supplier</h4>
+                    <p>Vendor & pemasok</p>
+                  </div>
+                  <div id="dash-card-user-admin" onclick="gantiMenu('User')" class="user-menu-card" style="display: none;">
+                    <div class="user-menu-icon" style="background: #cff4fc; color: #055160;"><i class="fi fi-rr-user"></i></div>
+                    <h4>Data User</h4>
+                    <p>Hak akses & akun</p>
+                  </div>
+                  <div id="dash-card-history-admin" onclick="gantiMenu('History')" class="user-menu-card" style="display: none;">
+                    <div class="user-menu-icon" style="background: #e2d9f3; color: #6f42c1;"><i class="fi fi-rr-time-past"></i></div>
+                    <h4>History Log</h4>
+                    <p>Jejak audit sistem</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= HALAMAN KHUSUS: MORE (MENU HUB) ================= -->
+          <div id="page-More" class="page-section">
+            <div class="card-container-erp">
+              
+              <!-- BARIS HEADER: JUDUL DI KIRI & NOTIFIKASI + TEKS HALO DI KANAN ATAS -->
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #dee2e6; padding-bottom: 10px; gap: 10px;">
+                <div>
+                  <h3 style="margin: 0; color: #212529; font-size: 16px;">
+                    MENU
+                  </h3>
+                </div>
+
+                <!-- AREA KANAN: LONCENG NOTIFIKASI & TEKS HALO -->
+                <div style="display: flex; align-items: center; gap: 8px; position: relative;">
+                  
+                                    <!-- TOMBOL BELL NOTIFIKASI (MOBILE) -->
+                  <div id="more-notif-bell-btn" onclick="toggleDropdownNotifikasiMobile(event)" style="position: relative; cursor: pointer; padding: 5px 8px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #dee2e6; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.05);" title="Notifikasi">
+                    <i class="fi fi-rr-bell" style="font-size: 17px; color: #495057;"></i>
+                    <span id="more-notif-badge" style="display: none; position: absolute; top: -3px; right: -3px; background-color: #dc3545; color: white; border-radius: 50%; font-size: 9px; font-weight: bold; min-width: 16px; height: 16px; line-height: 12px; text-align: center; border: 2px solid white; box-sizing: border-box;">0</span>
+                  </div>
+
+                  <!-- DROPDOWN NOTIFIKASI (MOBILE) -->
+                  <div id="more-notif-dropdown" style="display: none; position: absolute; right: 0; top: 42px; width: min(320px, 86vw); background: white; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); z-index: 1050; overflow: hidden; text-align: left;" onclick="event.stopPropagation()">
+                    <div style="padding: 10px 12px; background: #f8f9fa; border-bottom: 1px solid #dee2e6; font-weight: bold; font-size: 12px; color: #212529; display: flex; justify-content: space-between; align-items: center;">
+                      <span><i class="fi fi-rr-bell"></i> Notifikasi</span>
+                      <span id="more-notif-count-text" style="font-size: 11px; color: #6c757d; font-weight: normal;">0 Info</span>
+                    </div>
+                    <div id="more-notif-items-list" style="max-height: 280px; overflow-y: auto;">
+                      <div style="padding: 15px; text-align: center; color: #6c757d; font-size: 12px;">Memeriksa notifikasi...</div>
+                    </div>
+                  </div>
+
+                  <!-- TEKS HALO -->
+                  <div style="display: flex; align-items: center; gap: 6px; background: #f0f7ff; padding: 4px 10px; border-radius: 20px; border: 1px solid #d0e3ff; white-space: nowrap;">
+                    <i class="fi fi-rr-user" style="font-size: 13px; color: #0d6efd;"></i>
+                    <span id="more-welcome-text" style="font-size: 12px; font-weight: bold; color: #0d6efd;">Halo, -</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GRID MENU APLIKASI -->
+              <div class="user-dashboard-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <!-- Khusus Admin: Pintasan ke Dashboard Overview -->
+                <div id="more-card-dashboard-admin" onclick="gantiMenu('Dashboard')" class="user-menu-card" style="display: none; border-color: #0d6efd; background: #f0f7ff;">
+                  <div class="user-menu-icon" style="background: #0d6efd; color: white;"><i class="fi fi-rr-chart-pie-alt"></i></div>
+                  <h4 style="color: #0d6efd;">Dashboard Overview</h4>
+                  <p>Analitik bisnis & grafik</p>
+                </div>
+
+                <!-- Menu Operasional Standar -->
+                <div onclick="gantiMenu('Nota')" class="user-menu-card">
+                  <div class="user-menu-icon" style="background: #e7f1ff; color: #0d6efd;"><i class="fi fi-rr-document"></i></div>
+                  <h4>Kelola Nota</h4>
+                  <p>Penjualan & Pembelian</p>
+                </div>
+                <div onclick="gantiMenu('Barang')" class="user-menu-card">
+                  <div class="user-menu-icon" style="background: #d1e7dd; color: #198754;"><i class="fi fi-rr-box"></i></div>
+                  <h4>Master Barang</h4>
+                  <p>Katalog & varian kain</p>
+                </div>
+                <div onclick="gantiMenu('Stok')" class="user-menu-card">
+                  <div class="user-menu-icon" style="background: #e2d9f3; color: #6f42c1;"><i class="fi fi-rr-box-open"></i></div>
+                  <h4>Stok Gudang</h4>
+                  <p>Cek rincian roll</p>
+                </div>
+                <div onclick="gantiMenu('Pelanggan')" class="user-menu-card">
+                  <div class="user-menu-icon" style="background: #cff4fc; color: #055160;"><i class="fi fi-rr-users"></i></div>
+                  <h4>Data Pelanggan</h4>
+                  <p>Kontak & histori</p>
+                </div>
+                <div onclick="gantiMenu('Retur')" class="user-menu-card">
+                  <div class="user-menu-icon" style="background: #f8d7da; color: #dc3545;"><i class="fi fi-rr-undo"></i></div>
+                  <h4>Retur Barang</h4>
+                  <p>Pengembalian roll</p>
+                </div>
+                <div onclick="gantiMenu('Absensi')" class="user-menu-card">
+                  <div class="user-menu-icon" style="background: #ffe5d0; color: #fd7e14;"><i class="fi fi-rr-fingerprint"></i></div>
+                  <h4>Absensi & Kasbon</h4>
+                  <p>Presensi & kasbon</p>
+                </div>
+                <div onclick="gantiMenu('Payroll')" class="user-menu-card">
+                  <div class="user-menu-icon" style="background: #d1e7dd; color: #198754;"><i class="fi fi-rr-money-bill-wave"></i></div>
+                  <h4>Payroll & Gaji</h4>
+                  <p>Slip gaji karyawan</p>
+                </div>
+
+                <!-- Menu Khusus Admin -->
+                <div id="more-card-kas-admin" onclick="gantiMenu('Kas')" class="user-menu-card" style="display: none;">
+                  <div class="user-menu-icon" style="background: #d1e7dd; color: #198754;"><i class="fi fi-rr-wallet"></i></div>
+                  <h4>Manajemen Kas</h4>
+                  <p>Arus kas keuangan</p>
+                </div>
+                <div id="more-card-supplier-admin" onclick="gantiMenu('Supplier')" class="user-menu-card" style="display: none;">
+                  <div class="user-menu-icon" style="background: #e7f1ff; color: #0d6efd;"><i class="fi fi-rr-truck-side"></i></div>
+                  <h4>Supplier</h4>
+                  <p>Vendor & pemasok</p>
+                </div>
+                <div id="more-card-user-admin" onclick="gantiMenu('User')" class="user-menu-card" style="display: none;">
+                  <div class="user-menu-icon" style="background: #cff4fc; color: #055160;"><i class="fi fi-rr-user"></i></div>
+                  <h4>Data User</h4>
+                  <p>Hak akses & akun</p>
+                </div>
+                <div id="more-card-history-admin" onclick="gantiMenu('History')" class="user-menu-card" style="display: none;">
+                  <div class="user-menu-icon" style="background: #e2d9f3; color: #6f42c1;"><i class="fi fi-rr-time-past"></i></div>
+                  <h4>History Log</h4>
+                  <p>Jejak audit sistem</p>
+                </div>
+              </div>
+
+              <!-- AREA TOMBOL KELUAR DI BAWAH (POSISI CENTER) -->
+              <div style="margin-top: 25px; padding-top: 15px; border-top: 1px dashed #dee2e6; text-align: center;">
+                <button type="button" class="btn-logout" onclick="logout()" style="padding: 10px 32px; font-size: 13px; font-weight: bold; border-radius: 8px; box-shadow: 0 2px 6px rgba(220, 53, 69, 0.25);">
+                  <i class="fi fi-rr-sign-out-alt" style="margin-right: 6px;"></i> Keluar
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- SUB MODULES -->
+          <?!= include('Barang'); ?> 
+          <?!= include('Pelanggan'); ?> 
+          <?!= include('User'); ?> 
+          <?!= include('History'); ?> 
+          <?!= include('Stok'); ?> 
+          <?!= include('Nota'); ?> 
+          <?!= include('NotaPembelian'); ?> 
+          <?!= include('NotaPenjualan'); ?> 
+          <?!= include('Supplier'); ?> 
+          <?!= include('Retur'); ?> 
+          <?!= include('Kas'); ?> 
+          <?!= include('Kasbon'); ?> 
+          <?!= include('Absensi'); ?>
+          <?!= include('Payroll'); ?>
+        </div>
+      </main>
+      <!-- BOTTOM NAVIGATION BAR (KHUSUS MODE HANDPHONE) -->
+      <nav id="bottom-nav" class="bottom-nav">
+        <!-- 1. Kelola Nota -->
+        <button type="button" class="bottom-nav-item" id="bnav-Nota" onclick="gantiMenu('Nota')">
+          <i class="fi fi-rr-document"></i>
+          <span>Nota</span>
+        </button>
+
+        <!-- 2. Stok -->
+        <button type="button" class="bottom-nav-item" id="bnav-Stok" onclick="gantiMenu('Stok')">
+          <i class="fi fi-rr-box-open"></i>
+          <span>Stok</span>
+        </button>
+
+        <!-- 3. Data Pelanggan -->
+        <button type="button" class="bottom-nav-item" id="bnav-Pelanggan" onclick="gantiMenu('Pelanggan')">
+          <i class="fi fi-rr-users"></i>
+          <span>Pelanggan</span>
+        </button>
+
+        <!-- 4. Absensi & Kasbon -->
+        <button type="button" class="bottom-nav-item" id="bnav-Absensi" onclick="gantiMenu('Absensi')">
+          <i class="fi fi-rr-fingerprint"></i>
+          <span>Absensi</span>
+        </button>
+
+        <!-- 5. More (Hub Menu Lengkap) -->
+        <button type="button" class="bottom-nav-item active" id="bnav-More" onclick="gantiMenu('More')">
+          <i class="fi fi-rr-apps"></i>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- GLOBAL ALERT -->
+    <div id="global-modal-alert" class="modal-overlay" style="z-index: 10000; display: none">
+      <div class="modal-content" style="max-width: 380px; text-align: center; padding: 25px 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);">
+        <div id="global-alert-icon" style="font-size: 46px; margin-bottom: 12px"></div>
+        <h3 id="global-alert-title" style="margin: 0 0 10px 0; font-size: 18px; color: #212529; border: none; padding: 0;">Pemberitahuan</h3>
+        <p id="global-alert-message" style="color: #495057; margin: 0 0 22px 0; line-height: 1.5; font-size: 14px; white-space: pre-line;"></p>
+        <button id="global-alert-btn" style="width: 100%; margin: 0; padding: 10px; font-size: 14px; font-weight: bold; border-radius: 6px;" onclick="tutupAppAlert()">Mengerti</button>
+      </div>
+    </div>
+
+    <!-- MODAL LABA RUGI -->
+    <div id="modal-laba-rugi" class="modal-overlay" style="display: none; z-index: 9999">
+      <div class="modal-content" style="max-width: 820px; width: 95%; max-height: 92vh; overflow-y: auto">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dee2e6; padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="margin: 0; color: #212529"><i class="fi fi-rr-document-signed"></i> Laporan Laba Rugi (Income Statement)</h3>
+            <p style="margin: 3px 0 0 0; font-size: 12px; color: #6c757d">Rekapitulasi pendapatan, HPP, beban usaha, dan laba bersih operasional.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <label style="font-size: 13px; font-weight: bold; color: #495057">Pilih Bulan:</label>
+            <input type="month" id="filter-bulan-laba-rugi" onchange="muatDataLabaRugi()" style="padding: 5px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px;" />
+            <button type="button" onclick="pilihBulanIniLabaRugi()" class="btn-page" style="padding: 5px 10px; font-size: 12px; cursor: pointer">Bulan Ini</button>
+            <button type="button" onclick="pilihSemuaLabaRugi()" class="btn-page" style="padding: 5px 10px; font-size: 12px; cursor: pointer; background: #6c757d; color: white;">Semua</button>
+            <button type="button" class="btn-tutup" style="margin: 0; padding: 4px 8px" onclick="tutupModalLabaRugi()">✕</button>
+          </div>
+        </div>
+
+        <div id="capture-area-laba-rugi" class="capture-laba-rugi-box" style="background: white; border: 1px solid #dee2e6; padding: 16px; border-radius: 8px; color: #212529; width: 100%; box-sizing: border-box;">
+          <div style="text-align: center; border-bottom: 2px solid #212529; padding-bottom: 10px; margin-bottom: 14px;">
+            <h2 style="margin: 0; font-size: 18px; letter-spacing: 1.2px; text-transform: uppercase;">KDH JAYA TEXTILE</h2>
+            <div style="font-size: 14px; font-weight: bold; color: #0d6efd; margin-top: 3px;">LAPORAN LABA RUGI OPERASIONAL</div>
+            <div style="font-size: 11px; color: #6c757d; margin-top: 2px" id="label-periode-laba-rugi">Periode: -</div>
+          </div>
+
+          <div style="width: 100%; overflow-x: auto;">
+            <table class="tabel-laba-rugi-responsive" style="width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.6;">
+              <tbody>
+                <tr style="background: #f8f9fa; font-weight: bold"><td colspan="2" style="padding: 6px 6px; color: #0d6efd">PENDAPATAN USAHA (REVENUE)</td><td></td></tr>
+                <tr><td style="padding: 4px 10px">Penjualan Bruto</td><td style="text-align: right; padding: 4px 6px; white-space: nowrap;" id="lr-penjualan-bruto">Rp 0</td><td></td></tr>
+                <tr><td style="padding: 4px 10px; color: #dc3545">(-) Potongan / Diskon Penjualan</td><td style="text-align: right; padding: 4px 6px; color: #dc3545; white-space: nowrap;" id="lr-diskon-penjualan">(Rp 0)</td><td></td></tr>
+                <tr><td style="padding: 4px 10px; color: #dc3545">(-) Retur Penjualan</td><td style="text-align: right; padding: 4px 6px; color: #dc3545; white-space: nowrap;" id="lr-retur-penjualan">(Rp 0)</td><td></td></tr>
+                <tr style="border-top: 1px solid #dee2e6; font-weight: bold"><td style="padding: 6px 6px">PENJUALAN BERSIH</td><td></td><td style="text-align: right; padding: 6px 6px; color: #198754; white-space: nowrap;" id="lr-penjualan-bersih">Rp 0</td></tr>
+                <tr style="background: #f8f9fa; font-weight: bold"><td colspan="2" style="padding: 6px 6px; color: #0d6efd">HARGA POKOK PENJUALAN (HPP)</td><td></td></tr>
+                <tr><td style="padding: 4px 10px">Biaya Pokok Kain Terjual (<span id="lr-yard-terjual">0</span> Yd)</td><td style="text-align: right; padding: 4px 6px; white-space: nowrap;" id="lr-pokok-kain">Rp 0</td><td></td></tr>
+                <tr><td style="padding: 4px 10px">Biaya Ekspedisi (Rp 200 × Yd)</td><td style="text-align: right; padding: 4px 6px; white-space: nowrap;" id="lr-ekspedisi-hpp">Rp 0</td><td></td></tr>
+                <tr style="border-top: 1px solid #dee2e6; font-weight: bold"><td style="padding: 6px 6px">TOTAL HPP</td><td></td><td style="text-align: right; padding: 6px 6px; color: #dc3545; white-space: nowrap;" id="lr-total-hpp">(Rp 0)</td></tr>
+                <tr style="border-top: 1px solid #dee2e6; border-bottom: 2px solid #212529; font-weight: bold; background: #eef7ed;">
+                  <td style="padding: 6px 6px; font-size: 13px">LABA KOTOR (GROSS PROFIT)</td><td></td><td style="text-align: right; padding: 6px 6px; font-size: 13px; color: #198754; white-space: nowrap;" id="lr-laba-kotor">Rp 0</td>
+                </tr>
+                <tr style="background: #f8f9fa; font-weight: bold"><td colspan="2" style="padding: 6px 6px; color: #0d6efd">BEBAN OPERASIONAL (OPERATING EXPENSES)</td><td></td></tr>
+              </tbody>
+              <tbody id="lr-list-beban-body"></tbody>
+              <tbody>
+                <tr style="border-top: 1px solid #dee2e6; font-weight: bold"><td style="padding: 6px 6px">TOTAL BEBAN OPERASIONAL</td><td></td><td style="text-align: right; padding: 6px 6px; color: #dc3545; white-space: nowrap;" id="lr-total-beban">(Rp 0)</td></tr>
+                <tr style="border-top: 2px solid #212529; border-bottom: 2px double #212529; font-weight: 900; background: #fdfdfe;">
+                  <td style="padding: 10px 6px; font-size: 13px">LABA BERSIH OPERASIONAL</td><td></td><td style="text-align: right; padding: 10px 6px; font-size: 14px; white-space: nowrap;" id="lr-laba-bersih">Rp 0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-action" id="btn-share-labarugi-png" style="background-color: #198754" onclick="bagikanLabaRugiPNG()"><i class="fi fi-rr-share"></i> Bagikan Laporan</button>
+            <button class="btn-action" id="btn-download-labarugi-png" style="background-color: #0d6efd" onclick="downloadLabaRugiPNG()"><i class="fi fi-rr-download"></i> Simpan Gambar</button>
+          </div>
+          <button class="btn-tutup" onclick="tutupModalLabaRugi()">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL ANALISIS & RINGKASAN PIUTANG ================= -->
+    <div id="modal-ringkasan-piutang" class="modal-overlay" style="display: none; z-index: 10000;">
+      <div class="modal-content" style="max-width: 940px; width: 95%; max-height: 92vh; overflow-y: auto; padding: 22px;">
+        
+        <!-- HEADER MODAL -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #fd7e14; padding-bottom: 12px; margin-bottom: 18px;">
+          <div>
+            <h3 style="margin: 0; color: #fd7e14; font-size: 20px; display: flex; align-items: center; gap: 8px;">
+              <i class="fi fi-rr-book-bookmark"></i> Analisis Saldo Piutang Usaha
+            </h3>
+            <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #6c757d;">
+              Monitoring tagihan berjalan, klasifikasi umur jatuh tempo (*aging*), dan status kewajiban pelanggan.
+            </p>
+          </div>
+        </div>
+
+        <div id="piutang-modal-loading" style="text-align: center; padding: 35px; color: #6c757d;">
+          <i class="fi fi-rr-spinner" style="font-size: 24px;"></i> Memuat data analisis piutang...
+        </div>
+
+        <div id="piutang-modal-body" style="display: none;">
+          
+          <!-- 1. KARTU METRIK KPI -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px;">
+            <div style="background: #fff8f3; border: 1px solid #ffd8a8; border-left: 4px solid #fd7e14; padding: 14px; border-radius: 6px;">
+              <span style="font-size: 11.5px; color: #6c757d; font-weight: bold;">TOTAL PIUTANG BERJALAN</span>
+              <div id="metric-piutang-total" style="font-size: 22px; font-weight: bold; color: #fd7e14; margin-top: 4px;">Rp 0</div>
+              <div id="metric-piutang-nota-count" style="font-size: 11.5px; color: #495057; margin-top: 2px;">0 Nota Menunggu Pelunasan</div>
+            </div>
+
+            <div style="background: #fff5f5; border: 1px solid #ffc9c9; border-left: 4px solid #dc3545; padding: 14px; border-radius: 6px;">
+              <span style="font-size: 11.5px; color: #6c757d; font-weight: bold;">PIUTANG JATUH TEMPO</span>
+              <div id="metric-piutang-overdue" style="font-size: 22px; font-weight: bold; color: #dc3545; margin-top: 4px;">Rp 0</div>
+              <div id="metric-piutang-overdue-count" style="font-size: 11.5px; color: #dc3545; font-weight: 500; margin-top: 2px;">0 Nota Lewat Batas Tempo</div>
+            </div>
+
+            <div style="background: #f0fbf4; border: 1px solid #b2f2bb; border-left: 4px solid #198754; padding: 14px; border-radius: 6px;">
+              <span style="font-size: 11.5px; color: #6c757d; font-weight: bold;">TITIPAN / DP DITERIMA</span>
+              <div id="metric-piutang-titip" style="font-size: 22px; font-weight: bold; color: #198754; margin-top: 4px;">Rp 0</div>
+              <div style="font-size: 11.5px; color: #6c757d; margin-top: 2px;">Uang muka yang sudah masuk kas</div>
+            </div>
+          </div>
+
+          <!-- 2. KLASIFIKASI UMUR PIUTANG (AGING SCHEDULE) -->
+          <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 14px; margin-bottom: 20px;">
+            <div style="font-size: 13px; font-weight: bold; color: #212529; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+              <i class="fi fi-rr-time-past" style="color: #0d6efd;"></i> Klasifikasi Umur Piutang (*Aging Schedule*)
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+              <div style="background: white; border: 1px solid #ced4da; padding: 10px; border-radius: 6px; text-align: center;">
+                <div style="font-size: 11px; font-weight: bold; color: #198754;">Lancar (Belum Tempo)</div>
+                <div id="aging-lancar-val" style="font-size: 15px; font-weight: bold; color: #212529; margin: 4px 0;">Rp 0</div>
+                <div id="aging-lancar-cnt" style="font-size: 10.5px; color: #6c757d;">0 Nota</div>
+              </div>
+              <div style="background: white; border: 1px solid #ced4da; padding: 10px; border-radius: 6px; text-align: center;">
+                <div style="font-size: 11px; font-weight: bold; color: #fd7e14;">Menunggak 1–14 Hari</div>
+                <div id="aging-1-14-val" style="font-size: 15px; font-weight: bold; color: #fd7e14; margin: 4px 0;">Rp 0</div>
+                <div id="aging-1-14-cnt" style="font-size: 10.5px; color: #6c757d;">0 Nota</div>
+              </div>
+              <div style="background: white; border: 1px solid #ced4da; padding: 10px; border-radius: 6px; text-align: center;">
+                <div style="font-size: 11px; font-weight: bold; color: #e64980;">Menunggak 15–30 Hari</div>
+                <div id="aging-15-30-val" style="font-size: 15px; font-weight: bold; color: #e64980; margin: 4px 0;">Rp 0</div>
+                <div id="aging-15-30-cnt" style="font-size: 10.5px; color: #6c757d;">0 Nota</div>
+              </div>
+              <div style="background: white; border: 1px solid #ced4da; padding: 10px; border-radius: 6px; text-align: center;">
+                <div style="font-size: 11px; font-weight: bold; color: #dc3545;">Macet (> 30 Hari)</div>
+                <div id="aging-macet-val" style="font-size: 15px; font-weight: bold; color: #dc3545; margin: 4px 0;">Rp 0</div>
+                <div id="aging-macet-cnt" style="font-size: 10.5px; color: #6c757d;">0 Nota</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. TOGGLE REKAP PELANGGAN & RINCIAN NOTA -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; gap: 6px;">
+              <button id="btn-tab-piutang-plg" class="btn-action" style="margin: 0; padding: 6px 14px; font-size: 12px; background: #fd7e14; color: #fff;" onclick="gantiTabTampilanPiutang('pelanggan')">
+                <i class="fi fi-rr-users-alt"></i> Rekap Per Pelanggan
+              </button>
+              <button id="btn-tab-piutang-nota" class="btn-page" style="margin: 0; padding: 6px 14px; font-size: 12px; background: #e9ecef; color: #495057;" onclick="gantiTabTampilanPiutang('nota')">
+                <i class="fi fi-rr-document"></i> Rincian Per Nota
+              </button>
+            </div>
+            <div style="position: relative; width: 250px;">
+              <input type="text" id="cari-tabel-piutang" oninput="filterTabelPiutangModal()" placeholder="Cari Pelanggan / No Nota..." style="width: 100%; padding: 6px 10px; padding-left: 28px; font-size: 12px; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box;">
+              <i class="fi fi-rr-search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #6c757d;"></i>
+            </div>
+          </div>
+
+          <!-- TABEL REKAP PELANGGAN -->
+          <div id="wrap-tabel-piutang-plg" style="overflow-x: auto;">
+            <table class="tabel-erp" style="font-size: 12px; width: 100%; margin-bottom: 0;">
+              <thead>
+                <tr style="background: #f1f3f5;">
+                  <th style="width: 40px; text-align: center;">No</th>
+                  <th>Nama Pelanggan</th>
+                  <th style="text-align: center; width: 90px;">Jml Nota</th>
+                  <th style="text-align: right; width: 130px;">Total Nilai Nota</th>
+                  <th style="text-align: right; width: 120px;">Titipan / DP</th>
+                  <th style="text-align: right; width: 140px;">Sisa Piutang</th>
+                  <th style="text-align: center; width: 150px;">Status Umur</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-piutang-pelanggan"></tbody>
+            </table>
+          </div>
+
+          <!-- TABEL RINCIAN PER NOTA -->
+          <div id="wrap-tabel-piutang-nota" style="overflow-x: auto; display: none;">
+            <table class="tabel-erp" style="font-size: 12px; width: 100%; margin-bottom: 0;">
+              <thead>
+                <tr style="background: #f1f3f5;">
+                  <th style="width: 80px;">No. Nota</th>
+                  <th style="width: 90px;">Tanggal</th>
+                  <th>Pelanggan</th>
+                  <th style="text-align: right; width: 110px;">Nilai Nota</th>
+                  <th style="text-align: right; width: 100px;">Titipan / DP</th>
+                  <th style="text-align: right; width: 120px;">Sisa Piutang</th>
+                  <th style="text-align: center; width: 100px;">Jatuh Tempo</th>
+                  <th style="text-align: center; width: 130px;">Status</th>
+                  <th style="text-align: center; width: 70px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-piutang-nota"></tbody>
+            </table>
+          </div>
+
+        </div>
+
+        <!-- FOOTER MODAL -->
+        <div class="modal-footer" style="margin-top: 18px; display: flex; justify-content: flex-end;">
+          <button class="btn-tutup" onclick="tutupModalRingkasanPiutang()">Tutup</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CORE JAVASCRIPT -->
+    <script>
+      var currentUserRole = "";
+      var currentUserName = "";
+      var timerSesi = null;
+      var alertCallbackTutup = null;
+      var chartInstances = {};
+
+      // SHARED PAGINATION BUILDER (DIPAKAI SELURUH MODUL SECARA TERPUSAT)
+      function createSlidingPagination(containerId, currentPage, totalPages, onPageClickFn) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        var maxVisiblePages = window.innerWidth <= 768 ? 5 : 10;
+        var half = Math.floor(maxVisiblePages / 2);
+        var startPage = Math.max(1, currentPage - half);
+        var endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+        if (endPage - startPage + 1 < maxVisiblePages) {
+          startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        var prevBtn = document.createElement('button');
+        prevBtn.className = 'btn-page';
+        prevBtn.innerHTML = '&#10094;';
+        prevBtn.disabled = (currentPage === 1);
+        prevBtn.onclick = function() { onPageClickFn(currentPage - 1); };
+        container.appendChild(prevBtn);
+
+        for (var i = startPage; i <= endPage; i++) {
+          let pageNum = i;
+          var pageBtn = document.createElement('button');
+          pageBtn.className = 'btn-page';
+          pageBtn.innerText = pageNum;
+          if (pageNum === currentPage) pageBtn.classList.add('active');
+          pageBtn.onclick = function() { onPageClickFn(pageNum); };
+          container.appendChild(pageBtn);
+        }
+
+        var nextBtn = document.createElement('button');
+        nextBtn.className = 'btn-page';
+        nextBtn.innerHTML = '&#10095;';
+        nextBtn.disabled = (currentPage === totalPages);
+        nextBtn.onclick = function() { onPageClickFn(currentPage + 1); };
+        container.appendChild(nextBtn);
+      }
+
+      function togglePassword(inputId, iconElement) {
+        var input = document.getElementById(inputId);
+        if (input.type === "password") {
+          input.type = "text";
+          iconElement.className = "fi fi-rr-eye-crossed eye-icon";
+        } else {
+          input.type = "password";
+          iconElement.className = "fi fi-rr-eye eye-icon";
+        }
+      }
+
+      // Tambahkan di dalam tag <script> Index.html sebelum logika login
+      const AppUtils = {
+        parseNumber(val) {
+          if (typeof val === 'number') return val;
+          if (!val) return 0;
+          return parseFloat(val.toString().replace(/\./g, '').replace(/,/g, '.')) || 0;
+        },
+
+        formatRp(val, decimals = 0) {
+          const num = AppUtils.parseNumber(val);
+          return 'Rp ' + num.toLocaleString('id-ID', { maximumFractionDigits: decimals });
+        },
+
+        formatRpInput(el) {
+          if (!el) return;
+          var raw = el.value.replace(/[^0-9]/g, "");
+          el.value = raw ? Number(raw).toLocaleString("id-ID") : "";
+        },
+
+        formatDateIndo(tglStr) {
+          if (!tglStr) return "-";
+          var s = tglStr.toString().trim();
+          if (s.includes("-")) {
+            var p = s.split("-");
+            if (p.length === 3 && p[0].length === 4) {
+              return `${p[2].padStart(2, '0')}-${p[1].padStart(2, '0')}-${p[0]}`;
+            }
+          }
+          return s;
+        },
+
+        normalizePhone(raw) {
+          if (!raw) return "-";
+          let str = raw.toString().trim();
+          if (str.startsWith("+62")) str = str.substring(3);
+          else if (str.startsWith("62")) str = str.substring(2);
+          else if (str.startsWith("0")) str = str.substring(1);
+          return str ? "+62" + str : "-";
+        },
+
+        getPhoneInputVal(raw) {
+          if (!raw || raw === "-") return "";
+          let str = raw.toString();
+          if (str.startsWith("+62")) return str.substring(3);
+          if (str.startsWith("62")) return str.substring(2);
+          if (str.startsWith("0")) return str.substring(1);
+          return str;
+        },
+
+        renderPagination(containerId, currentPage, totalPages, onPageChange) {
+          const container = document.getElementById(containerId);
+          if (!container) return;
+          container.innerHTML = '';
+          if (totalPages <= 1) return;
+
+          const maxVisible = window.innerWidth <= 768 ? 5 : 10;
+          const half = Math.floor(maxVisible / 2);
+          let startPage = Math.max(1, currentPage - half);
+          let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+          if (endPage - startPage + 1 < maxVisible) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+          }
+
+          const prevBtn = document.createElement('button');
+          prevBtn.className = 'btn-page';
+          prevBtn.innerHTML = '&#10094;';
+          prevBtn.disabled = currentPage === 1;
+          prevBtn.onclick = () => onPageChange(currentPage - 1);
+          container.appendChild(prevBtn);
+
+          for (let i = startPage; i <= endPage; i++) {
+            const pageBtn = document.createElement('button');
+            pageBtn.className = 'btn-page' + (i === currentPage ? ' active' : '');
+            pageBtn.innerText = i;
+            pageBtn.onclick = () => onPageChange(i);
+            container.appendChild(pageBtn);
+          }
+
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'btn-page';
+          nextBtn.innerHTML = '&#10095;';
+          nextBtn.disabled = currentPage === totalPages;
+          nextBtn.onclick = () => onPageChange(currentPage + 1);
+          container.appendChild(nextBtn);
+        }
+      };
+
+      function login() {
+        var user = document.getElementById("username").value;
+        var pass = document.getElementById("password").value;
+        var msg = document.getElementById("message");
+        var btn = document.getElementById("loginBtn");
+
+        msg.innerHTML = "Memverifikasi...";
+        msg.style.color = "blue";
+        btn.disabled = true;
+
+        google.script.run
+          .withSuccessHandler(function (response) {
+            btn.disabled = false;
+            if (response.success) {
+              currentUserRole = response.role;
+              currentUserName = response.nama;
+
+              var sessionData = {
+                role: response.role,
+                nama: response.nama,
+                loginTime: new Date().getTime(),
+              };
+              localStorage.setItem("kdh_session", JSON.stringify(sessionData));
+
+              var isAdmin = currentUserRole === "admin";
+              document.getElementById("menu-user-admin").style.display = isAdmin ? "flex" : "none";
+              document.getElementById("menu-history-admin").style.display = isAdmin ? "flex" : "none";
+              document.getElementById("menu-supplier-admin").style.display = isAdmin ? "flex" : "none";
+              document.getElementById("menu-kas-admin").style.display = isAdmin ? "flex" : "none";
+
+              document.getElementById("login-wrapper").style.display = "none";
+              document.getElementById("app-wrapper").style.display = "flex";
+
+              var roleTeks = currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1);
+              document.getElementById("welcome-text").innerText = response.nama + " (" + roleTeks + ")";
+              var elMoreText = document.getElementById("more-welcome-text");
+              if (elMoreText) elMoreText.innerText = "Halo, " + response.nama + " (" + roleTeks + ")";
+              msg.innerHTML = "";
+
+              aturSidebarSesuaiLayar();
+              var defaultMenu = (window.innerWidth <= 768) ? "More" : "Dashboard";
+              gantiMenu(defaultMenu);
+              muatNotifikasiJatuhTempo();
+              mulaiTimerSesi(60 * 60 * 1000);
+            } else {
+              msg.innerHTML = "Username atau Password salah!";
+              msg.style.color = "red";
+            }
+          })
+          .verifyLogin(user, pass);
+      }
+
+      function logout(isKadaluarsa) {
+        clearTimeout(timerSesi);
+        localStorage.removeItem("kdh_session");
+
+        document.getElementById("login-wrapper").style.display = "flex";
+        document.getElementById("app-wrapper").style.display = "none";
+        document.getElementById("password").value = "";
+
+        var msg = document.getElementById("message");
+        msg.innerHTML = isKadaluarsa === true ? "Sesi Anda telah berakhir (1 Jam). Silakan masuk kembali." : "";
+        if (isKadaluarsa) msg.style.color = "red";
+      }
+
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("collapsed");
+      }
+
+      function aturSidebarSesuaiLayar() {
+        if (window.innerWidth <= 768) document.getElementById("sidebar").classList.add("collapsed");
+        else document.getElementById("sidebar").classList.remove("collapsed");
+      }
+
+      window.addEventListener("resize", function () {
+        if (document.getElementById("app-wrapper").style.display === "flex" && window.innerWidth <= 768) {
+          document.getElementById("sidebar").classList.add("collapsed");
+        }
+      });
+
+      function gantiMenu(namaMenu) {
+        var items = document.getElementsByClassName("menu-item");
+        for (var i = 0; i < items.length; i++) {
+          items[i].classList.remove("active");
+          if (items[i].getAttribute("onclick") && items[i].getAttribute("onclick").includes(namaMenu)) {
+            items[i].classList.add("active");
+          }
+        }
+
+        // Update Bottom Nav Mobile
+        var bnavItems = document.querySelectorAll(".bottom-nav-item");
+        bnavItems.forEach(function(btn) { btn.classList.remove("active"); });
+
+        var targetBnav = document.getElementById("bnav-" + namaMenu);
+        if (targetBnav) {
+          targetBnav.classList.add("active");
+        } else {
+          // Jika membuka menu di luar 4 tab awal, aktifkan tab "More"
+          var btnMore = document.getElementById("bnav-More");
+          if (btnMore) btnMore.classList.add("active");
+        }
+
+        document.getElementById("judul-halaman").innerText = (namaMenu === "Dashboard") ? "Dashboard Overview" : namaMenu.toUpperCase();
+        document.getElementById("deskripsi-halaman").innerText = "Anda sedang mengakses halaman " + namaMenu + ".";
+
+        var pages = document.getElementsByClassName("page-section");
+        for (var p = 0; p < pages.length; p++) {
+          pages[p].classList.remove("active");
+        }
+
+        var halamanTujuan = document.getElementById("page-" + namaMenu);
+        if (halamanTujuan) halamanTujuan.classList.add("active");
+
+        var workspace = document.querySelector(".workspace");
+        if (workspace) workspace.scrollTop = 0;
+
+        var loaders = {
+          Barang: typeof muatDataBarang === "function" ? muatDataBarang : null,
+          Dashboard: typeof initDashboardAnalytics === "function" ? initDashboardAnalytics : null,
+          More: typeof initMoreMenuHub === "function" ? initMoreMenuHub : null,
+          Pelanggan: typeof muatDataPelanggan === "function" ? muatDataPelanggan : null,
+          User: typeof muatDataUser === "function" ? muatDataUser : null,
+          History: typeof muatDataHistory === "function" ? muatDataHistory : null,
+          Stok: typeof muatDataStok === "function" ? muatDataStok : null,
+          NotaPembelian: typeof initNotaPembelian === "function" ? initNotaPembelian : null,
+          NotaPenjualan: typeof initNotaPenjualan === "function" ? initNotaPenjualan : null,
+          Supplier: typeof muatDataSupplier === "function" ? muatDataSupplier : null,
+          Retur: typeof muatDataRetur === "function" ? muatDataRetur : null,
+          Kas: typeof muatDataKas === "function" ? muatDataKas : null,
+          Kasbon: typeof initKasbon === "function" ? initKasbon : null,
+          Absensi: typeof initAbsensi === "function" ? initAbsensi : null,
+          Payroll: typeof initPayroll === "function" ? initPayroll : null
+        };
+        if (loaders[namaMenu]) loaders[namaMenu]();
+        muatNotifikasiJatuhTempo();
+
+        var semuaParagraf = document.getElementsByTagName("p");
+        for (var i = 0; i < semuaParagraf.length; i++) {
+          if (semuaParagraf[i].innerText.includes("Anda sedang mengakses halaman")) {
+            var judulBawaan = semuaParagraf[i].previousElementSibling;
+            var isMobile = window.innerWidth <= 768;
+            var sembunyikan = ["Nota", "NotaPembelian", "NotaPenjualan"].indexOf(namaMenu) !== -1 || (isMobile && namaMenu === "More");
+            semuaParagraf[i].style.display = sembunyikan ? "none" : "block";
+            if (judulBawaan) judulBawaan.style.display = sembunyikan ? "none" : "block";
+            break;
+          }
+        }
+      }
+
+      function mulaiTimerSesi(sisaWaktu) {
+        clearTimeout(timerSesi);
+        timerSesi = setTimeout(function () { logout(true); }, sisaWaktu);
+      }
+
+      window.onload = function () {
+        var savedSession = localStorage.getItem("kdh_session");
+        if (savedSession) {
+          try {
+            var data = JSON.parse(savedSession);
+            var waktuSekarang = new Date().getTime();
+            var waktuBerlalu = waktuSekarang - data.loginTime;
+            var batasWaktu = 60 * 60 * 1000;
+
+            if (waktuBerlalu >= batasWaktu) {
+              logout(true);
+            } else {
+              currentUserRole = data.role;
+              currentUserName = data.nama;
+
+              var isAdmin = currentUserRole === "admin";
+              document.getElementById("menu-user-admin").style.display = isAdmin ? "flex" : "none";
+              document.getElementById("menu-history-admin").style.display = isAdmin ? "flex" : "none";
+              document.getElementById("menu-supplier-admin").style.display = isAdmin ? "flex" : "none";
+              document.getElementById("menu-kas-admin").style.display = isAdmin ? "flex" : "none";
+
+              document.getElementById("login-wrapper").style.display = "none";
+              document.getElementById("app-wrapper").style.display = "flex";
+
+              var roleTeks = currentUserRole.charAt(0).toUpperCase() + currentUserRole.slice(1);
+              document.getElementById("welcome-text").innerText = currentUserName + " (" + roleTeks + ")";
+              var elMoreText = document.getElementById("more-welcome-text");
+              if (elMoreText) elMoreText.innerText = "Halo, " + currentUserName + " (" + roleTeks + ")";
+
+              aturSidebarSesuaiLayar();
+              var defaultMenu = (window.innerWidth <= 768) ? "More" : "Dashboard";
+              gantiMenu(defaultMenu);
+              muatNotifikasiJatuhTempo();
+              mulaiTimerSesi(batasWaktu - waktuBerlalu);
+            }
+          } catch (e) {
+            localStorage.removeItem("kdh_session");
+          }
+        }
+      };
+
+      function showAppAlert(pesan, tipe, judul, callback) {
+        var modal = document.getElementById("global-modal-alert");
+        var iconEl = document.getElementById("global-alert-icon");
+        var titleEl = document.getElementById("global-alert-title");
+        var msgEl = document.getElementById("global-alert-message");
+        var btnEl = document.getElementById("global-alert-btn");
+
+        alertCallbackTutup = typeof callback === "function" ? callback : null;
+        msgEl.innerText = pesan || "";
+
+        var jenis = (tipe || "info").toLowerCase();
+        if (jenis === "success") {
+          iconEl.innerHTML = '<i class="fi fi-rr-check-circle" style="color: #198754;"></i>';
+          titleEl.innerText = judul || "Berhasil";
+          titleEl.style.color = "#198754";
+          btnEl.style.backgroundColor = "#198754";
+          btnEl.style.color = "#fff";
+        } else if (jenis === "warning") {
+          iconEl.innerHTML = '<i class="fi fi-rr-exclamation" style="color: #ffc107;"></i>';
+          titleEl.innerText = judul || "Peringatan";
+          titleEl.style.color = "#856404";
+          btnEl.style.backgroundColor = "#ffc107";
+          btnEl.style.color = "#212529";
+        } else if (jenis === "error" || jenis === "danger") {
+          iconEl.innerHTML = '<i class="fi fi-rr-cross-circle" style="color: #dc3545;"></i>';
+          titleEl.innerText = judul || "Terjadi Kesalahan";
+          titleEl.style.color = "#dc3545";
+          btnEl.style.backgroundColor = "#dc3545";
+          btnEl.style.color = "#fff";
+        } else {
+          iconEl.innerHTML = '<i class="fi fi-rr-info" style="color: #0d6efd;"></i>';
+          titleEl.innerText = judul || "Informasi";
+          titleEl.style.color = "#0d6efd";
+          btnEl.style.backgroundColor = "#0d6efd";
+          btnEl.style.color = "#fff";
+        }
+
+        modal.style.display = "flex";
+      }
+
+      function tutupAppAlert() {
+        document.getElementById("global-modal-alert").style.display = "none";
+        if (alertCallbackTutup) {
+          alertCallbackTutup();
+          alertCallbackTutup = null;
+        }
+      }
+
+      function formatRupiahInput(el) {
+        var raw = el.value.replace(/[^0-9]/g, "");
+        el.value = raw ? Number(raw).toLocaleString("id-ID") : "";
+      }
+
+      function destroyChartIfExists(chartId) {
+        if (chartInstances[chartId]) {
+          chartInstances[chartId].destroy();
+          delete chartInstances[chartId];
+        }
+      }
+
+      function toggleFilterModeDashboard() {
+        var mode = document.getElementById("dashboard-filter-mode").value;
+        var elBulan = document.getElementById("dashboard-filter-bulan");
+        if (mode === "bulanan") {
+          elBulan.style.display = "inline-block";
+          elBulan.value = new Date().getMonth().toString();
+        } else {
+          elBulan.style.display = "none";
+        }
+        muatDataDashboard();
+      }
+
+      function initMoreMenuHub() {
+        var isAdmin = (currentUserRole === "admin");
+        var adminMoreCards = [
+          "more-card-dashboard-admin",
+          "more-card-kas-admin", 
+          "more-card-supplier-admin", 
+          "more-card-user-admin", 
+          "more-card-history-admin"
+        ];
+        adminMoreCards.forEach(function(cardId) {
+          var el = document.getElementById(cardId);
+          if (el) el.style.display = isAdmin ? "block" : "none";
+        });
+      }
+
+      function initDashboardAnalytics() {
+        var viewAdmin = document.getElementById("dashboard-view-admin");
+        var viewUser = document.getElementById("dashboard-view-user");
+
+        // Pada role Admin, dashboard overview beserta analitik & grafik SELALU tampil seperti semula
+        if (currentUserRole === "admin") {
+          if (viewAdmin) viewAdmin.style.display = "block";
+          if (viewUser) viewUser.style.display = "none";
+
+          var elTahun = document.getElementById("dashboard-filter-tahun");
+          if (elTahun && !elTahun.value) elTahun.value = new Date().getFullYear().toString();
+
+          var elBulan = document.getElementById("dashboard-filter-bulan");
+          if (elBulan) elBulan.value = new Date().getMonth().toString();
+
+          muatDataDashboard();
+        } else {
+          // Pada role User, Dashboard menampilkan operasional hub
+          if (viewAdmin) viewAdmin.style.display = "none";
+          if (viewUser) viewUser.style.display = "block";
+        }
+      }
+
+      function muatDataDashboard() {
+        muatTargetPenjualanDashboard();
+        var mode = document.getElementById("dashboard-filter-mode") ? document.getElementById("dashboard-filter-mode").value : "tahunan";
+        var tahunTarget = document.getElementById("dashboard-filter-tahun") ? document.getElementById("dashboard-filter-tahun").value : "2026";
+        var bulanTarget = document.getElementById("dashboard-filter-bulan") ? parseInt(document.getElementById("dashboard-filter-bulan").value) : new Date().getMonth();
+
+        var btnRefresh = document.getElementById("btn-refresh-dashboard");
+        var iconRefresh = document.getElementById("icon-refresh-dashboard");
+        var textRefresh = document.getElementById("text-refresh-dashboard");
+        if (btnRefresh && iconRefresh) {
+          btnRefresh.disabled = true;
+          iconRefresh.classList.add("animasi-putar");
+          if (textRefresh) textRefresh.innerText = "Memuat...";
+        }
+
+        google.script.run.withSuccessHandler(function (notaJual) {
+          google.script.run.withSuccessHandler(function (notaBeli) {
+            google.script.run.withSuccessHandler(function (kasData) {
+              google.script.run.withSuccessHandler(function (stokData) {
+                renderSemuaDashboardAnalytics(notaJual || [], notaBeli || [], kasData || [], stokData || [], tahunTarget, mode, bulanTarget);
+                if (btnRefresh && iconRefresh) {
+                  btnRefresh.disabled = false;
+                  iconRefresh.classList.remove("animasi-putar");
+                  if (textRefresh) textRefresh.innerText = "Refresh Data";
+                }
+              }).getStokData();
+            }).getKasData();
+          }).getNotaPembelianData();
+        }).getNotaPenjualanData();
+      }
+
+      function renderSemuaDashboardAnalytics(dataJual, dataBeli, dataKas, dataStok, tahun, mode, bulanPilihan) {
+        var now = new Date();
+        var currentYear = now.getFullYear().toString();
+        var currentMonth = now.getMonth();
+        var allBulanLabels = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        var xAxisLabels = [];
+        var totalSlots = 0;
+
+        if (mode === "bulanan") {
+          var jumlahHari = new Date(parseInt(tahun), bulanPilihan + 1, 0).getDate();
+          totalSlots = jumlahHari;
+          for (var h = 1; h <= jumlahHari; h++) xAxisLabels.push(h.toString());
+        } else if (mode === "ytd") {
+          var maxIndex = tahun === currentYear ? currentMonth : 11;
+          totalSlots = maxIndex + 1;
+          xAxisLabels = allBulanLabels.slice(0, totalSlots);
+        } else {
+          totalSlots = 12;
+          xAxisLabels = allBulanLabels.slice();
+        }
+
+        var salesSlot = new Array(totalSlots).fill(0);
+        var beliSlot = new Array(totalSlots).fill(0);
+        var kasInSlot = new Array(totalSlots).fill(0);
+        var kasOutSlot = new Array(totalSlots).fill(0);
+
+        var totalOmset = 0;
+        var totalPcsJual = 0;
+        var totalYardJual = 0;
+        var piutangBelumLunas = 0;
+        var jumlahNotaPending = 0;
+        var statusCountMap = { Lunas: 0, "Belum Lunas": 0, Titip: 0 };
+        var produkYardMap = {};
+
+        function parseDateAman(val) {
+          if (!val) return null;
+          var s = val.toString().trim();
+          if (s.includes("-")) {
+            var p = s.split("-");
+            if (p.length === 3) return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
+          }
+          if (s.includes("/")) {
+            var p = s.split("/");
+            if (p.length === 3) return new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
+          }
+          var d = new Date(s);
+          return isNaN(d.getTime()) ? null : d;
+        }
+
+        function cekLolosFilter(d) {
+          if (!d || d.getFullYear().toString() !== tahun) return false;
+          var m = d.getMonth();
+          if (mode === "bulanan") return m === bulanPilihan;
+          if (mode === "ytd") return m <= (tahun === currentYear ? currentMonth : 11);
+          return true;
+        }
+
+        function getIndexSlot(d) {
+          return mode === "bulanan" ? d.getDate() - 1 : d.getMonth();
+        }
+
+        dataJual.forEach(function (row) {
+          var d = parseDateAman(row[1]);
+          var grandTotal = Number(String(row[4]).replace(/[^0-9.-]+/g, "")) || 0;
+          var status = (row[7] || "Belum Lunas").trim();
+          var details = [];
+          try { details = JSON.parse(row[3]); } catch (e) {}
+
+          if (cekLolosFilter(d)) {
+            var idx = getIndexSlot(d);
+            if (idx >= 0 && idx < totalSlots) salesSlot[idx] += grandTotal;
+            totalOmset += grandTotal;
+
+            if (status.toLowerCase() === "belum lunas") {
+              piutangBelumLunas += grandTotal;
+              jumlahNotaPending++;
+            }
+
+            statusCountMap[status] = (statusCountMap[status] || 0) + 1;
+
+            details.forEach(function (item) {
+              var y = parseFloat(item.yard) || 0;
+              var p = parseFloat(item.pcs) || 0;
+              totalYardJual += y;
+              totalPcsJual += p;
+              var namaBarang = item.nama || "Lain-lain";
+              produkYardMap[namaBarang] = (produkYardMap[namaBarang] || 0) + y;
+            });
+          }
+        });
+
+        dataBeli.forEach(function (row) {
+          var d = parseDateAman(row[1]);
+          var total = Number(String(row[4]).replace(/[^0-9.-]+/g, "")) || 0;
+          if (cekLolosFilter(d)) {
+            var idx = getIndexSlot(d);
+            if (idx >= 0 && idx < totalSlots) beliSlot[idx] += total;
+          }
+        });
+
+        var akunSaldoMap = { BCA_Kristian_T: 0, BRI_Kristian: 0, BCA_Kristian_G: 0, BCA_Handi: 0, Cash: 0 };
+        var totalLikuidKas = 0;
+
+        dataKas.forEach(function (row) {
+          var sumber = (row[1] || "").toString().trim();
+          if (sumber === "Koko_Tahapan") sumber = "BCA_Kristian_T";
+          if (sumber === "Koko_BRI") sumber = "BRI_Kristian";
+          if (sumber === "Koko_Giro") sumber = "BCA_Kristian_G";
+          if (sumber === "Handi") sumber = "BCA_Handi";
+
+          var jenis = (row[2] || "").toString().trim();
+          var rawNom = row.length >= 7 ? row[4] : row[3];
+          var nom = parseFloat(String(rawNom || "0").replace(/[^0-9.-]+/g, "")) || 0;
+          var tujuan = (row.length >= 7 ? row[6] : row[5] || "").toString().trim();
+          if (tujuan === "Koko_Tahapan") tujuan = "BCA_Kristian_T";
+          if (tujuan === "Koko_BRI") tujuan = "BRI_Kristian";
+          if (tujuan === "Koko_Giro") tujuan = "BCA_Kristian_G";
+          if (tujuan === "Handi") tujuan = "BCA_Handi";
+
+          if (jenis === "Pendapatan") {
+            if (akunSaldoMap.hasOwnProperty(sumber)) akunSaldoMap[sumber] += nom;
+          } else if (jenis === "Pengeluaran") {
+            if (akunSaldoMap.hasOwnProperty(sumber)) akunSaldoMap[sumber] -= nom;
+          } else if (jenis === "Transfer") {
+            if (akunSaldoMap.hasOwnProperty(sumber)) akunSaldoMap[sumber] -= nom;
+            if (akunSaldoMap.hasOwnProperty(tujuan)) akunSaldoMap[tujuan] += nom;
+          }
+
+          var d = parseDateAman(row[0]);
+          if (cekLolosFilter(d)) {
+            var idx = getIndexSlot(d);
+            if (idx >= 0 && idx < totalSlots) {
+              if (jenis === "Pendapatan") kasInSlot[idx] += nom;
+              else if (jenis === "Pengeluaran") kasOutSlot[idx] += nom;
+            }
+          }
+        });
+
+        for (var k in akunSaldoMap) totalLikuidKas += akunSaldoMap[k];
+
+        var totalAsetGudang = 0;
+        var totalYardStok = 0;
+        dataStok.forEach(function (row) {
+          totalYardStok += parseFloat(row[3]) || 0;
+          totalAsetGudang += parseFloat(row[4]) || 0;
+        });
+
+        document.getElementById("dash-total-penjualan").innerText = "Rp " + totalOmset.toLocaleString("id-ID");
+        document.getElementById("dash-volume-terjual").innerText = `${totalYardJual.toLocaleString("id-ID", { maximumFractionDigits: 1 })} Yd / ${totalPcsJual.toLocaleString("id-ID")} Pcs`;
+        document.getElementById("dash-total-saldo-kas").innerText = "Rp " + totalLikuidKas.toLocaleString("id-ID");
+        document.getElementById("dash-total-piutang").innerText = "Rp " + piutangBelumLunas.toLocaleString("id-ID");
+        document.getElementById("dash-nota-pending-count").innerText = `${jumlahNotaPending} Nota Menunggu Pelunasan`;
+        document.getElementById("dash-total-aset-stok").innerText = "Rp " + totalAsetGudang.toLocaleString("id-ID");
+        document.getElementById("dash-yard-stok-count").innerText = `${totalYardStok.toLocaleString("id-ID", { maximumFractionDigits: 1 })} Yard Tersedia`;
+
+        var isMobileScreen = window.innerWidth <= 768;
+
+        destroyChartIfExists("chartTrenPenjualan");
+        var ctxTren = document.getElementById("chartTrenPenjualan").getContext("2d");
+        chartInstances["chartTrenPenjualan"] = new Chart(ctxTren, {
+          type: "line",
+          data: {
+            labels: xAxisLabels,
+            datasets: [
+              { label: "Penjualan", data: salesSlot, borderColor: "#198754", backgroundColor: "rgba(25, 135, 84, 0.1)", fill: true, tension: 0.3, borderWidth: 2.2 },
+              { label: "Pembelian", data: beliSlot, borderColor: "#0d6efd", backgroundColor: "transparent", borderDash: [4, 4], tension: 0.3, borderWidth: 1.8 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "top", labels: { boxWidth: 12 } } },
+            scales: {
+              x: { ticks: { autoSkip: true, maxTicksLimit: isMobileScreen ? 8 : 12 } },
+              y: { ticks: { callback: function (val) { return "Rp " + (val / 1000000).toLocaleString("id-ID") + "Jt"; } } }
+            }
+          }
+        });
+
+        destroyChartIfExists("chartArusKas");
+        var ctxKas = document.getElementById("chartArusKas").getContext("2d");
+        chartInstances["chartArusKas"] = new Chart(ctxKas, {
+          type: "bar",
+          data: {
+            labels: xAxisLabels,
+            datasets: [
+              { label: "Uang Masuk", data: kasInSlot, backgroundColor: "#198754", borderRadius: 2 },
+              { label: "Uang Keluar", data: kasOutSlot, backgroundColor: "#dc3545", borderRadius: 2 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "top", labels: { boxWidth: 12 } } },
+            scales: {
+              x: { ticks: { autoSkip: true, maxTicksLimit: isMobileScreen ? 8 : 12 } },
+              y: { ticks: { callback: function (val) { return "Rp " + (val / 1000000).toLocaleString("id-ID") + "Jt"; } } }
+            }
+          }
+        });
+
+        destroyChartIfExists("chartAkunBank");
+        var ctxAkun = document.getElementById("chartAkunBank").getContext("2d");
+        chartInstances["chartAkunBank"] = new Chart(ctxAkun, {
+          type: "doughnut",
+          data: {
+            labels: Object.keys(akunSaldoMap),
+            datasets: [{ data: Object.values(akunSaldoMap).map(function (v) { return Math.max(0, v); }), backgroundColor: ["#0d6efd", "#fd7e14", "#0c2340", "#198754", "#dc3545"] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } } }
+        });
+
+        destroyChartIfExists("chartStatusNota");
+        var ctxStatus = document.getElementById("chartStatusNota").getContext("2d");
+        chartInstances["chartStatusNota"] = new Chart(ctxStatus, {
+          type: "pie",
+          data: {
+            labels: ["Lunas", "Belum Lunas", "Titip (DP)"],
+            datasets: [{ data: [statusCountMap["Lunas"] || 0, statusCountMap["Belum Lunas"] || 0, statusCountMap["Titip"] || 0], backgroundColor: ["#198754", "#dc3545", "#fd7e14"] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } } }
+        });
+
+        var topProdukArr = [];
+        for (var prod in produkYardMap) topProdukArr.push({ nama: prod, yard: produkYardMap[prod] });
+        topProdukArr.sort(function (a, b) { return b.yard - a.yard; });
+        var top5 = topProdukArr.slice(0, 5);
+
+        destroyChartIfExists("chartTopProduk");
+        var ctxTop = document.getElementById("chartTopProduk").getContext("2d");
+        chartInstances["chartTopProduk"] = new Chart(ctxTop, {
+          type: "bar",
+          data: {
+            labels: top5.map(function (x) { return x.nama; }),
+            datasets: [{ label: "Yard Terjual", data: top5.map(function (x) { return x.yard; }), backgroundColor: "#6f42c1", borderRadius: 4 }]
+          },
+          options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      function bukaModalLabaRugi() {
+        var elBulan = document.getElementById("filter-bulan-laba-rugi");
+        if (!elBulan.value) {
+          var now = new Date();
+          var yyyy = now.getFullYear();
+          var mm = String(now.getMonth() + 1).padStart(2, "0");
+          elBulan.value = `${yyyy}-${mm}`;
+        }
+        muatDataLabaRugi();
+        document.getElementById("modal-laba-rugi").style.display = "flex";
+      }
+
+      function tutupModalLabaRugi() {
+        document.getElementById("modal-laba-rugi").style.display = "none";
+      }
+
+      function pilihBulanIniLabaRugi() {
+        var now = new Date();
+        var yyyy = now.getFullYear();
+        var mm = String(now.getMonth() + 1).padStart(2, "0");
+        document.getElementById("filter-bulan-laba-rugi").value = `${yyyy}-${mm}`;
+        muatDataLabaRugi();
+      }
+
+      function pilihSemuaLabaRugi() {
+        document.getElementById("filter-bulan-laba-rugi").value = "";
+        muatDataLabaRugi();
+      }
+
+      function muatDataLabaRugi() {
+        var periode = document.getElementById("filter-bulan-laba-rugi").value || "all";
+        var namaBulanArr = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        var teksPeriode = "Semua Periode Transaksi";
+        if (periode && periode !== "all") {
+          var parts = periode.split("-");
+          teksPeriode = `${namaBulanArr[parseInt(parts[1]) - 1]} ${parts[0]}`;
+        }
+        document.getElementById("label-periode-laba-rugi").innerText = `Periode: ${teksPeriode}`;
+
+        google.script.run.withSuccessHandler(function (res) {
+          if (!res || !res.success) {
+            showAppAlert("Gagal memuat laba rugi: " + (res ? res.message : "Error"), "error", "Gagal");
+            return;
+          }
+          renderLabaRugiUI(res);
+        }).getLaporanLabaRugi(periode);
+      }
+
+      function renderLabaRugiUI(data) {
+        var diskon = data.totalDiskon || 0;
+        document.getElementById("lr-penjualan-bruto").innerText = "Rp " + data.penjualanBruto.toLocaleString("id-ID");
+        document.getElementById("lr-diskon-penjualan").innerText = "(Rp " + diskon.toLocaleString("id-ID") + ")";
+        document.getElementById("lr-retur-penjualan").innerText = "(Rp " + data.totalNilaiRetur.toLocaleString("id-ID") + ")";
+        document.getElementById("lr-penjualan-bersih").innerText = "Rp " + data.penjualanBersih.toLocaleString("id-ID");
+        
+        // Rincian Keterangan Yard Terjual & Retur pada HPP
+        var yardJual = data.totalYardJual || 0;
+        var yardRetur = data.totalYardRetur || 0;
+        var yardBersih = (data.yardTerjualBersih !== undefined) ? data.yardTerjualBersih : (yardJual - yardRetur);
+
+        var labelYardText = "";
+        if (yardRetur > 0) {
+          labelYardText = `${yardJual.toLocaleString("id-ID", { maximumFractionDigits: 1 })} Yd - ${yardRetur.toLocaleString("id-ID", { maximumFractionDigits: 1 })} Yd Retur = ${yardBersih.toLocaleString("id-ID", { maximumFractionDigits: 1 })}`;
+        } else {
+          labelYardText = yardJual.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+        }
+        document.getElementById("lr-yard-terjual").innerText = labelYardText;
+        
+        // Tampilkan rincian Biaya Pokok Kain Bersih dan Ekspedisi HPP Bersih
+        document.getElementById("lr-pokok-kain").innerText = "Rp " + (data.biayaPokokKain || 0).toLocaleString("id-ID");
+        document.getElementById("lr-ekspedisi-hpp").innerText = "Rp " + (data.biayaEkspedisiHPP || 0).toLocaleString("id-ID");
+        document.getElementById("lr-total-hpp").innerText = "(Rp " + data.totalHPP.toLocaleString("id-ID") + ")";
+
+        var elKotor = document.getElementById("lr-laba-kotor");
+        elKotor.innerText = (data.labaKotor < 0 ? "-Rp " : "Rp ") + Math.abs(data.labaKotor).toLocaleString("id-ID");
+        elKotor.style.color = data.labaKotor >= 0 ? "#198754" : "#dc3545";
+
+        var tbodyBeban = document.getElementById("lr-list-beban-body");
+        tbodyBeban.innerHTML = "";
+        var mapBeban = data.bebanOperasionalMap || {};
+        var kategoriBebanArr = Object.keys(mapBeban);
+
+        if (kategoriBebanArr.length === 0) {
+          tbodyBeban.innerHTML = `<tr><td style="padding: 4px 20px; color: #6c757d; font-style: italic;">Tidak ada catatan beban operasional pada periode ini.</td><td style="text-align: right; padding: 4px 8px;">Rp 0</td><td></td></tr>`;
+        } else {
+          kategoriBebanArr.sort().forEach(function (kat) {
+            var nom = mapBeban[kat] || 0;
+            var tr = document.createElement("tr");
+            tr.innerHTML = `<td style="padding: 4px 20px;">Beban ${kat}</td><td style="text-align: right; padding: 4px 8px;">Rp ${nom.toLocaleString("id-ID")}</td><td></td>`;
+            tbodyBeban.appendChild(tr);
+          });
+        }
+
+        document.getElementById("lr-total-beban").innerText = "(Rp " + data.totalBebanOperasional.toLocaleString("id-ID") + ")";
+        var elBersih = document.getElementById("lr-laba-bersih");
+        var isUntung = data.labaBersihOperasional >= 0;
+        elBersih.innerText = (isUntung ? "Rp " : "-Rp ") + Math.abs(data.labaBersihOperasional).toLocaleString("id-ID");
+        elBersih.style.color = isUntung ? "#198754" : "#dc3545";
+      }
+
+      function renderCanvasLabaRugi(callback) {
+        var element = document.getElementById("capture-area-laba-rugi");
+        if (typeof html2canvas !== "function") {
+          showAppAlert("Pustaka export gambar belum siap. Refresh halaman Anda.", "error", "Gagal");
+          return;
+        }
+        var periode = document.getElementById("filter-bulan-laba-rugi").value || "Semua";
+        var namaFile = `Laporan_Laba_Rugi_KDH_${periode}.png`;
+
+        // Standar Dimensi A4 Portrait (96 DPI: 794px x 1123px)
+        var targetWidth = 794;
+        var targetHeight = 1123;
+        var bgWarna = window.getComputedStyle(element).backgroundColor || '#ffffff';
+
+        var clone = element.cloneNode(true);
+        clone.style.width = targetWidth + 'px';
+        clone.style.minHeight = targetHeight + 'px';
+        clone.style.boxSizing = 'border-box';
+        clone.style.margin = '0';
+        clone.style.padding = '35px 30px';
+        clone.style.position = 'fixed';
+        clone.style.left = '-9999px';
+        clone.style.top = '0';
+        clone.style.zIndex = '-9999';
+        clone.style.backgroundColor = '#ffffff';
+        document.body.appendChild(clone);
+
+        html2canvas(clone, { 
+          scale: 2, 
+          width: targetWidth, 
+          height: targetHeight, 
+          backgroundColor: bgWarna,
+          useCORS: true 
+        }).then(function (canvas) {
+          document.body.removeChild(clone);
+          callback(canvas, namaFile);
+        }).catch(function (err) {
+          if (document.body.contains(clone)) document.body.removeChild(clone);
+          showAppAlert("Gagal memproses gambar laba rugi: " + err.message, "error", "Gagal");
+        });
+      }
+
+      function bagikanLabaRugiPNG() {
+        var btn = document.getElementById("btn-share-labarugi-png");
+        btn.innerText = "Menyiapkan...";
+        btn.disabled = true;
+        renderCanvasLabaRugi(function (canvas, namaFile) {
+          canvas.toBlob(function (blob) {
+            btn.innerHTML = '<i class="fi fi-rr-share"></i> Bagikan Laporan';
+            btn.disabled = false;
+            if (!blob) {
+              showAppAlert("Gagal menghasilkan file gambar laporan.", "error", "Gagal");
+              return;
+            }
+            var fileGambar = new File([blob], namaFile, { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [fileGambar] })) {
+              navigator.share({ files: [fileGambar] }).catch(function (err) {
+                if (err.name !== "AbortError") console.log("Share batal/gagal: " + err.message);
+              });
+            } else {
+              showAppAlert("Fitur bagikan langsung tidak didukung browser ini. Silakan gunakan tombol 'Simpan Gambar' untuk mengunduh.", "info", "Info Perangkat");
+            }
+          }, "image/png");
+        });
+      }
+
+      function downloadLabaRugiPNG() {
+        var btn = document.getElementById("btn-download-labarugi-png");
+        btn.innerText = "Menyimpan...";
+        btn.disabled = true;
+        renderCanvasLabaRugi(function (canvas, namaFile) {
+          btn.innerHTML = '<i class="fi fi-rr-download"></i> Simpan Gambar';
+          btn.disabled = false;
+          var link = document.createElement("a");
+          link.download = namaFile;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        });
+      }
+
+      // ============================================================
+      // LOGIKA NOTIFIKASI JATUH TEMPO (DESKTOP & MOBILE H-2)
+      // ============================================================
+      function toggleDropdownNotifikasi(e) {
+        if (e) e.stopPropagation();
+        var dropdown = document.getElementById('notif-dropdown');
+        if (!dropdown) return;
+        dropdown.style.display = (dropdown.style.display === 'none' || dropdown.style.display === '') ? 'block' : 'none';
+      }
+
+      function toggleDropdownNotifikasiMobile(e) {
+        if (e) e.stopPropagation();
+        var dropdown = document.getElementById('more-notif-dropdown');
+        if (!dropdown) return;
+        dropdown.style.display = (dropdown.style.display === 'none' || dropdown.style.display === '') ? 'block' : 'none';
+      }
+
+      // Tutup dropdown saat klik di luar area notifikasi
+      document.addEventListener('click', function(e) {
+        var dropdown = document.getElementById('notif-dropdown');
+        var bellBtn = document.getElementById('notif-bell-btn');
+        if (dropdown && dropdown.style.display === 'block') {
+          if (!dropdown.contains(e.target) && (!bellBtn || !bellBtn.contains(e.target))) {
+            dropdown.style.display = 'none';
+          }
+        }
+
+        var moreDropdown = document.getElementById('more-notif-dropdown');
+        var moreBellBtn = document.getElementById('more-notif-bell-btn');
+        if (moreDropdown && moreDropdown.style.display === 'block') {
+          if (!moreDropdown.contains(e.target) && (!moreBellBtn || !moreBellBtn.contains(e.target))) {
+            moreDropdown.style.display = 'none';
+          }
+        }
+      });
+
+      function hitungSelisihHariJatuhTempo(tglStr) {
+        if (!tglStr) return null;
+        var s = tglStr.toString().trim();
+        var targetDate = null;
+
+        if (s.includes('-')) {
+          var p = s.split('-');
+          if (p.length === 3) {
+            targetDate = (p[0].length === 4)
+              ? new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]))
+              : new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
+          }
+        } else if (s.includes('/')) {
+          var p2 = s.split('/');
+          if (p2.length === 3) {
+            targetDate = (p2[0].length === 4)
+              ? new Date(parseInt(p2[0]), parseInt(p2[1]) - 1, parseInt(p2[2]))
+              : new Date(parseInt(p2[2]), parseInt(p2[1]) - 1, parseInt(p2[0]));
+          }
+        }
+
+        if (!targetDate || isNaN(targetDate.getTime())) return null;
+
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diffTime = targetDate.getTime() - today.getTime();
+        return Math.round(diffTime / (1000 * 60 * 60 * 24));
+      }
+
+      // Fungsi bantu mem-parsing tanggal gajian & menambah 28 hari
+      function parseTanggalGajianNotif(tglStr) {
+        if (!tglStr) return null;
+        var s = tglStr.toString().trim();
+        var d = null;
+        if (s.includes('-')) {
+          var p = s.split('-');
+          if (p.length === 3) {
+            d = (p[0].length === 4)
+              ? new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]))
+              : new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
+          }
+        } else if (s.includes('/')) {
+          var p2 = s.split('/');
+          if (p2.length === 3) {
+            d = (p2[0].length === 4)
+              ? new Date(parseInt(p2[0]), parseInt(p2[1]) - 1, parseInt(p2[2]))
+              : new Date(parseInt(p2[2]), parseInt(p2[1]) - 1, parseInt(p2[0]));
+          }
+        }
+        return (d && !isNaN(d.getTime())) ? new Date(d.getFullYear(), d.getMonth(), d.getDate()) : null;
+      }
+
+      function formatYMDNotif(dateObj) {
+        if (!dateObj) return '-';
+        var yyyy = dateObj.getFullYear();
+        var mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+        var dd = String(dateObj.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function muatNotifikasiJatuhTempo() {
+        var notifList = [];
+
+        // 1. SEMUA ROLE: Cek Nota Penjualan (Tempo & Belum Lunas, H-2)
+        google.script.run.withSuccessHandler(function(dataJual) {
+          if (typeof dataNotaJualList !== 'undefined' && (!dataNotaJualList || dataNotaJualList.length === 0)) {
+            dataNotaJualList = dataJual || [];
+          }
+
+          (dataJual || []).forEach(function(row) {
+            var caraBayar = (row[5] || '').toString().trim();
+            var status = (row[7] || '').toString().trim().toLowerCase();
+
+            if (status !== 'lunas') {
+              var tglJT = '';
+              if ((caraBayar === 'Tempo' || status === 'titip') && row[8]) {
+                try {
+                  var pot = JSON.parse(row[8]);
+                  if (pot && pot.jatuhTempo) tglJT = pot.jatuhTempo.trim();
+                } catch(e) {}
+              }
+
+              if (tglJT) {
+                var diff = hitungSelisihHariJatuhTempo(tglJT);
+                if (diff !== null && diff <= 2) {
+                  notifList.push({
+                    tipe: 'Penjualan',
+                    noNota: row[0] || '-',
+                    pihak: row[2] || '-',
+                    tglJatuhTempo: AppUtils.formatDateIndo(tglJT),
+                    diff: diff
+                  });
+                }
+              }
+            }
+          });
+
+          // 2. KHUSUS ADMIN: Cek Nota Pembelian (H-2) & Jadwal Gajian Karyawan (Siklus 28 Hari, H-7)
+          if (currentUserRole === 'admin') {
+            google.script.run.withSuccessHandler(function(dataBeli) {
+              if (typeof dataNotaBeliList !== 'undefined' && (!dataNotaBeliList || dataNotaBeliList.length === 0)) {
+                dataNotaBeliList = dataBeli || [];
+              }
+              (dataBeli || []).forEach(function(row) {
+                var statusBeli = (row[7] || '').toString().trim().toLowerCase();
+                var tglJTBeli = (row[5] || '').toString().trim();
+
+                if (statusBeli !== 'lunas' && tglJTBeli) {
+                  var diffBeli = hitungSelisihHariJatuhTempo(tglJTBeli);
+                  if (diffBeli !== null && diffBeli <= 2) {
+                    notifList.push({
+                      tipe: 'Pembelian',
+                      noNota: row[0] || '-',
+                      pihak: row[2] || '-',
+                      tglJatuhTempo: AppUtils.formatDateIndo(tglJTBeli),
+                      diff: diffBeli
+                    });
+                  }
+                }
+              });
+
+              // 3. KHUSUS ADMIN: Cek Tanggal Gajian Terakhir Tiap Karyawan (+28 Hari, Notifikasi H-7)
+              google.script.run.withSuccessHandler(function(dataPayroll) {
+                var mapGajianTerakhir = {};
+
+                (dataPayroll || []).forEach(function(row) {
+                  var tglGajianRaw = (row[1] || '').toString().trim();
+                  var namaKaryawan = (row[2] || '').toString().trim();
+                  if (!namaKaryawan || !tglGajianRaw) return;
+
+                  var tglObj = parseTanggalGajianNotif(tglGajianRaw);
+                  if (!tglObj) return;
+
+                  var key = namaKaryawan.toLowerCase();
+                  if (!mapGajianTerakhir[key] || tglObj.getTime() > mapGajianTerakhir[key].lastDate.getTime()) {
+                    mapGajianTerakhir[key] = {
+                      nama: namaKaryawan,
+                      lastDate: tglObj
+                    };
+                  }
+                });
+
+                var now = new Date();
+                var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                Object.keys(mapGajianTerakhir).forEach(function(key) {
+                  var itemKar = mapGajianTerakhir[key];
+                  // Tambahkan 28 hari (siklus 4 minggu) dari gajian terakhir
+                  var nextPayDate = new Date(itemKar.lastDate.getTime());
+                  nextPayDate.setDate(nextPayDate.getDate() + 28);
+
+                  var diffGajian = Math.round((nextPayDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+                  // Tampilkan notifikasi jika sudah masuk H-7 (diff <= 7)
+                  if (diffGajian <= 7) {
+                    var strLast = AppUtils.formatDateIndo(formatYMDNotif(itemKar.lastDate));
+                    var strNext = AppUtils.formatDateIndo(formatYMDNotif(nextPayDate));
+
+                    notifList.push({
+                      tipe: 'Payroll',
+                      noNota: '',
+                      pihak: itemKar.nama,
+                      tglTerakhir: strLast,
+                      tglJatuhTempo: strNext,
+                      diff: diffGajian
+                    });
+                  }
+                });
+
+                renderNotifikasiUI(notifList);
+              }).getPayrollData(currentUserName, currentUserRole);
+
+            }).getNotaPembelianData();
+          } else {
+            renderNotifikasiUI(notifList);
+          }
+        }).getNotaPenjualanData();
+      }
+
+      function renderNotifikasiUI(notifList) {
+        var targets = [
+          {
+            badge: document.getElementById('notif-badge'),
+            list: document.getElementById('notif-items-list'),
+            count: document.getElementById('notif-count-text'),
+            dropdown: document.getElementById('notif-dropdown')
+          },
+          {
+            badge: document.getElementById('more-notif-badge'),
+            list: document.getElementById('more-notif-items-list'),
+            count: document.getElementById('more-notif-count-text'),
+            dropdown: document.getElementById('more-notif-dropdown')
+          }
+        ];
+
+        notifList.sort(function(a, b) { return a.diff - b.diff; });
+        var total = notifList.length;
+
+        targets.forEach(function(t) {
+          if (t.badge) {
+            if (total > 0) {
+              t.badge.style.display = 'inline-block';
+              t.badge.innerText = total > 99 ? '99+' : total;
+            } else {
+              t.badge.style.display = 'none';
+            }
+          }
+
+          if (t.count) {
+            t.count.innerText = total > 0 ? (total + ' Info') : '0 Info';
+          }
+
+          if (t.list) {
+            t.list.innerHTML = '';
+            if (total === 0) {
+              t.list.innerHTML = `
+                <div style="padding: 18px 12px; text-align: center; color: #6c757d; font-size: 12px;">
+                  <i class="fi fi-rr-check-circle" style="font-size: 20px; color: #198754; display: block; margin-bottom: 5px;"></i>
+                  Tidak ada notifikasi jatuh tempo atau jadwal gajian terdekat.
+                </div>`;
+            } else {
+              notifList.forEach(function(item) {
+                var labelWaktu = '';
+                var colorBadge = '#dc3545';
+
+                if (item.diff < 0) {
+                  labelWaktu = `Lewat ${Math.abs(item.diff)} hari`;
+                  colorBadge = '#dc3545';
+                } else if (item.diff === 0) {
+                  labelWaktu = (item.tipe === 'Payroll') ? 'Gajian Hari Ini!' : 'Hari ini';
+                  colorBadge = '#dc3545';
+                } else if (item.diff === 1) {
+                  labelWaktu = 'Besok (H-1)';
+                  colorBadge = '#fd7e14';
+                } else {
+                  labelWaktu = `${item.diff} hari lagi (H-${item.diff})`;
+                  colorBadge = (item.diff <= 3) ? '#fd7e14' : '#ffc107';
+                }
+
+                var itemDiv = document.createElement('div');
+                itemDiv.style.cssText = "padding: 8px 12px; border-bottom: 1px solid #f1f3f5; cursor: pointer; display: flex; align-items: flex-start; gap: 8px; transition: background 0.15s;";
+                itemDiv.onmouseover = function() { this.style.background = '#f8f9fa'; };
+                itemDiv.onmouseout = function() { this.style.background = 'white'; };
+
+                if (item.tipe === 'Payroll') {
+                  var iconPayroll = '<i class="fi fi-rr-money-bill-wave" style="color: #6f42c1; font-size: 16px;"></i>';
+                  itemDiv.onclick = function() {
+                    if (t.dropdown) t.dropdown.style.display = 'none';
+                    gantiMenu('Payroll');
+                  };
+
+                  itemDiv.innerHTML = `
+                    <div style="margin-top: 2px;">${iconPayroll}</div>
+                    <div style="flex: 1; font-size: 11px; line-height: 1.35;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                        <b style="color: #6f42c1;">Jadwal Gajian (Payroll)</b>
+                        <span style="font-size: 9px; font-weight: bold; background: ${colorBadge}; color: ${colorBadge === '#ffc107' ? '#000' : '#fff'}; padding: 1px 5px; border-radius: 4px;">${labelWaktu}</span>
+                      </div>
+                      <div style="color: #212529;">Karyawan: <b>${item.pihak}</b></div>
+                      <div style="color: #6c757d; font-size: 10px;">Gajian Terakhir: ${item.tglTerakhir} &bull; <b style="color: #0d6efd;">Jadwal: ${item.tglJatuhTempo}</b></div>
+                    </div>
+                  `;
+                } else {
+                  var isJual = (item.tipe === 'Penjualan');
+                  var iconItem = isJual
+                    ? '<i class="fi fi-rr-shopping-bag" style="color: #198754; font-size: 16px;"></i>'
+                    : '<i class="fi fi-rr-shopping-cart-add" style="color: #0d6efd; font-size: 16px;"></i>';
+
+                  itemDiv.onclick = function() {
+                    if (t.dropdown) t.dropdown.style.display = 'none';
+                    bukaNotaDariNotifikasi(item.tipe, item.noNota);
+                  };
+
+                  itemDiv.innerHTML = `
+                    <div style="margin-top: 2px;">${iconItem}</div>
+                    <div style="flex: 1; font-size: 11px; line-height: 1.35;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                        <b style="color: #212529;">#${item.noNota} (${item.tipe})</b>
+                        <span style="font-size: 9px; font-weight: bold; background: ${colorBadge}; color: ${colorBadge === '#ffc107' ? '#000' : '#fff'}; padding: 1px 5px; border-radius: 4px;">${labelWaktu}</span>
+                      </div>
+                      <div style="color: #495057;">${isJual ? 'Plg' : 'Spl'}: <b>${item.pihak}</b></div>
+                      <div style="color: #6c757d; font-size: 10px;">Jatuh Tempo: ${item.tglJatuhTempo}</div>
+                    </div>
+                  `;
+                }
+
+                t.list.appendChild(itemDiv);
+              });
+            }
+          }
+        });
+      }
+
+
+      function bukaNotaDariNotifikasi(tipe, noNota) {
+        var isJual = (tipe === 'Penjualan');
+        var menuTujuan = isJual ? 'NotaPenjualan' : 'NotaPembelian';
+        
+        // Pindah ke halaman terkait
+        gantiMenu(menuTujuan);
+
+        var cleanTarget = String(noNota).replace('#', '').trim();
+        var attempts = 0;
+        var maxAttempts = 30; // Cek berkala hingga 3 detik memastikan data tabel siap
+
+        var checkTimer = setInterval(function() {
+          attempts++;
+          if (isJual) {
+            if (typeof dataNotaJualList !== 'undefined' && dataNotaJualList.length > 0 && typeof bukaModalCetakNota === 'function') {
+              var idx = dataNotaJualList.findIndex(function(r) {
+                return String(r[0]).replace('#', '').trim() === cleanTarget;
+              });
+              if (idx !== -1) {
+                clearInterval(checkTimer);
+                bukaModalCetakNota(idx); // Langsung buka pratinjau nota penjualan
+                return;
+              }
+            }
+          } else {
+            if (typeof dataNotaBeliList !== 'undefined' && dataNotaBeliList.length > 0) {
+              var idx = dataNotaBeliList.findIndex(function(r) {
+                return String(r[0]).replace('#', '').trim() === cleanTarget;
+              });
+              if (idx !== -1) {
+                clearInterval(checkTimer);
+                if (typeof bukaModalCetakNotaBeli === 'function') {
+                  bukaModalCetakNotaBeli(idx);
+                } else if (typeof bukaModalEditNotaBeli === 'function') {
+                  bukaModalEditNotaBeli(idx); // Langsung buka form detail nota pembelian
+                }
+                return;
+              }
+            }
+          }
+
+          if (attempts >= maxAttempts) {
+            clearInterval(checkTimer);
+          }
+        }, 100);
+      }
+
+      
+
+      
+
+      var cacheAnalisisPiutang = null;
+      var tabPiutangAktif = 'pelanggan';
+
+      // 1. Sinkronisasi dinamis kartu piutang di dashboard
+      function updateKartuPiutangDashboard() {
+        google.script.run.withSuccessHandler(function(res) {
+          if (res && res.success) {
+            cacheAnalisisPiutang = res;
+            var nominalEl = document.getElementById('dash-total-piutang') || document.getElementById('db-piutang-nominal');
+            var subEl = document.getElementById('dash-nota-pending-count') || document.getElementById('db-piutang-sub');
+
+            if (nominalEl) {
+              nominalEl.innerText = "Rp " + (res.totalPiutang || 0).toLocaleString('id-ID');
+            }
+            if (subEl) {
+              subEl.innerText = `${res.totalNota || 0} Nota Menunggu Pelunasan`;
+            }
+          }
+        }).getAnalisisPiutangDashboard();
+      }
+
+      // 2. Fungsi buka modal saat kartu diklik
+      function bukaModalRingkasanPiutang() {
+        var modal = document.getElementById('modal-ringkasan-piutang');
+        if (!modal) return;
+        
+        modal.style.display = 'flex';
+        document.getElementById('piutang-modal-loading').style.display = 'block';
+        document.getElementById('piutang-modal-body').style.display = 'none';
+
+        google.script.run.withSuccessHandler(function(res) {
+          document.getElementById('piutang-modal-loading').style.display = 'none';
+          if (!res || !res.success) {
+            if (typeof showAppAlert === 'function') {
+              showAppAlert(res ? res.message : "Gagal memuat data piutang.", "error", "Gagal");
+            }
+            return;
+          }
+          cacheAnalisisPiutang = res;
+          renderAnalisisPiutangUI(res);
+          document.getElementById('piutang-modal-body').style.display = 'block';
+        }).withFailureHandler(function(err) {
+          document.getElementById('piutang-modal-loading').style.display = 'none';
+          if (typeof showAppAlert === 'function') {
+            showAppAlert("Terjadi kesalahan server: " + err.message, "error", "Gagal");
+          }
+        }).getAnalisisPiutangDashboard();
+      }
+
+      function tutupModalRingkasanPiutang() {
+        var modal = document.getElementById('modal-ringkasan-piutang');
+        if (modal) modal.style.display = 'none';
+      }
+
+      // 3. Render isi metrik, aging, dan tabel
+      function renderAnalisisPiutangUI(data) {
+        document.getElementById('metric-piutang-total').innerText = "Rp " + (data.totalPiutang || 0).toLocaleString('id-ID');
+        document.getElementById('metric-piutang-nota-count').innerText = (data.totalNota || 0) + " Nota Menunggu Pelunasan";
+        
+        document.getElementById('metric-piutang-overdue').innerText = "Rp " + (data.totalLewatTempo || 0).toLocaleString('id-ID');
+        var countOverdue = (data.aging.d1_14.count + data.aging.d15_30.count + data.aging.macet.count);
+        document.getElementById('metric-piutang-overdue-count').innerText = countOverdue + " Nota Lewat Batas Tempo";
+
+        document.getElementById('metric-piutang-titip').innerText = "Rp " + (data.totalTitip || 0).toLocaleString('id-ID');
+
+        document.getElementById('aging-lancar-val').innerText = "Rp " + data.aging.lancar.nominal.toLocaleString('id-ID');
+        document.getElementById('aging-lancar-cnt').innerText = data.aging.lancar.count + " Nota";
+
+        document.getElementById('aging-1-14-val').innerText = "Rp " + data.aging.d1_14.nominal.toLocaleString('id-ID');
+        document.getElementById('aging-1-14-cnt').innerText = data.aging.d1_14.count + " Nota";
+
+        document.getElementById('aging-15-30-val').innerText = "Rp " + data.aging.d15_30.nominal.toLocaleString('id-ID');
+        document.getElementById('aging-15-30-cnt').innerText = data.aging.d15_30.count + " Nota";
+
+        document.getElementById('aging-macet-val').innerText = "Rp " + data.aging.macet.nominal.toLocaleString('id-ID');
+        document.getElementById('aging-macet-cnt').innerText = data.aging.macet.count + " Nota";
+
+        filterTabelPiutangModal();
+      }
+
+      // 4. Tab toggle (Rekap Pelanggan vs Rincian Nota)
+      function gantiTabTampilanPiutang(tab) {
+        tabPiutangAktif = tab;
+        var btnPlg = document.getElementById('btn-tab-piutang-plg');
+        var btnNota = document.getElementById('btn-tab-piutang-nota');
+        var wrapPlg = document.getElementById('wrap-tabel-piutang-plg');
+        var wrapNota = document.getElementById('wrap-tabel-piutang-nota');
+
+        if (tab === 'pelanggan') {
+          btnPlg.style.background = '#fd7e14';
+          btnPlg.style.color = '#fff';
+          btnNota.style.background = '#e9ecef';
+          btnNota.style.color = '#495057';
+          wrapPlg.style.display = 'block';
+          wrapNota.style.display = 'none';
+        } else {
+          btnNota.style.background = '#fd7e14';
+          btnNota.style.color = '#fff';
+          btnPlg.style.background = '#e9ecef';
+          btnPlg.style.color = '#495057';
+          wrapNota.style.display = 'block';
+          wrapPlg.style.display = 'none';
+        }
+        filterTabelPiutangModal();
+      }
+
+      // 5. Filter & render tabel dinamis
+      function filterTabelPiutangModal() {
+        if (!cacheAnalisisPiutang) return;
+        var q = (document.getElementById('cari-tabel-piutang').value || "").toLowerCase().trim();
+
+        if (tabPiutangAktif === 'pelanggan') {
+          var tbodyPlg = document.getElementById('tbody-piutang-pelanggan');
+          tbodyPlg.innerHTML = '';
+          var listPlg = (cacheAnalisisPiutang.pelangganList || []).filter(function(p) {
+            return p.pelanggan.toLowerCase().includes(q);
+          });
+
+          if (listPlg.length === 0) {
+            tbodyPlg.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px; color:#6c757d;">Tidak ada data pelanggan yang cocok.</td></tr>';
+            return;
+          }
+
+          listPlg.forEach(function(item, idx) {
+            var badgeStatus = '<span style="background:#eef7ed; color:#198754; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px;">' + item.statusTertua + '</span>';
+            if (item.maxHariLewat > 0) {
+              var bg = item.maxHariLewat > 30 ? '#dc3545' : (item.maxHariLewat > 14 ? '#e64980' : '#fd7e14');
+              badgeStatus = '<span style="background:' + bg + '; color:white; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px;">' + item.statusTertua + '</span>';
+            }
+
+            var tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td style="text-align: center;">${idx + 1}</td>
+              <td><b>${item.pelanggan}</b></td>
+              <td style="text-align: center;"><span style="background:#e9ecef; padding:2px 8px; border-radius:4px; font-weight:bold;">${item.jumlahNota} Nota</span></td>
+              <td style="text-align: right; color:#6c757d;">Rp ${item.totalNilaiNota.toLocaleString('id-ID')}</td>
+              <td style="text-align: right; color:#198754;">Rp ${item.totalTitip.toLocaleString('id-ID')}</td>
+              <td style="text-align: right; font-weight: bold; color:#fd7e14;">Rp ${item.sisaPiutang.toLocaleString('id-ID')}</td>
+              <td style="text-align: center;">${badgeStatus}</td>
+            `;
+            tbodyPlg.appendChild(tr);
+          });
+
+        } else {
+          var tbodyNota = document.getElementById('tbody-piutang-nota');
+          tbodyNota.innerHTML = '';
+          var listNota = (cacheAnalisisPiutang.daftarNota || []).filter(function(n) {
+            return n.noNota.toLowerCase().includes(q) || n.pelanggan.toLowerCase().includes(q);
+          });
+
+          if (listNota.length === 0) {
+            tbodyNota.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:15px; color:#6c757d;">Tidak ada nota piutang yang cocok.</td></tr>';
+            return;
+          }
+
+          listNota.forEach(function(item) {
+            var badgeStatus = '<span style="background:#eef7ed; color:#198754; padding:3px 6px; border-radius:4px; font-weight:bold; font-size:11px;">' + item.statusUmur + '</span>';
+            if (item.hariLewat > 0) {
+              var bg = item.hariLewat > 30 ? '#dc3545' : (item.hariLewat > 14 ? '#e64980' : '#fd7e14');
+              badgeStatus = '<span style="background:' + bg + '; color:white; padding:3px 6px; border-radius:4px; font-weight:bold; font-size:11px;">' + item.statusUmur + '</span>';
+            }
+
+            var tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td style="font-weight: bold;">${item.noNota}</td>
+              <td>${typeof formatTanggalIndo === 'function' ? formatTanggalIndo(item.tanggal) : item.tanggal}</td>
+              <td><b>${item.pelanggan}</b></td>
+              <td style="text-align: right; color:#6c757d;">Rp ${item.grandTotal.toLocaleString('id-ID')}</td>
+              <td style="text-align: right; color:#198754;">Rp ${item.nominalTitip.toLocaleString('id-ID')}</td>
+              <td style="text-align: right; font-weight: bold; color:#fd7e14;">Rp ${item.sisaPiutang.toLocaleString('id-ID')}</td>
+              <td style="text-align: center; font-size:11px;">${item.jatuhTempo ? (typeof formatTanggalIndo === 'function' ? formatTanggalIndo(item.jatuhTempo) : item.jatuhTempo) : '-'}</td>
+              <td style="text-align: center;">${badgeStatus}</td>
+              <td style="text-align: center;">
+                <button class="btn-print" title="Buka Pratinjau Nota" style="padding:4px 8px; margin:0;" onclick="tutupModalRingkasanPiutang(); if (typeof bukaNotaDariNotifikasi === 'function') { bukaNotaDariNotifikasi('Penjualan', '${item.noNota}'); }">
+                  <i class="fi fi-rr-eye"></i>
+                </button>
+              </td>
+            `;
+            tbodyNota.appendChild(tr);
+          });
+        }
+      }
+
+      function refreshDashboard() {
+        muatDataDashboard();
+        updateKartuPiutangDashboard();
+      }
+
+      function muatTargetPenjualanDashboard() {
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (!res || !res.success) return;
+
+            var namaBulan = [
+              "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+              "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            var pParts = (res.periodeBulanIni || "").split("-");
+            var labelBln = (pParts.length === 2) ? (namaBulan[parseInt(pParts[1]) - 1] + " " + pParts[0]) : res.periodeBulanIni;
+
+            var pPartsLalu = (res.periodeBulanLalu || "").split("-");
+            var labelBlnLalu = (pPartsLalu.length === 2) ? (namaBulan[parseInt(pPartsLalu[1]) - 1] + " " + pPartsLalu[0]) : res.periodeBulanLalu;
+
+            document.getElementById("dash-target-bulan-label").innerText = labelBln;
+            document.getElementById("dash-target-growth-input").value = res.growthPct;
+            document.getElementById("dash-target-penjualan-val").innerText = "Rp " + res.targetNominal.toLocaleString("id-ID");
+            document.getElementById("dash-target-realisasi-val").innerText = "Rp " + res.omsetBulanIni.toLocaleString("id-ID");
+            document.getElementById("dash-target-sisa-val").innerText = "Rp " + res.sisaTarget.toLocaleString("id-ID");
+            
+            document.getElementById("dash-target-progress-badge").innerText = res.persenCapai + "%";
+            document.getElementById("dash-target-progress-bar").style.width = Math.min(100, res.persenCapai) + "%";
+
+            document.getElementById("dash-target-yard-label").innerText = 
+              "Target Volume: " + res.targetYard.toLocaleString("id-ID") + " Yd (Realisasi: " + Math.round(res.yardBulanIni).toLocaleString("id-ID") + " Yd) | Acuan: Bulan " + labelBlnLalu;
+          })
+          .withFailureHandler(function (err) {
+            console.error("Error getTargetPenjualanBulanIni:", err);
+          })
+          .getTargetPenjualanBulanIni();
+      }
+
+      // Fungsi saat tombol Set diklik
+      function simpanGrowthTarget() {
+        var inputEl = document.getElementById("dash-target-growth-input");
+        var btn = document.getElementById("btn-save-growth");
+        var val = parseFloat(inputEl.value);
+
+        if (isNaN(val)) {
+          showAppAlert("Harap masukkan angka persentase target yang valid!", "warning", "Input Tidak Valid");
+          return;
+        }
+
+        btn.innerText = "...";
+        btn.disabled = true;
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            btn.innerText = "Set";
+            btn.disabled = false;
+            if (res && res.success) {
+              showAppAlert(res.message, "success", "Target Berhasil Diubah");
+              muatTargetPenjualanDashboard(); // Hitung ulang tampilan seketika
+            } else {
+              showAppAlert(res ? res.message : "Gagal mengubah target", "error", "Gagal");
+            }
+          })
+          .withFailureHandler(function (err) {
+            btn.innerText = "Set";
+            btn.disabled = false;
+            showAppAlert("Gagal menyimpan: " + err.message, "error", "Error");
+          })
+          .simpanTargetGrowth(val);
+      }
+    </script>
+  </body>
+</html>
+
+
+<!-- ================= GRAFIK TAMBAHAN DASHBOARD (TREN MARGIN & PROYEKSI ARUS KAS) ================= -->
+<script>
+  (function initDashboardExtraAnalytics() {
+    function pastikanWadahGrafikExtra() {
+      var adminView = document.getElementById("dashboard-view-admin");
+      if (!adminView || document.getElementById("dash-extra-analytics-grid")) return;
+
+      var gridHtml = `
+        <div id="dash-extra-analytics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-top: 20px;">
+          
+          <!-- KARTU 1: GRAFIK TREN MARGIN & LABA BERSIH -->
+          <div style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
+            <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 12px;">
+              <h4 style="margin: 0; color: #212529; font-size: 15px;">
+                <i class="fi fi-rr-chart-mixed"></i> Tren Margin & Laba Bersih
+              </h4>
+              <span style="font-size: 11px; color: #6c757d;">Laba bersih operasional (Rp) beserta persentase margin kotor & bersih (%)</span>
+            </div>
+
+            <!-- Ringkasan Mini Laba & Margin -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; background: #f8f9fa; padding: 8px 10px; border-radius: 6px; border: 1px solid #e9ecef;">
+              <div>
+                <div style="font-size: 10px; color: #6c757d; font-weight: bold;">LABA KOTOR</div>
+                <div id="dash-extra-laba-kotor" style="font-size: 12.5px; font-weight: 800; color: #6f42c1;">Rp 0</div>
+              </div>
+              <div style="border-left: 1px solid #dee2e6; padding-left: 8px;">
+                <div style="font-size: 10px; color: #6c757d; font-weight: bold;">LABA BERSIH</div>
+                <div id="dash-extra-laba-bersih" style="font-size: 12.5px; font-weight: 800; color: #198754;">Rp 0</div>
+              </div>
+              <div style="border-left: 1px solid #dee2e6; padding-left: 8px;">
+                <div style="font-size: 10px; color: #6c757d; font-weight: bold;">NET MARGIN</div>
+                <div id="dash-extra-net-margin" style="font-size: 12.5px; font-weight: 800; color: #0d6efd;">0%</div>
+              </div>
+            </div>
+
+            <div style="height: 280px; position: relative;">
+              <canvas id="chartTrenMarginLaba"></canvas>
+            </div>
+          </div>
+
+          <!-- KARTU 2: VISUALISASI PROYEKSI ARUS KAS -->
+          <div style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
+            <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 12px;">
+              <h4 style="margin: 0; color: #212529; font-size: 15px;">
+                <i class="fi fi-rr-time-forward"></i> Proyeksi Arus Kas (Cash Flow Forecast)
+              </h4>
+              <span style="font-size: 11px; color: #6c757d;">Estimasi kas masuk (piutang), kas keluar (utang supplier), & saldo kumulatif</span>
+            </div>
+
+            <!-- Ringkasan Mini Proyeksi 30 Hari -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; background: #f8f9fa; padding: 8px 10px; border-radius: 6px; border: 1px solid #e9ecef;">
+              <div>
+                <div style="font-size: 10px; color: #6c757d; font-weight: bold;">MASUK (≤30 HR)</div>
+                <div id="dash-proyeksi-masuk-30" style="font-size: 12.5px; font-weight: 800; color: #198754;">Rp 0</div>
+              </div>
+              <div style="border-left: 1px solid #dee2e6; padding-left: 8px;">
+                <div style="font-size: 10px; color: #6c757d; font-weight: bold;">KELUAR (≤30 HR)</div>
+                <div id="dash-proyeksi-keluar-30" style="font-size: 12.5px; font-weight: 800; color: #dc3545;">Rp 0</div>
+              </div>
+              <div style="border-left: 1px solid #dee2e6; padding-left: 8px;">
+                <div style="font-size: 10px; color: #6c757d; font-weight: bold;">EST. SALDO 30 HR</div>
+                <div id="dash-proyeksi-saldo-30" style="font-size: 12.5px; font-weight: 800; color: #0d6efd;">Rp 0</div>
+              </div>
+            </div>
+
+            <div style="height: 280px; position: relative;">
+              <canvas id="chartProyeksiArusKas"></canvas>
+            </div>
+          </div>
+
+        </div>
+      `;
+
+      adminView.insertAdjacentHTML("beforeend", gridHtml);
+    }
+
+    function formatSingkatRpChart(val) {
+      var abs = Math.abs(val);
+      var sign = val < 0 ? "-" : "";
+      if (abs >= 1000000) return sign + "Rp " + (abs / 1000000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "Jt";
+      if (abs >= 1000) return sign + "Rp " + (abs / 1000).toLocaleString("id-ID", { maximumFractionDigits: 0 }) + "Rb";
+      return sign + "Rp " + abs.toLocaleString("id-ID");
+    }
+
+    function muatGrafikTambahanDashboard() {
+      if (currentUserRole !== "admin") return;
+      pastikanWadahGrafikExtra();
+
+      var mode = document.getElementById("dashboard-filter-mode") ? document.getElementById("dashboard-filter-mode").value : "tahunan";
+      var tahunTarget = document.getElementById("dashboard-filter-tahun") ? document.getElementById("dashboard-filter-tahun").value : "2026";
+      var bulanTarget = document.getElementById("dashboard-filter-bulan") ? parseInt(document.getElementById("dashboard-filter-bulan").value, 10) : new Date().getMonth();
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.success) return;
+          renderGrafikMarginDanProyeksi(res);
+        })
+        .getDashboardMarginDanProyeksi(tahunTarget, mode, bulanTarget);
+    }
+
+    function renderGrafikMarginDanProyeksi(res) {
+      var isMobileScreen = window.innerWidth <= 768;
+
+      // 1. Update Ringkasan Mini Laba & Margin
+      var elKotor = document.getElementById("dash-extra-laba-kotor");
+      var elBersih = document.getElementById("dash-extra-laba-bersih");
+      var elMargin = document.getElementById("dash-extra-net-margin");
+
+      if (elKotor) {
+        elKotor.innerText = (res.totalLabaKotor < 0 ? "-Rp " : "Rp ") + Math.abs(res.totalLabaKotor).toLocaleString("id-ID");
+        elKotor.style.color = res.totalLabaKotor >= 0 ? "#6f42c1" : "#dc3545";
+      }
+      if (elBersih) {
+        elBersih.innerText = (res.totalLabaBersih < 0 ? "-Rp " : "Rp ") + Math.abs(res.totalLabaBersih).toLocaleString("id-ID");
+        elBersih.style.color = res.totalLabaBersih >= 0 ? "#198754" : "#dc3545";
+      }
+      if (elMargin) {
+        elMargin.innerText = res.rataMarginBersih.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%";
+        elMargin.style.color = res.rataMarginBersih >= 0 ? "#0d6efd" : "#dc3545";
+      }
+
+      // Render Chart 1: Tren Margin & Laba Bersih
+      var canvasMargin = document.getElementById("chartTrenMarginLaba");
+      if (canvasMargin) {
+        destroyChartIfExists("chartTrenMarginLaba");
+        var barColors = (res.labaBersihSlot || []).map(function (v) {
+          return v >= 0 ? "rgba(25, 135, 84, 0.78)" : "rgba(220, 53, 69, 0.78)";
+        });
+
+        chartInstances["chartTrenMarginLaba"] = new Chart(canvasMargin.getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: res.labels || [],
+            datasets: [
+              {
+                type: "line",
+                label: "Margin Bersih (%)",
+                data: res.marginBersihPctSlot || [],
+                borderColor: "#0d6efd",
+                backgroundColor: "#0d6efd",
+                yAxisID: "y1",
+                tension: 0.3,
+                borderWidth: 2.2,
+                pointRadius: isMobileScreen ? 2 : 3
+              },
+              {
+                type: "line",
+                label: "Margin Kotor (%)",
+                data: res.marginKotorPctSlot || [],
+                borderColor: "#6f42c1",
+                backgroundColor: "transparent",
+                borderDash: [4, 4],
+                yAxisID: "y1",
+                tension: 0.3,
+                borderWidth: 1.8,
+                pointRadius: isMobileScreen ? 1.5 : 2.5
+              },
+              {
+                type: "bar",
+                label: "Laba Bersih (Rp)",
+                data: res.labaBersihSlot || [],
+                backgroundColor: barColors,
+                borderRadius: 3,
+                yAxisID: "y"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "top", labels: { boxWidth: 11, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: function (ctx) {
+                    var lbl = ctx.dataset.label || "";
+                    var val = ctx.parsed.y || 0;
+                    if (ctx.dataset.yAxisID === "y1") {
+                      return lbl + ": " + val.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%";
+                    }
+                    return lbl + ": " + (val < 0 ? "-Rp " : "Rp ") + Math.abs(val).toLocaleString("id-ID");
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { autoSkip: true, maxTicksLimit: isMobileScreen ? 7 : 12 } },
+              y: {
+                type: "linear",
+                position: "left",
+                ticks: { callback: function (v) { return formatSingkatRpChart(v); } }
+              },
+              y1: {
+                type: "linear",
+                position: "right",
+                grid: { drawOnChartArea: false },
+                ticks: { callback: function (v) { return v + "%"; } }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Update Ringkasan Mini Proyeksi Arus Kas
+      var p = res.proyeksi;
+      if (!p) return;
+
+      var elMasuk30 = document.getElementById("dash-proyeksi-masuk-30");
+      var elKeluar30 = document.getElementById("dash-proyeksi-keluar-30");
+      var elSaldo30 = document.getElementById("dash-proyeksi-saldo-30");
+
+      if (elMasuk30) elMasuk30.innerText = "Rp " + (p.masuk30Hari || 0).toLocaleString("id-ID");
+      if (elKeluar30) elKeluar30.innerText = "Rp " + (p.keluar30Hari || 0).toLocaleString("id-ID");
+      if (elSaldo30) {
+        elSaldo30.innerText = (p.proyeksiSaldo30Hari < 0 ? "-Rp " : "Rp ") + Math.abs(p.proyeksiSaldo30Hari).toLocaleString("id-ID");
+        elSaldo30.style.color = p.proyeksiSaldo30Hari >= 0 ? "#0d6efd" : "#dc3545";
+      }
+
+      // Render Chart 2: Visualisasi Proyeksi Arus Kas
+      var canvasProyeksi = document.getElementById("chartProyeksiArusKas");
+      if (canvasProyeksi) {
+        destroyChartIfExists("chartProyeksiArusKas");
+        chartInstances["chartProyeksiArusKas"] = new Chart(canvasProyeksi.getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: p.labels || [],
+            datasets: [
+              {
+                type: "line",
+                label: "Est. Saldo Kas",
+                data: p.saldoKumulatif || [],
+                borderColor: "#0d6efd",
+                backgroundColor: "rgba(13, 110, 253, 0.12)",
+                tension: 0.3,
+                borderWidth: 2.4,
+                pointRadius: 3.5,
+                fill: false
+              },
+              {
+                type: "bar",
+                label: "Kas Masuk (Piutang)",
+                data: p.kasMasuk || [],
+                backgroundColor: "rgba(25, 135, 84, 0.82)",
+                borderRadius: 3
+              },
+              {
+                type: "bar",
+                label: "Kas Keluar (Utang)",
+                data: p.kasKeluar || [],
+                backgroundColor: "rgba(220, 53, 69, 0.82)",
+                borderRadius: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "top", labels: { boxWidth: 11, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: function (ctx) {
+                    var lbl = ctx.dataset.label || "";
+                    var val = ctx.parsed.y || 0;
+                    return lbl + ": " + (val < 0 ? "-Rp " : "Rp ") + Math.abs(val).toLocaleString("id-ID");
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { font: { size: isMobileScreen ? 10 : 11 } } },
+              y: { ticks: { callback: function (v) { return formatSingkatRpChart(v); } } }
+            }
+          }
+        });
+      }
+    }
+
+    // Kaitkan secara non-destruktif ke muatDataDashboard yang sudah ada
+    if (typeof muatDataDashboard === "function") {
+      var _origMuatDataDashboard = muatDataDashboard;
+      muatDataDashboard = function () {
+        _origMuatDataDashboard.apply(this, arguments);
+        muatGrafikTambahanDashboard();
+      };
+    }
+  })();
+</script>

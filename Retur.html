@@ -1,0 +1,825 @@
+<!-- ================= HALAMAN: RETUR ================= -->
+<div id="page-Retur" class="page-section">
+  <div class="card-container-erp">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+      
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <button class="btn-action" style="margin-bottom: 0; background-color: #dc3545;" onclick="bukaModalReturPelanggan()">
+          <i class="fi fi-rr-undo-alt"></i> + Tambah Retur Pelanggan
+        </button>
+        
+        <!-- MENU MULTI-SELECT (Tersembunyi by default) -->
+        <div id="bulk-action-retur" style="display: none; align-items: center; gap: 8px; background: #fff3cd; padding: 6px 12px; border-radius: 5px; border: 1px solid #ffeeba;">
+          <span style="font-size: 13px; font-weight: bold; color: #856404;" id="text-selected-retur">0 Terpilih</span>
+          <select id="bulk-status-retur" style="padding: 4px 8px; border-radius: 4px; border: 1px solid #ccc; font-size: 12px;">
+            <option value="">- Ubah Status -</option>
+            <option value="Di Gudang">Di Gudang</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+          <button onclick="eksekusiBulkEditStatusRetur()" style="padding: 4px 10px; background: #198754; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">Terapkan</button>
+          <div style="border-left: 1px solid #ccc; height: 20px; margin: 0 5px;"></div>
+          <button onclick="konfirmasiBulkHapusRetur()" style="padding: 4px 10px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;"><i class="fi fi-rr-trash"></i> Hapus</button>
+        </div>
+      </div>
+      
+      <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <div style="position: relative;">
+          <input type="text" id="search-retur" placeholder="Cari No. Retur/Nota..." oninput="cariRetur()" style="padding: 6px 12px; padding-left: 32px; border: 1px solid #ced4da; border-radius: 5px; outline: none; width: 200px;">
+          <i class="fi fi-rr-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="limit-tampil-retur" style="font-size: 14px; color: #495057; font-weight: 500;">Tampilkan:</label>
+          <select id="limit-tampil-retur" onchange="gantiLimitRetur()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="all">Semua</option>
+          </select>
+          <span style="font-size: 14px; color: #6c757d;" id="info-total-retur"></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+      <table class="tabel-erp">
+        <thead>
+          <tr>
+            <th style="width: 30px; text-align: center;"><input type="checkbox" id="check-all-retur" onchange="toggleCheckAllRetur(this)" style="cursor: pointer;"></th>
+            <th>No. Retur</th>
+            <th>Tanggal</th>
+            <th>Jenis Retur</th>
+            <th>No. Referensi</th>
+            <th>Pihak Terkait</th>
+            <th>Detail Barang Retur</th>
+            <th id="th-total-retur" style="text-align: right; width: 130px; display: none;">Grand Total</th>
+            <th style="text-align: center;">Status</th>
+            <th class="aksi-cell">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-retur">
+          <tr><td colspan="9" style="text-align:center;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- SATU GRAND TOTAL DI BAWAH TABEL (KHUSUS ADMIN) -->
+    <div id="container-grandtotal-retur-admin" style="display: none; justify-content: flex-end; align-items: center; margin-top: 12px; padding: 10px 16px; background: #fff5f5; border: 1px solid #f5c2c7; border-left: 5px solid #dc3545; border-radius: 6px;">
+      <span style="font-size: 13px; font-weight: bold; color: #495057; margin-right: 8px;">Grand Total Retur:</span>
+      <span style="font-size: 17px; font-weight: bold; color: #dc3545;" id="stat-total-nilai-retur">Rp 0</span>
+    </div>
+
+    <div id="pagination-container-retur" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL RETUR PELANGGAN ================= -->
+<div id="modal-retur-pelanggan" class="modal-overlay">
+  <div class="modal-content" style="max-width: 700px;">
+    <h3 style="color: #dc3545; border-bottom: 2px dashed #ccc; padding-bottom: 10px;"><i class="fi fi-rr-undo-alt"></i> Form Retur Pelanggan</h3>
+    <input type="hidden" id="input-row-index-retur-plg">
+    
+    <!-- BARIS 1: NO RETUR & TANGGAL (CLASS: form-row-retur) -->
+    <div class="form-row-retur" style="display: flex; gap: 15px; margin-top: 15px;">
+      <div style="flex: 1;">
+        <label style="font-size: 13px; font-weight: bold; color: #495057;">No. Retur</label>
+        <input type="text" id="input-noretur-plg" placeholder="Contoh: RTR-001" style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; margin-top: 4px;">
+      </div>
+      <div style="flex: 1;">
+        <label style="font-size: 13px; font-weight: bold; color: #495057;">Tanggal Retur</label>
+        <input type="date" id="input-tglretur-plg" style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; margin-top: 4px;">
+      </div>
+    </div>
+    
+    <!-- BARIS 2: PENCARIAN NOTA & NAMA PELANGGAN (CLASS: form-row-retur) -->
+    <div class="form-row-retur" style="display: flex; gap: 15px; margin-top: 12px; align-items: flex-end;">
+      <div style="flex: 1;">
+        <label style="font-size: 13px; font-weight: bold; color: #495057;">Pencarian No. Nota (Penjualan)</label>
+        <div style="display: flex; gap: 6px; margin-top: 4px;">
+          <input type="text" id="input-nonota-plg" placeholder="Ketik No. Nota..." style="flex: 1; padding: 9px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; margin: 0; min-width: 0;">
+          <button type="button" id="btn-cari-nota-retur" onclick="tarikDataNotaPenjualan()" style="padding: 9px 18px; background: #0d6efd; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; flex-shrink: 0; margin: 0; min-width: auto; height: auto;">Cari</button>
+        </div>
+      </div>
+      <div style="flex: 1;">
+        <label style="font-size: 13px; font-weight: bold; color: #495057;">Nama Pelanggan (Otomatis)</label>
+        <input type="text" id="input-namaplg-plg" readonly placeholder="Otomatis terisi..." style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: #e9ecef; color: #495057; font-weight: bold; margin-top: 4px;">
+      </div>
+    </div>
+
+    <!-- BARIS 3: STATUS RETUR -->
+    <div style="margin-top: 12px;">
+      <label style="font-size: 13px; font-weight: bold; color: #495057;">Status Retur</label>
+      <select id="input-status-plg" style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px; box-sizing: border-box; background: white;">
+        <option value="Di Gudang" selected>Di Gudang</option>
+        <option value="Selesai">Selesai</option>
+      </select>
+    </div>
+
+    <!-- AREA BARANG RETUR -->
+    <div style="border-top: 2px dashed #ccc; margin: 20px 0; padding-top: 15px;">
+      <label style="font-weight: bold; color: #0d6efd;">Pilih Barang yang Diretur dari Nota Tersebut:</label>
+      <div id="container-barang-retur" style="margin-top: 10px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+        <div style="text-align: center; color: #6c757d; font-size: 13px; padding: 20px; border: 1px dashed #ccc; border-radius: 5px;">
+          Silakan cari No. Nota terlebih dahulu.
+        </div>
+      </div>
+    </div>
+    
+    <!-- AREA GRAND TOTAL RETUR DALAM FORM (DILENGKAPI POTONGAN DISKON) -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 15px; border-top: 1.5px dashed #ccc; padding-top: 12px; flex-wrap: wrap; gap: 10px;">
+      <div id="info-diskon-nota-retur" style="display: none; font-size: 12px; color: #6c757d; text-align: left;">
+        <i class="fi fi-rr-info" style="color: #0d6efd;"></i> <span id="teks-info-diskon-nota">Nota ini memiliki potongan diskon.</span>
+      </div>
+      <div style="text-align: right; margin-left: auto;">
+        <div id="row-subtotal-retur" style="display: none; font-size: 13px; color: #6c757d; margin-bottom: 2px;">
+          Subtotal Barang: <span id="label-subtotal-retur" style="font-weight: 600;">Rp 0</span>
+        </div>
+        <div id="row-diskon-retur" style="display: none; font-size: 13px; color: #dc3545; margin-bottom: 3px;">
+          (-) Potongan Diskon: <span id="label-diskon-retur" style="font-weight: 600;">- Rp 0</span>
+        </div>
+        <div>
+          <span style="font-size: 15px; font-weight: bold; color: #495057;">Grand Total: </span>
+          <span style="font-size: 18px; font-weight: bold; color: #dc3545;" id="label-grand-total-retur">Rp 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="margin-top: 15px;">
+      <button class="btn-tutup" onclick="document.getElementById('modal-retur-pelanggan').style.display='none'">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-retur-plg" style="background-color: #dc3545;" onclick="prosesSimpanReturPelanggan()" disabled>Simpan Retur</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL PERINGATAN (ALERT) RETUR ================= -->
+<div id="modal-alert-retur" class="modal-overlay" style="z-index: 9999; display: none;">
+  <div class="modal-content" style="max-width: 380px; text-align: center; padding: 30px 20px;">
+    <div style="font-size: 40px; color: #dc3545; margin-bottom: 10px;">&#9888;</div>
+    <h3 style="color: #333; margin-bottom: 10px; border: none; padding-bottom: 0;">Peringatan</h3>
+    <p id="alert-message-retur" style="color: #555; margin-bottom: 25px; line-height: 1.5; font-size: 14px; white-space: pre-line;"></p>
+    <button class="btn-hapus" style="width: 100%; padding: 10px; font-size: 15px; text-align: center; justify-content: center;" onclick="tutupAlertRetur()">Mengerti</button>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS RETUR ================= -->
+<div id="modal-hapus-retur" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; padding-bottom: 5px; margin-bottom: 10px;">Konfirmasi Hapus</h3>
+    <p style="color: #555; margin-bottom: 25px;">Yakin ingin menghapus data retur ini?</p>
+    <input type="hidden" id="hapus-row-index-retur">
+    <div class="modal-footer" style="justify-content: center;">
+      <button class="btn-tutup" onclick="tutupModalHapusRetur()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-retur" onclick="eksekusiHapusRetur()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS MASSAL ================= -->
+<div id="modal-hapus-massal-retur" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; padding-bottom: 5px; margin-bottom: 10px;">Hapus Data Terpilih</h3>
+    <p style="color: #555; margin-bottom: 25px;" id="teks-hapus-massal-retur">Yakin ingin menghapus data retur terpilih?</p>
+    <div class="modal-footer" style="justify-content: center;">
+      <button class="btn-tutup" onclick="document.getElementById('modal-hapus-massal-retur').style.display='none'">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-massal-retur" onclick="eksekusiBulkHapusRetur()">Ya, Hapus Semua</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var dataReturList = [];
+  var filteredReturList = []; 
+  var currentPageRetur = 1;
+  var itemsNotaTemp = [];
+  var potonganNotaTemp = null;
+
+  function tampilkanAlertRetur(pesan) {
+    showAppAlert(pesan, "warning", "Peringatan Retur");
+  }
+
+  function tutupAlertRetur() {
+    document.getElementById('modal-alert-retur').style.display = 'none';
+  }
+
+  function muatDataRetur() {
+    var tbody = document.getElementById('tabel-body-retur');
+    var colCount = (currentUserRole === 'admin') ? 10 : 9;
+    tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Memuat data...</td></tr>`;
+    
+    google.script.run.withSuccessHandler(function(data) {
+      dataReturList = data || [];
+      cariRetur(); 
+    }).getReturData();
+  }
+
+  function cariRetur() {
+    var keyword = document.getElementById('search-retur').value.toLowerCase();
+    filteredReturList = [];
+
+    for (var i = 0; i < dataReturList.length; i++) {
+      var row = dataReturList[i];
+      var strSearch = [row[0], row[3], row[4]].join(' ').toLowerCase();
+      if (strSearch.includes(keyword)) {
+        filteredReturList.push({ data: row, originalIndex: i });
+      }
+    }
+    
+    filteredReturList.reverse();
+    currentPageRetur = 1; 
+    renderTabelRetur();
+  }
+
+  function gantiLimitRetur() {
+    currentPageRetur = 1; 
+    renderTabelRetur();
+  }
+
+  function renderTabelRetur() {
+    var tbody = document.getElementById('tabel-body-retur');
+    tbody.innerHTML = ''; 
+
+    var isAdmin = (currentUserRole === 'admin');
+    var thTotal = document.getElementById('th-total-retur');
+    if (thTotal) thTotal.style.display = isAdmin ? '' : 'none';
+
+    var colCount = isAdmin ? 10 : 9;
+
+    var grandTotalSemuaRetur = 0;
+    filteredReturList.forEach(function(item) {
+      var dets = [];
+      try { dets = JSON.parse(item.data[5]); } catch(e) {}
+      dets.forEach(function(d) {
+        var yd = parseFloat(d.yardRetur) || 0;
+        var hg = parseFloat(d.harga) || 0;
+        var diskon = parseFloat(d.diskon) || 0;
+        var netto = (d.totalNetto !== undefined) ? parseFloat(d.totalNetto) : ((yd * hg) - diskon);
+        grandTotalSemuaRetur += netto;
+      });
+    });
+
+    var boxBawah = document.getElementById('container-grandtotal-retur-admin');
+    var lblBawah = document.getElementById('stat-total-nilai-retur');
+    if (boxBawah && lblBawah) {
+      if (isAdmin) {
+        boxBawah.style.display = 'flex';
+        lblBawah.innerText = AppUtils.formatRp(grandTotalSemuaRetur);
+      } else {
+        boxBawah.style.display = 'none';
+      }
+    }
+
+    if (!filteredReturList || filteredReturList.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Tidak ada data retur ditemukan.</td></tr>`;
+      document.getElementById('info-total-retur').innerText = '(0 retur)';
+      document.getElementById('pagination-container-retur').innerHTML = ''; 
+      return;
+    }
+
+    var limitPilihan = document.getElementById('limit-tampil-retur').value;
+    var itemsPerPage = (limitPilihan === 'all') ? filteredReturList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(filteredReturList.length / itemsPerPage);
+    if (currentPageRetur > totalPages) currentPageRetur = totalPages; 
+    if (currentPageRetur < 1) currentPageRetur = 1;
+
+    var startIndex = (currentPageRetur - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, filteredReturList.length);
+    var dataTampil = filteredReturList.slice(startIndex, endIndex);
+
+    document.getElementById('info-total-retur').innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${filteredReturList.length} retur)`;
+
+    dataTampil.forEach(item => {
+      var row = item.data;
+      var originalIndex = item.originalIndex;
+      var details = [];
+      try { details = JSON.parse(row[5]); } catch(e) {}
+      
+      var totalNominalBaris = 0;
+      var detailHtml = "<ul style='margin:0; padding-left:15px; text-align:left; font-size:12px;'>";
+      details.forEach(d => {
+        var yd = parseFloat(d.yardRetur) || 0;
+        var hg = parseFloat(d.harga) || 0;
+        var diskon = parseFloat(d.diskon) || 0;
+        var netto = (d.totalNetto !== undefined) ? parseFloat(d.totalNetto) : ((yd * hg) - diskon);
+        totalNominalBaris += netto;
+
+        var diskonTeks = diskon > 0 ? ` <span style="color:#dc3545; font-size:11px;">(Diskon: -Rp ${diskon.toLocaleString('id-ID')})</span>` : '';
+        var rincianTeks = (d.rincianYardRetur && d.rincianYardRetur.length > 0) ? ` <br><span style="color:#198754; font-size: 11px;">[Gulungan: ${d.rincianYardRetur.join(', ')}]</span>` : '';
+        detailHtml += `<li style="margin-bottom: 5px;"><b>${d.nama} (${d.warna})</b>: Retur ${d.yardRetur} Yd / ${d.pcsRetur} Pcs${diskonTeks}${rincianTeks}</li>`;
+      });
+      detailHtml += "</ul>";
+
+      var badgeJenis = row[2] === 'Retur Pelanggan' 
+        ? `<span style="color: #dc3545; font-weight: bold;"><i class="fi fi-rr-undo-alt"></i> Pelanggan</span>` 
+        : `<span style="color: #0d6efd; font-weight: bold;"><i class="fi fi-rr-truck-side"></i> Supplier</span>`;
+
+      var totalCellHtml = isAdmin 
+        ? `<td style="text-align: right; font-weight: bold; color: #dc3545;">${AppUtils.formatRp(totalNominalBaris)}</td>` 
+        : '';
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align: center;"><input type="checkbox" class="check-item-retur" value="${originalIndex}" onchange="updateCheckAllStateRetur()" style="cursor: pointer;"></td>
+        <td style="font-weight: bold;">${row[0]}</td>
+        <td>${row[1]}</td>
+        <td>${badgeJenis}</td>
+        <td><b>${row[3]}</b></td>
+        <td>${row[4]}</td>
+        <td>${detailHtml}</td>
+        ${totalCellHtml}
+        <td style="text-align: center;">
+          <span style="background: ${row[6] === 'Selesai' ? '#198754' : '#ffc107'}; color: ${row[6] === 'Selesai' ? 'white' : 'black'}; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">
+            ${row[6] || 'Di Gudang'}
+          </span>
+        </td>
+        <td class="aksi-cell">
+          <button class="btn-edit" onclick="bukaModalEditReturPelanggan(${originalIndex})"><i class="fi fi-rr-edit"></i></button>
+          <button class="btn-hapus" onclick="hapusDataRetur(${originalIndex})"><i class="fi fi-rr-trash"></i></button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+
+    AppUtils.renderPagination('pagination-container-retur', currentPageRetur, totalPages, function(pg) {
+      currentPageRetur = pg;
+      renderTabelRetur();
+    });
+
+    document.getElementById('check-all-retur').checked = false;
+    hitungSelectedRetur();
+  }
+
+  function hitungGrandTotalRetur() {
+    var subtotalRetur = 0;
+    var totalYardRetur = 0;
+    var totalYardNotaAsli = 0;
+
+    // Hitung total yard asli di nota pembelian
+    itemsNotaTemp.forEach(function(it) {
+      totalYardNotaAsli += (parseFloat(it.yard) || 0);
+    });
+
+    // Hitung subtotal dan total yard yang dipilih untuk diretur
+    for (var i = 0; i < itemsNotaTemp.length; i++) {
+      var elYard = document.getElementById('retur-yard-' + i);
+      var yard = elYard ? (parseFloat(elYard.value) || 0) : 0;
+      var harga = parseFloat(itemsNotaTemp[i].harga) || 0;
+      subtotalRetur += (yard * harga);
+      totalYardRetur += yard;
+    }
+
+    // Hitung potongan diskon retur secara proporsional
+    var diskonRetur = 0;
+    var infoDiskonTeks = "";
+
+    if (potonganNotaTemp && totalYardRetur > 0) {
+      var tipeDiskon = potonganNotaTemp.tipe || "Nominal";
+      var nilaiDiskon = parseFloat(potonganNotaTemp.nilai) || 0;
+      var totalDiskonNota = parseFloat(potonganNotaTemp.totalDiskon) || 0;
+
+      if (totalDiskonNota > 0) {
+        if (tipeDiskon === "Yard" && nilaiDiskon > 0) {
+          diskonRetur = Math.round(totalYardRetur * nilaiDiskon);
+          infoDiskonTeks = `Nota memiliki diskon Rp ${nilaiDiskon.toLocaleString('id-ID')}/Yd`;
+        } else {
+          var rasio = totalYardNotaAsli > 0 ? (totalYardRetur / totalYardNotaAsli) : 0;
+          diskonRetur = Math.round(rasio * totalDiskonNota);
+          infoDiskonTeks = `Nota memiliki diskon nominal Rp ${totalDiskonNota.toLocaleString('id-ID')}`;
+        }
+        diskonRetur = Math.min(diskonRetur, totalDiskonNota);
+        diskonRetur = Math.min(diskonRetur, subtotalRetur);
+      }
+    }
+
+    var grandTotalFinal = Math.max(0, subtotalRetur - diskonRetur);
+
+    // Update Tampilan UI
+    var rowSub = document.getElementById('row-subtotal-retur');
+    var rowDisk = document.getElementById('row-diskon-retur');
+    var infoDisk = document.getElementById('info-diskon-nota-retur');
+
+    if (diskonRetur > 0) {
+      rowSub.style.display = 'block';
+      rowDisk.style.display = 'block';
+      infoDisk.style.display = 'block';
+      document.getElementById('label-subtotal-retur').innerText = "Rp " + subtotalRetur.toLocaleString('id-ID');
+      document.getElementById('label-diskon-retur').innerText = "- Rp " + diskonRetur.toLocaleString('id-ID');
+      document.getElementById('teks-info-diskon-nota').innerText = infoDiskonTeks;
+    } else {
+      rowSub.style.display = 'none';
+      rowDisk.style.display = 'none';
+      infoDisk.style.display = 'none';
+    }
+
+    var lblGrand = document.getElementById('label-grand-total-retur');
+    if (lblGrand) {
+      lblGrand.innerText = "Rp " + grandTotalFinal.toLocaleString('id-ID');
+    }
+  }
+
+  function bukaModalReturPelanggan() {
+    var nextRetur = 1;
+    if (dataReturList && dataReturList.length > 0) {
+      var maxVal = 0;
+      for (var i = 0; i < dataReturList.length; i++) {
+        var num = parseInt((dataReturList[i][0] || "").toString().replace(/\D/g, ''));
+        if (!isNaN(num) && num > maxVal) maxVal = num;
+      }
+      if (maxVal >= 1) nextRetur = maxVal + 1;
+    }
+    document.getElementById('input-noretur-plg').value = 'RTR-' + nextRetur;
+
+    var today = new Date();
+    document.getElementById('input-tglretur-plg').value = new Date(today.getTime() - (today.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+    document.getElementById('input-status-plg').value = 'Di Gudang';
+    document.getElementById('input-nonota-plg').value = '';
+    document.getElementById('input-namaplg-plg').value = '';
+    document.getElementById('input-row-index-retur-plg').value = '';
+    document.getElementById('container-barang-retur').innerHTML = '<div style="text-align: center; color: #6c757d; font-size: 13px; padding: 20px; border: 1px dashed #ccc; border-radius: 5px;">Silakan cari No. Nota terlebih dahulu.</div>';
+    document.getElementById('btn-simpan-retur-plg').disabled = true;
+    
+    itemsNotaTemp = [];
+    potonganNotaTemp = null;
+    document.getElementById('row-subtotal-retur').style.display = 'none';
+    document.getElementById('row-diskon-retur').style.display = 'none';
+    document.getElementById('info-diskon-nota-retur').style.display = 'none';
+    document.getElementById('label-grand-total-retur').innerText = 'Rp 0';
+    
+    document.getElementById('modal-retur-pelanggan').style.display = 'flex';
+  }
+
+  function tarikDataNotaPenjualan() {
+    var noNota = document.getElementById('input-nonota-plg').value.trim();
+    if(!noNota) { tampilkanAlertRetur('Silakan ketik No. Nota terlebih dahulu!'); return; }
+    
+    document.getElementById('input-namaplg-plg').value = "Mencari data...";
+    document.getElementById('container-barang-retur').innerHTML = '<div style="text-align: center; font-size: 13px;">Memuat rincian barang...</div>';
+    
+    google.script.run.withSuccessHandler(function(res) {
+      if(res.success) {
+        document.getElementById('input-namaplg-plg').value = res.pelanggan;
+        
+        // Simpan data diskon nota
+        potonganNotaTemp = null;
+        if (res.potonganJSON) {
+          try {
+            potonganNotaTemp = typeof res.potonganJSON === 'object' ? res.potonganJSON : JSON.parse(res.potonganJSON);
+          } catch(e) { potonganNotaTemp = null; }
+        }
+
+        renderItemsNotaUntukRetur(res.detailJSON);
+        document.getElementById('btn-simpan-retur-plg').disabled = false;
+      } else {
+        document.getElementById('input-namaplg-plg').value = "TIDAK DITEMUKAN";
+        document.getElementById('container-barang-retur').innerHTML = `<div style="text-align: center; color: #dc3545; font-size: 13px;">${res.message}</div>`;
+        document.getElementById('btn-simpan-retur-plg').disabled = true;
+        potonganNotaTemp = null;
+        hitungGrandTotalRetur();
+      }
+    }).cariDataNotaPenjualan(noNota);
+  }
+
+  function renderItemsNotaUntukRetur(jsonStr) {
+    var container = document.getElementById('container-barang-retur');
+    container.innerHTML = '';
+    itemsNotaTemp = [];
+    
+    try {
+      itemsNotaTemp = JSON.parse(jsonStr);
+      if(itemsNotaTemp.length === 0) {
+        container.innerHTML = '<div style="text-align: center; font-size: 13px;">Nota kosong.</div>';
+        hitungGrandTotalRetur();
+        return;
+      }
+      
+      itemsNotaTemp.forEach((item, index) => {
+        var gulunganTeks = 'Tidak ada rincian tercatat';
+        if (item.rincianYard && item.rincianYard.length > 0) {
+          var sortedYard = item.rincianYard.slice().map(Number).sort((a, b) => a - b);
+          var chunks = [];
+          for (var j = 0; j < sortedYard.length; j += 10) {
+            chunks.push(sortedYard.slice(j, j + 10).join(', '));
+          }
+          gulunganTeks = '[' + chunks.join(', <br>') + ']';
+        } else {
+          gulunganTeks = '[' + gulunganTeks + ']';
+        }
+        
+        var html = `
+          <div style="border: 1px solid #dee2e6; padding: 12px; margin-bottom: 15px; border-radius: 8px; background: #f8f9fa;">
+            <div style="font-weight: bold; color: #495057;">${item.nama} (${item.warna})</div>
+            <div style="font-size: 12px; color: #6c757d; margin-bottom: 4px;">Terbeli: ${item.yard} Yd / ${item.pcs} Pcs | Harga: Rp ${item.harga.toLocaleString('id-ID')}</div>
+            <div style="font-size: 11px; color: #198754; margin-bottom: 12px; line-height: 1.5;"><b>Rincian Gulungan di Nota:</b><br>${gulunganTeks}</div>
+            <div style="display: flex; gap: 10px;">
+              <div style="flex: 1;">
+                <label style="font-size: 11px; font-weight: bold; color: #dc3545;">Jumlah Pcs Diretur</label>
+                <input type="number" id="retur-pcs-${index}" placeholder="0" max="${item.pcs}" min="0" oninput="generateYardBoxesReturPlg(${index})" style="width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+              </div>
+              <div style="flex: 1;">
+                <label style="font-size: 11px; font-weight: bold; color: #0d6efd;">Total Yard Diretur (Auto Sum)</label>
+                <input type="number" id="retur-yard-${index}" readonly placeholder="0" style="width: 100%; padding: 6px; background: #e9ecef; font-weight: bold; border: 1px solid #ccc; border-radius: 4px;">
+              </div>
+            </div>
+            <div style="margin-top: 10px;">
+              <label style="font-size: 11px; font-weight: bold; color: #dc3545;">Rincian Gulungan Diretur</label>
+              <div id="yard-container-retur-${index}" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 5px;"></div>
+            </div>
+          </div>`;
+        container.insertAdjacentHTML('beforeend', html);
+      });
+      hitungGrandTotalRetur();
+    } catch(e) {
+      container.innerHTML = '<div style="text-align: center; color: red;">Gagal membaca rincian barang.</div>';
+    }
+  }
+
+  function generateYardBoxesReturPlg(index) {
+    var pcs = parseInt(document.getElementById('retur-pcs-' + index).value) || 0;
+    var maxPcs = itemsNotaTemp[index].pcs;
+    
+    if (pcs > maxPcs) {
+      tampilkanAlertRetur("Jumlah Pcs retur tidak boleh melebihi jumlah yang dibeli pada nota!");
+      pcs = maxPcs;
+      document.getElementById('retur-pcs-' + index).value = maxPcs;
+    }
+    if (pcs < 0) pcs = 0;
+    
+    var container = document.getElementById('yard-container-retur-' + index);
+    var currentBoxes = container.children.length;
+
+    if (pcs > currentBoxes) {
+      for (var j = currentBoxes; j < pcs; j++) {
+        container.insertAdjacentHTML('beforeend', `<input type="number" id="yard-detail-retur-${index}-${j}" oninput="hitungRincianYardReturPlg(${index})" style="width: 100%; padding: 4px; font-size: 11px; text-align: center; border: 1px solid #ccc; border-radius: 4px;" step="any">`);
+      }
+    } else if (pcs < currentBoxes) {
+      for (var j = currentBoxes - 1; j >= pcs; j--) {
+        container.removeChild(container.lastChild);
+      }
+    }
+    hitungRincianYardReturPlg(index); 
+  }
+
+  function hitungRincianYardReturPlg(index) {
+    var totalYard = 0;
+    var pcs = parseInt(document.getElementById('retur-pcs-' + index).value) || 0;
+    for (var j = 0; j < pcs; j++) {
+      var box = document.getElementById('yard-detail-retur-' + index + '-' + j);
+      if (box && box.value !== "") {
+        var num = parseFloat(box.value);
+        if (!isNaN(num) && num > 0) totalYard += num;
+      }
+    }
+    document.getElementById('retur-yard-' + index).value = totalYard > 0 ? totalYard : "";
+    hitungGrandTotalRetur();
+  }
+
+  function prosesSimpanReturPelanggan() {
+    var noRetur = document.getElementById('input-noretur-plg').value;
+    var tanggal = document.getElementById('input-tglretur-plg').value;
+    var noNota = document.getElementById('input-nonota-plg').value;
+    var pelanggan = document.getElementById('input-namaplg-plg').value;
+    var statusRetur = document.getElementById('input-status-plg').value;
+    
+    var finalReturItems = [];
+    var validasiGagal = false;
+    var totalYardReturSemua = 0;
+
+    for (var k = 0; k < itemsNotaTemp.length; k++) {
+      var ydCheck = parseFloat(document.getElementById(`retur-yard-${k}`).value) || 0;
+      totalYardReturSemua += ydCheck;
+    }
+
+    // Hitung total diskon retur untuk didistribusikan per item
+    var totalDiskonReturSemua = 0;
+    if (potonganNotaTemp && totalYardReturSemua > 0) {
+      var tipeD = potonganNotaTemp.tipe || "Nominal";
+      var nilaiD = parseFloat(potonganNotaTemp.nilai) || 0;
+      var totD = parseFloat(potonganNotaTemp.totalDiskon) || 0;
+      if (totD > 0) {
+        if (tipeD === "Yard" && nilaiD > 0) {
+          totalDiskonReturSemua = Math.min(totD, Math.round(totalYardReturSemua * nilaiD));
+        } else {
+          var totYardNota = 0;
+          itemsNotaTemp.forEach(it => { totYardNota += (parseFloat(it.yard) || 0); });
+          totalDiskonReturSemua = totYardNota > 0 ? Math.min(totD, Math.round((totalYardReturSemua / totYardNota) * totD)) : 0;
+        }
+      }
+    }
+    
+    for (var i = 0; i < itemsNotaTemp.length; i++) {
+      var item = itemsNotaTemp[i];
+      var retPcs = parseFloat(document.getElementById(`retur-pcs-${i}`).value) || 0;
+      var retYd = parseFloat(document.getElementById(`retur-yard-${i}`).value) || 0;
+      
+      if(retPcs > 0) {
+        var rincianRetur = [];
+        var rincianTersedia = item.rincianYard ? item.rincianYard.map(Number) : [];
+        
+        for (var j = 0; j < retPcs; j++) {
+          var box = document.getElementById(`yard-detail-retur-${i}-${j}`);
+          var valYard = box ? parseFloat(box.value) : 0;
+          
+          if (valYard > 0) {
+            var foundIdx = rincianTersedia.indexOf(valYard);
+            if (foundIdx === -1) {
+              tampilkanAlertRetur(`PERINGATAN!\nGulungan ${valYard} Yard untuk barang ${item.nama} (${item.warna}) TIDAK DITEMUKAN dalam daftar pembelian nota ini!\nSilakan cek ulang input Anda.`);
+              validasiGagal = true;
+              break;
+            } else {
+              rincianTersedia.splice(foundIdx, 1);
+              rincianRetur.push(valYard);
+            }
+          } else {
+            tampilkanAlertRetur(`Rincian gulungan ke-${j+1} untuk barang ${item.nama} belum diisi dengan benar!`);
+            validasiGagal = true;
+            break;
+          }
+        }
+        if (validasiGagal) break; 
+        
+        // Alokasikan diskon proporsional ke item
+        var diskonItem = (totalYardReturSemua > 0 && totalDiskonReturSemua > 0)
+          ? Math.round((retYd / totalYardReturSemua) * totalDiskonReturSemua)
+          : 0;
+
+        finalReturItems.push({
+          nama: item.nama,
+          warna: item.warna,
+          harga: item.harga, 
+          diskon: diskonItem,
+          totalNetto: (retYd * item.harga) - diskonItem,
+          pcsRetur: retPcs,
+          yardRetur: retYd,
+          rincianYardRetur: rincianRetur
+        });
+      }
+    }
+    
+    if (validasiGagal) return;
+    if (finalReturItems.length === 0) {
+      tampilkanAlertRetur("Anda belum memasukkan jumlah barang (Pcs/Yard) yang akan diretur!");
+      return;
+    }
+    
+    var btn = document.getElementById('btn-simpan-retur-plg');
+    btn.innerText = "Menyimpan..."; 
+    btn.disabled = true;
+    
+    var detailJSON = JSON.stringify(finalReturItems);
+    var rowIndex = document.getElementById('input-row-index-retur-plg').value;
+    
+    var callback = function() {
+      btn.innerText = "Simpan Retur"; 
+      btn.disabled = false;
+      document.getElementById('modal-retur-pelanggan').style.display = 'none';
+      muatDataRetur();
+    };
+
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).tambahReturPelanggan(noRetur, tanggal, noNota, pelanggan, detailJSON, statusRetur, currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).editReturPelanggan(parseInt(rowIndex), noRetur, tanggal, noNota, pelanggan, detailJSON, statusRetur, currentUserName, currentUserRole);
+    }
+  }
+
+  function bukaModalEditReturPelanggan(index) {
+    var row = dataReturList[index];
+    if(row[2] !== 'Retur Pelanggan') {
+      tampilkanAlertRetur("Maaf, edit retur supplier belum tersedia.");
+      return;
+    }
+    
+    document.getElementById('input-row-index-retur-plg').value = index;
+    document.getElementById('input-noretur-plg').value = row[0];
+    document.getElementById('input-tglretur-plg').value = row[1];
+    document.getElementById('input-nonota-plg').value = row[3];
+    document.getElementById('input-namaplg-plg').value = row[4];
+    document.getElementById('input-status-plg').value = row[6] || 'Di Gudang';
+    
+    var savedRetur = [];
+    try { savedRetur = JSON.parse(row[5]); } catch(e) {}
+    
+    document.getElementById('container-barang-retur').innerHTML = '<div style="text-align: center; font-size: 13px;">Memuat rincian nota untuk diedit...</div>';
+    document.getElementById('btn-simpan-retur-plg').disabled = true;
+    document.getElementById('modal-retur-pelanggan').style.display = 'flex';
+    
+    google.script.run.withSuccessHandler(function(res) {
+      if(res.success) {
+        potonganNotaTemp = null;
+        if (res.potonganJSON) {
+          try {
+            potonganNotaTemp = typeof res.potonganJSON === 'object' ? res.potonganJSON : JSON.parse(res.potonganJSON);
+          } catch(e) { potonganNotaTemp = null; }
+        }
+
+        renderItemsNotaUntukRetur(res.detailJSON);
+        setTimeout(function() {
+          savedRetur.forEach(function(savedItem) {
+             var itemIdx = itemsNotaTemp.findIndex(i => i.nama === savedItem.nama && i.warna === savedItem.warna);
+             if(itemIdx !== -1) {
+               document.getElementById(`retur-pcs-${itemIdx}`).value = savedItem.pcsRetur;
+               generateYardBoxesReturPlg(itemIdx);
+               if(savedItem.rincianYardRetur) {
+                 for(var j = 0; j < savedItem.pcsRetur; j++) {
+                   var box = document.getElementById(`yard-detail-retur-${itemIdx}-${j}`);
+                   if(box) box.value = savedItem.rincianYardRetur[j] || "";
+                 }
+               }
+               hitungRincianYardReturPlg(itemIdx);
+             }
+          });
+          hitungGrandTotalRetur();
+          document.getElementById('btn-simpan-retur-plg').disabled = false;
+        }, 300);
+      } else {
+        document.getElementById('container-barang-retur').innerHTML = `<div style="text-align: center; color: #dc3545; font-size: 13px;">Gagal memuat Nota: ${res.message}</div>`;
+      }
+    }).cariDataNotaPenjualan(row[3]);
+  }
+
+  function hapusDataRetur(index) {
+    document.getElementById('hapus-row-index-retur').value = index;
+    document.getElementById('modal-hapus-retur').style.display = 'flex';
+  }
+  
+  function tutupModalHapusRetur() {
+    document.getElementById('modal-hapus-retur').style.display = 'none';
+  }
+  
+  function eksekusiHapusRetur() {
+    var index = document.getElementById('hapus-row-index-retur').value;
+    var btn = document.getElementById('btn-konfirm-hapus-retur');
+    btn.innerText = "Menghapus..."; 
+    btn.disabled = true;
+    
+    google.script.run.withSuccessHandler(function() {
+      btn.innerText = "Ya, Hapus"; 
+      btn.disabled = false;
+      tutupModalHapusRetur(); 
+      muatDataRetur();
+    }).hapusRetur(parseInt(index), currentUserName, currentUserRole);
+  }
+
+  function toggleCheckAllRetur(source) {
+    document.querySelectorAll('.check-item-retur').forEach(cb => { cb.checked = source.checked; });
+    hitungSelectedRetur();
+  }
+
+  function updateCheckAllStateRetur() {
+    var total = document.querySelectorAll('.check-item-retur').length;
+    var checked = document.querySelectorAll('.check-item-retur:checked').length;
+    document.getElementById('check-all-retur').checked = (total > 0 && total === checked);
+    hitungSelectedRetur();
+  }
+
+  function hitungSelectedRetur() {
+    var checked = document.querySelectorAll('.check-item-retur:checked').length;
+    var bulkContainer = document.getElementById('bulk-action-retur');
+    if (checked > 0) {
+      bulkContainer.style.display = 'flex';
+      document.getElementById('text-selected-retur').innerText = checked + ' Terpilih';
+    } else {
+      bulkContainer.style.display = 'none';
+      document.getElementById('bulk-status-retur').value = "";
+    }
+  }
+
+  function getCheckedIndexesRetur() {
+    var indexes = [];
+    document.querySelectorAll('.check-item-retur:checked').forEach(cb => { indexes.push(cb.value); });
+    return indexes;
+  }
+
+  function eksekusiBulkEditStatusRetur() {
+    var statusBaru = document.getElementById('bulk-status-retur').value;
+    if (statusBaru === "") { tampilkanAlertRetur("Pilih status baru terlebih dahulu!"); return; }
+    
+    var selected = getCheckedIndexesRetur();
+    if (selected.length === 0) return;
+    document.getElementById('text-selected-retur').innerText = "Memproses...";
+    
+    google.script.run.withSuccessHandler(function() {
+      muatDataRetur();
+      tampilkanAlertRetur("Status berhasil diupdate secara massal!");
+    }).editStatusReturBanyak(selected, statusBaru, currentUserName, currentUserRole);
+  }
+
+  function konfirmasiBulkHapusRetur() {
+    var selected = getCheckedIndexesRetur();
+    if (selected.length === 0) return;
+    document.getElementById('teks-hapus-massal-retur').innerText = `Yakin ingin menghapus secara permanen ${selected.length} data retur yang dipilih?`;
+    document.getElementById('modal-hapus-massal-retur').style.display = 'flex';
+  }
+
+  function eksekusiBulkHapusRetur() {
+    var selected = getCheckedIndexesRetur();
+    var btn = document.getElementById('btn-konfirm-hapus-massal-retur');
+    btn.innerText = "Menghapus..."; 
+    btn.disabled = true;
+    
+    google.script.run.withSuccessHandler(function() {
+      btn.innerText = "Ya, Hapus Semua"; 
+      btn.disabled = false;
+      document.getElementById('modal-hapus-massal-retur').style.display = 'none';
+      muatDataRetur();
+    }).hapusReturBanyak(selected, currentUserName, currentUserRole);
+  }
+</script>

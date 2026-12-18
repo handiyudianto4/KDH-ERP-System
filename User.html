@@ -1,0 +1,249 @@
+<!-- ================= HALAMAN: USER ================= -->
+<div id="page-User" class="page-section">
+  <div class="card-container-erp">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+      <button class="btn-action" style="margin-bottom: 0;" onclick="bukaModalUser()">+ Tambah User</button>
+      
+      <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="limit-tampil-user" style="font-size: 14px; color: #495057; font-weight: 500;">Tampilkan:</label>
+          <select id="limit-tampil-user" onchange="gantiLimitUser()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="all">Semua</option>
+          </select>
+          <span style="font-size: 14px; color: #6c757d;" id="info-total-user"></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+      <table class="tabel-erp">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Asli</th>
+            <th style="color: #0d6efd;">Username (Login)</th>
+            <th>Kata Sandi</th>
+            <th>Hak Akses (Role)</th>
+            <th class="aksi-cell">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-user">
+          <tr><td colspan="6" style="text-align:center;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div id="pagination-container-user" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL TAMBAH & EDIT USER ================= -->
+<div id="modal-tambah-user" class="modal-overlay">
+  <div class="modal-content">
+    <h3 id="modal-title-user">Form Tambah User</h3>
+    <input type="hidden" id="input-row-index-user">
+    
+    <label>Nama Asli</label>
+    <input type="text" id="input-nama-user" placeholder="Contoh: Budi Santoso">
+
+    <label>Username <span style="font-size: 11px; color: #dc3545;">(Digunakan untuk Login)</span></label>
+    <input type="text" id="input-username-user" placeholder="Contoh: budi_admin">
+    
+    <label>Kata Sandi</label>
+    <input type="text" id="input-pass-user" placeholder="Masukkan Kata Sandi">
+    
+    <label>Hak Akses (Role)</label>
+    <select id="input-role-user" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px;">
+      <option value="User">User</option>
+      <option value="Admin">Admin</option>
+    </select>
+    
+    <div class="modal-footer">
+      <button class="btn-tutup" onclick="tutupModalUser()">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-user" onclick="prosesSimpanUser()">Simpan User</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS USER ================= -->
+<div id="modal-hapus-user" class="modal-overlay">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; padding-bottom: 5px; margin-bottom: 10px;">Konfirmasi Hapus</h3>
+    <p style="color: #555; margin-bottom: 25px;">Yakin ingin menghapus akun ini?</p>
+    <input type="hidden" id="hapus-row-index-user">
+    <div class="modal-footer" style="justify-content: center;">
+      <button class="btn-tutup" onclick="tutupModalHapusUser()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-user" onclick="eksekusiHapusUser()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCRIPT USER ================= -->
+<script>
+  var dataUserList = [];
+  var currentPageUser = 1;
+
+  function initUser() { muatDataUser(); }
+
+  function muatDataUser() {
+    var tbody = document.getElementById('tabel-body-user');
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Memuat data dari Google Sheet...</td></tr>`;
+    
+    google.script.run.withSuccessHandler(function(data) {
+      dataUserList = data || []; 
+      renderTabelUser(); 
+    }).getUsersData();
+  }
+
+  function gantiLimitUser() {
+    currentPageUser = 1; 
+    renderTabelUser();
+  }
+
+  function renderTabelUser() {
+    var tbody = document.getElementById('tabel-body-user');
+    tbody.innerHTML = ''; 
+
+    if (!dataUserList || dataUserList.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Tidak ada data user.</td></tr>`;
+      document.getElementById('info-total-user').innerText = '(0 user)';
+      document.getElementById('pagination-container-user').innerHTML = ''; 
+      return;
+    }
+
+    var limitPilihan = document.getElementById('limit-tampil-user').value;
+    var itemsPerPage = (limitPilihan === 'all') ? dataUserList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(dataUserList.length / itemsPerPage);
+    if (currentPageUser > totalPages) currentPageUser = totalPages; 
+    if (currentPageUser < 1) currentPageUser = 1;
+
+    var startIndex = (currentPageUser - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, dataUserList.length);
+    var dataTampil = dataUserList.slice(startIndex, endIndex);
+
+    document.getElementById('info-total-user').innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${dataUserList.length} user)`;
+
+    for (var i = 0; i < dataTampil.length; i++) {
+      var row = dataTampil[i];
+      var originalIndex = startIndex + i; 
+      var tr = document.createElement('tr');
+
+      var roleRaw = row[3] ? row[3].toString().toLowerCase() : 'user';
+      var roleBadge = (roleRaw === 'admin') 
+        ? '<span style="background-color:#0dcaf0;color:black;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;">Admin</span>' 
+        : '<span style="background-color:#6c757d;color:white;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;">User</span>';
+
+      tr.innerHTML = `
+        <td>${originalIndex + 1}</td>
+        <td style="font-weight: bold;">${row[0] || '-'}</td>
+        <td style="color: #0d6efd;">${row[1] || '-'}</td>
+        <td>${row[2] || '-'}</td>
+        <td>${roleBadge}</td>
+        <td class="aksi-cell">
+          <button class="btn-edit" onclick="bukaModalEditUser(${originalIndex})"><i class="fi fi-rr-edit"></i> Edit</button>
+          <button class="btn-hapus" onclick="hapusDataUser(${originalIndex})"><i class="fi fi-rr-trash"></i> Hapus</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    AppUtils.renderPagination('pagination-container-user', currentPageUser, totalPages, function(pg) {
+      currentPageUser = pg;
+      renderTabelUser();
+    });
+  }
+
+  function bukaModalUser() {
+    document.getElementById('modal-title-user').innerText = 'Form Tambah User';
+    document.getElementById('input-row-index-user').value = ''; 
+    document.getElementById('input-nama-user').value = '';
+    document.getElementById('input-username-user').value = '';
+    document.getElementById('input-pass-user').value = '';
+    document.getElementById('input-role-user').value = 'User';
+    document.getElementById('modal-tambah-user').style.display = 'flex';
+  }
+
+  function bukaModalEditUser(index) {
+    document.getElementById('modal-title-user').innerText = 'Form Edit User';
+    document.getElementById('input-row-index-user').value = index; 
+    
+    var item = dataUserList[index];
+    document.getElementById('input-nama-user').value = item[0] || '';
+    document.getElementById('input-username-user').value = item[1] || '';
+    document.getElementById('input-pass-user').value = item[2] || '';
+    
+    var roleRaw = item[3] ? item[3].toString().toLowerCase() : 'user';
+    var roleCap = roleRaw.charAt(0).toUpperCase() + roleRaw.slice(1);
+    document.getElementById('input-role-user').value = roleCap;
+    document.getElementById('modal-tambah-user').style.display = 'flex';
+  }
+
+  function tutupModalUser() {
+    document.getElementById('modal-tambah-user').style.display = 'none';
+  }
+
+  function prosesSimpanUser() {
+    var btn = document.getElementById('btn-simpan-user');
+    var rowIndex = document.getElementById('input-row-index-user').value; 
+    var nama = document.getElementById('input-nama-user').value.trim();
+    var username = document.getElementById('input-username-user').value.trim();
+    var pass = document.getElementById('input-pass-user').value.trim();
+    var role = document.getElementById('input-role-user').value;
+    
+    if(!nama || !username || !pass) {
+      alert("Nama, Username, dan Kata Sandi wajib diisi!");
+      return;
+    }
+    
+    if(username.indexOf(' ') >= 0){
+      alert("Username tidak boleh mengandung spasi!");
+      return;
+    }
+
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    var callback = function(res) {
+      btn.innerText = "Simpan User"; 
+      btn.disabled = false;
+      if(res.success) {
+        tutupModalUser(); 
+        muatDataUser(); 
+      } else {
+        alert(res.message);
+      }
+    };
+
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).tambahUserAdmin(nama, username, pass, role, currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).editUser(parseInt(rowIndex), nama, username, pass, role, currentUserName, currentUserRole);
+    }
+  }
+
+  function hapusDataUser(index) {
+    document.getElementById('hapus-row-index-user').value = index;
+    document.getElementById('modal-hapus-user').style.display = 'flex';
+  }
+
+  function tutupModalHapusUser() {
+    document.getElementById('modal-hapus-user').style.display = 'none';
+  }
+
+  function eksekusiHapusUser() {
+    var index = document.getElementById('hapus-row-index-user').value;
+    var btn = document.getElementById('btn-konfirm-hapus-user');
+    btn.innerText = "Menghapus..."; 
+    btn.disabled = true;
+    
+    google.script.run.withSuccessHandler(function() {
+      btn.innerText = "Ya, Hapus"; 
+      btn.disabled = false;
+      tutupModalHapusUser(); 
+      muatDataUser();  
+    }).hapusUser(parseInt(index), currentUserName, currentUserRole);
+  }
+</script>

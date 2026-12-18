@@ -1,0 +1,246 @@
+<!-- ================= HALAMAN: SUPPLIER ================= -->
+<div id="page-Supplier" class="page-section">
+  <div class="card-container-erp">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+      <button class="btn-action" style="margin-bottom: 0;" onclick="bukaModalSupplier()">+ Tambah Supplier</button>
+      
+      <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <!-- KOTAK PENCARIAN -->
+        <div style="position: relative;">
+          <input type="text" id="search-supplier" placeholder="Cari Nama/HP..." oninput="cariSupplier()" style="padding: 6px 12px; padding-left: 32px; border: 1px solid #ced4da; border-radius: 5px; outline: none; width: 190px;">
+          <i class="fi fi-rr-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="limit-tampil-supplier" style="font-size: 14px; color: #495057; font-weight: 500;">Tampilkan:</label>
+          <select id="limit-tampil-supplier" onchange="gantiLimitSupplier()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="all">Semua</option>
+          </select>
+          <span style="font-size: 14px; color: #6c757d;" id="info-total-supplier"></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+      <table class="tabel-erp">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Supplier</th>
+            <th>No HP / WA</th>
+            <th class="aksi-cell">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-supplier">
+          <tr><td colspan="4" style="text-align:center;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div id="pagination-container-supplier" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL TAMBAH & EDIT SUPPLIER ================= -->
+<div id="modal-tambah-supplier" class="modal-overlay">
+  <div class="modal-content">
+    <h3 id="modal-title-supplier">Form Tambah Supplier</h3>
+    <input type="hidden" id="input-row-index-supplier">
+    
+    <label>Nama Supplier</label>
+    <input type="text" id="input-nama-supplier" placeholder="Contoh: PT. Jaya Makmur">
+    
+    <label>No HP / WhatsApp</label>
+    <div style="display: flex; margin: 8px 0; align-items: stretch;">
+      <span style="background-color: #e9ecef; border: 1px solid #ccc; border-right: none; padding: 10px 15px; border-radius: 5px 0 0 5px; color: #495057; font-weight: bold; display: flex; align-items: center;">+62</span>
+      <input type="number" id="input-nohp-supplier" placeholder="81234567890" style="margin: 0; border-radius: 0 5px 5px 0; width: 100%; border-left: 1px solid #ccc;">
+    </div>
+    
+    <div class="modal-footer" style="margin-top: 15px;">
+      <button class="btn-tutup" onclick="tutupModalSupplier()">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-supplier" onclick="prosesSimpanSupplier()">Simpan Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS ================= -->
+<div id="modal-hapus-supplier" class="modal-overlay">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; padding-bottom: 5px; margin-bottom: 10px;">Konfirmasi Hapus</h3>
+    <p style="color: #555; margin-bottom: 25px;">Yakin ingin menghapus supplier ini?</p>
+    <input type="hidden" id="hapus-row-index-supplier">
+    <div class="modal-footer" style="justify-content: center;">
+      <button class="btn-tutup" onclick="tutupModalHapusSupplier()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-supplier" onclick="eksekusiHapusSupplier()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCRIPT SUPPLIER ================= -->
+<script>
+  var dataSupplierList = [];
+  var filteredSupplierList = []; 
+  var currentPageSupplier = 1;
+
+  function initSupplier() { 
+    muatDataSupplier(); 
+  }
+
+  function bukaModalSupplier() {
+    document.getElementById('modal-title-supplier').innerText = 'Form Tambah Supplier';
+    document.getElementById('input-row-index-supplier').value = ''; 
+    document.getElementById('input-nama-supplier').value = '';
+    document.getElementById('input-nohp-supplier').value = '';
+    document.getElementById('modal-tambah-supplier').style.display = 'flex';
+  }
+
+  function bukaModalEditSupplier(index) {
+    document.getElementById('modal-title-supplier').innerText = 'Form Edit Supplier';
+    document.getElementById('input-row-index-supplier').value = index; 
+    
+    var item = dataSupplierList[index];
+    document.getElementById('input-nama-supplier').value = item[0] || '';
+    document.getElementById('input-nohp-supplier').value = AppUtils.getPhoneInputVal(item[1]);
+    document.getElementById('modal-tambah-supplier').style.display = 'flex';
+  }
+
+  function tutupModalSupplier() {
+    document.getElementById('modal-tambah-supplier').style.display = 'none';
+  }
+
+  function prosesSimpanSupplier() {
+    var btn = document.getElementById('btn-simpan-supplier');
+    var rowIndex = document.getElementById('input-row-index-supplier').value; 
+    var nama = document.getElementById('input-nama-supplier').value.trim();
+    var nohpRaw = document.getElementById('input-nohp-supplier').value.trim();
+    
+    if(!nama) {
+      showAppAlert("Nama Supplier wajib diisi!", "warning", "Validasi Form");
+      return;
+    }
+
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    var nohpFinal = AppUtils.normalizePhone(nohpRaw);
+
+    var callback = function() {
+      btn.innerText = "Simpan Supplier"; 
+      btn.disabled = false;
+      tutupModalSupplier(); 
+      muatDataSupplier(); 
+    };
+
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).tambahSupplier(nama, nohpFinal, currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).editSupplier(parseInt(rowIndex), nama, nohpFinal, currentUserName, currentUserRole);
+    }
+  }
+
+  function hapusDataSupplier(index) {
+    document.getElementById('hapus-row-index-supplier').value = index;
+    document.getElementById('modal-hapus-supplier').style.display = 'flex';
+  }
+
+  function tutupModalHapusSupplier() {
+    document.getElementById('modal-hapus-supplier').style.display = 'none';
+  }
+
+  function eksekusiHapusSupplier() {
+    var index = document.getElementById('hapus-row-index-supplier').value;
+    var btn = document.getElementById('btn-konfirm-hapus-supplier');
+    btn.innerText = "Menghapus..."; 
+    btn.disabled = true;
+    
+    document.getElementById('tabel-body-supplier').innerHTML = `<tr><td colspan="4" style="text-align:center;">Menghapus data...</td></tr>`;
+    
+    google.script.run.withSuccessHandler(function() {
+      btn.innerText = "Ya, Hapus"; 
+      btn.disabled = false;
+      tutupModalHapusSupplier(); 
+      muatDataSupplier();  
+    }).hapusSupplier(parseInt(index), currentUserName, currentUserRole);
+  }
+
+  function muatDataSupplier() {
+    var tbody = document.getElementById('tabel-body-supplier');
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Memuat data dari Google Sheet...</td></tr>`;
+    
+    google.script.run.withSuccessHandler(function(data) {
+      dataSupplierList = data || []; 
+      cariSupplier(); 
+    }).getSupplierData();
+  }
+
+  function cariSupplier() {
+    var keyword = document.getElementById('search-supplier').value.toLowerCase();
+    filteredSupplierList = [];
+
+    for (var i = 0; i < dataSupplierList.length; i++) {
+      var nama = (dataSupplierList[i][0] || "").toString().toLowerCase();
+      var nohp = (dataSupplierList[i][1] || "").toString().toLowerCase();
+      
+      if (nama.includes(keyword) || nohp.includes(keyword)) {
+        filteredSupplierList.push({ data: dataSupplierList[i], originalIndex: i });
+      }
+    }
+    
+    currentPageSupplier = 1; 
+    renderTabelSupplier();
+  }
+
+  function gantiLimitSupplier() {
+    currentPageSupplier = 1; 
+    renderTabelSupplier();
+  }
+
+  function renderTabelSupplier() {
+    var tbody = document.getElementById('tabel-body-supplier');
+    tbody.innerHTML = ''; 
+
+    if (!filteredSupplierList.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Tidak ada supplier ditemukan.</td></tr>`;
+      document.getElementById('info-total-supplier').innerText = '(0 supplier)';
+      document.getElementById('pagination-container-supplier').innerHTML = ''; 
+      return;
+    }
+
+    var limitPilihan = document.getElementById('limit-tampil-supplier').value;
+    var itemsPerPage = (limitPilihan === 'all') ? filteredSupplierList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(filteredSupplierList.length / itemsPerPage);
+    if (currentPageSupplier > totalPages) currentPageSupplier = totalPages; 
+    if (currentPageSupplier < 1) currentPageSupplier = 1;
+
+    var startIndex = (currentPageSupplier - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, filteredSupplierList.length);
+    var dataTampil = filteredSupplierList.slice(startIndex, endIndex);
+
+    document.getElementById('info-total-supplier').innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${filteredSupplierList.length} supplier)`;
+
+    for (var i = 0; i < dataTampil.length; i++) {
+      var row = dataTampil[i].data;
+      var originalIndex = dataTampil[i].originalIndex; 
+      var tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td>${startIndex + i + 1}</td>
+        <td style="font-weight: bold; color: #0d6efd;">${row[0]}</td>
+        <td>${row[1]}</td>
+        <td class="aksi-cell">
+          <button class="btn-edit" onclick="bukaModalEditSupplier(${originalIndex})"><i class="fi fi-rr-edit"></i> Edit</button>
+          <button class="btn-hapus" onclick="hapusDataSupplier(${originalIndex})"><i class="fi fi-rr-trash"></i> Hapus</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    AppUtils.renderPagination('pagination-container-supplier', currentPageSupplier, totalPages, function(pg) {
+      currentPageSupplier = pg;
+      renderTabelSupplier();
+    });
+  }
+</script>

@@ -1,0 +1,2124 @@
+<style>
+  /* ============================================================
+    BACKGROUND GRADIENT SEJUK & KONTRAS TINGGI (DESKTOP & MOBILE)
+    ============================================================ */
+  #login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px;
+    background-color: #0c4a6e;
+    background-image:
+      radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 86% 82%, rgba(20, 184, 166, 0.30) 0%, transparent 50%),
+      linear-gradient(135deg, #0f172a 0%, #0c4a6e 52%, #115e59 100%);
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  .login-container {
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    box-shadow:
+      0 20px 45px rgba(2, 6, 23, 0.45),
+      0 6px 16px rgba(12, 74, 110, 0.25);
+    width: 100%;
+    max-width: 370px;
+    padding: 40px 30px;
+  }
+
+  @media (max-width: 480px) {
+    #login-wrapper {
+      padding: 16px;
+    }
+
+    .login-container {
+      padding: 32px 22px;
+      border-radius: 12px;
+    }
+  }
+
+  /* ============================================================
+     1. DESIGN TOKENS & CSS VARIABLES
+     ============================================================ */
+  :root {
+    --primary: #0d6efd;
+    --primary-hover: #0b5ed7;
+    --success: #198754;
+    --success-hover: #157347;
+    --danger: #dc3545;
+    --danger-hover: #bb2d3b;
+    --warning: #ffc107;
+    --warning-hover: #e0a800;
+    --info: #0dcaf0;
+    --purple: #6f42c1;
+    --dark: #212529;
+    --dark-sidebar: #1a1e21;
+    --dark-hover: #343a40;
+    --bg-light: #f4f6f9;
+    --border-color: #dee2e6;
+    --text-muted: #6c757d;
+  }
+
+  /* ============================================================
+     2. GLOBAL & RESET STYLES
+     ============================================================ */
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-light);
+    overflow: hidden;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+
+  /* ============================================================
+     3. AUTENTIKASI (LOGIN & REGISTER)
+     ============================================================ */
+  #login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #e9ecef;
+  }
+
+  .login-container {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 350px;
+    text-align: center;
+  }
+
+  .login-container h2 {
+    margin-top: 0;
+    color: #333;
+    margin-bottom: 20px;
+  }
+
+  .password-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 8px 0;
+  }
+
+  .password-wrapper input {
+    padding-right: 40px;
+    margin: 0;
+  }
+
+  .eye-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 16px;
+    user-select: none;
+    color: var(--text-muted);
+  }
+
+  button.btn-login {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 15px;
+    transition: background-color 0.2s ease;
+  }
+
+  button.btn-login:hover {
+    background-color: var(--primary-hover);
+  }
+
+  #message,
+  #reg-message {
+    font-size: 14px;
+    margin-top: 15px;
+    min-height: 20px;
+  }
+
+  .link-text {
+    margin-top: 15px;
+    font-size: 14px;
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .link-text:hover {
+    color: #0a58ca;
+    text-decoration: underline;
+  }
+
+  /* ============================================================
+     4. STRUKTUR UTAMA ERP (SIDEBAR, NAVBAR & WORKSPACE)
+     ============================================================ */
+  #app-wrapper {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .sidebar {
+    background-color: var(--dark);
+    color: white;
+    width: 250px;
+    height: 100vh;
+    transition: width 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    white-space: nowrap;
+    z-index: 1000;
+    flex-shrink: 0;
+  }
+
+  .sidebar.collapsed {
+    width: 65px;
+  }
+
+  .sidebar-header {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    background-color: var(--dark-sidebar);
+    font-size: 20px;
+    font-weight: bold;
+    border-bottom: 1px solid #333;
+  }
+
+  .sidebar-logo-icon {
+    margin-right: 15px;
+    font-size: 22px;
+    min-width: 30px;
+    text-align: center;
+  }
+
+  .sidebar.collapsed .sidebar-logo-text,
+  .sidebar.collapsed .menu-text {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-grow: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .menu-item {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: #adb5bd;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .menu-item:hover,
+  .menu-item.active {
+    background-color: var(--dark-hover);
+    color: white;
+    border-left: 3px solid var(--primary);
+  }
+
+  .menu-icon {
+    font-size: 18px;
+    margin-right: 15px;
+    min-width: 30px;
+    text-align: center;
+  }
+
+  .main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--bg-light);
+    min-width: 0;
+  }
+
+  .top-navbar {
+    height: 60px;
+    background-color: white;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  }
+
+  .toggle-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 5px;
+    border-radius: 5px;
+  }
+
+  .toggle-btn:hover {
+    background-color: #e9ecef;
+  }
+
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .user-profile span {
+    font-weight: 500;
+    color: #333;
+  }
+
+  button.btn-logout {
+    padding: 6px 12px;
+    background-color: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  button.btn-logout:hover {
+    background-color: var(--danger-hover);
+  }
+
+  .workspace {
+    padding: 20px;
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-bottom: 20px;
+  }
+
+  .page-section {
+    display: none;
+  }
+
+  .page-section.active {
+    display: block;
+  }
+
+  /* ============================================================
+     5. KARTU, DASHBOARD & KOMPONEN REPORT
+     ============================================================ */
+  .card-container-erp {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e9ecef;
+  }
+
+  .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    border-top: 4px solid var(--primary);
+  }
+
+  .card h3 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  .card .value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+  }
+
+  .dashboard-btn-group {
+    display: inline-flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    vertical-align: middle;
+  }
+
+  .btn-dashboard-report {
+    position: static !important;
+    margin: 0 !important;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .btn-dashboard-report:hover {
+    opacity: 0.9;
+  }
+
+  .btn-report-laba-rugi { background-color: var(--success); }
+  .btn-report-piutang { background-color: #fd7e14; }
+
+  /* ============================================================
+     6. TABEL STANDAR ERP & GRID GULUNGAN KAIN
+     ============================================================ */
+  table.tabel-erp {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-size: 13px;
+    color: var(--dark);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  table.tabel-erp thead tr {
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  table.tabel-erp th {
+    padding: 12px 10px;
+    font-weight: bold;
+    color: var(--dark);
+    text-align: left;
+    background-color: #f8f9fa;
+  }
+
+  table.tabel-erp td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border-color);
+    color: #333;
+    text-align: left;
+  }
+
+  table.tabel-erp tr:hover {
+    background-color: #fcfcfc;
+  }
+
+  .aksi-cell {
+    white-space: nowrap;
+    width: 170px;
+    text-align: center !important;
+  }
+
+  /* Grid 10 Kolom Desktop */
+  .grid-rincian-yard {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 5px;
+  }
+
+  /* Hilangkan panah stepper bawaan browser agar angka tidak terpotong */
+  [id^="yard-container"] input[type="number"]::-webkit-outer-spin-button,
+  [id^="yard-container"] input[type="number"]::-webkit-inner-spin-button,
+  .grid-rincian-yard input[type="number"]::-webkit-outer-spin-button,
+  .grid-rincian-yard input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+  }
+
+  [id^="yard-container"] input[type="number"],
+  .grid-rincian-yard input[type="number"] {
+    -moz-appearance: textfield !important;
+    padding: 6px 2px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ============================================================
+     7. TOMBOL AKSI & PAGINASI
+     ============================================================ */
+  .btn-action {
+    padding: 9px 16px;
+    background-color: var(--success);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+  }
+
+  .btn-action:hover {
+    background-color: var(--success-hover);
+  }
+
+  .btn-secondary-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: opacity 0.2s ease;
+    text-decoration: none;
+    width: fit-content;
+  }
+
+  .btn-secondary-action:hover {
+    opacity: 0.9;
+  }
+
+  .btn-edit {
+    background-color: var(--warning);
+    color: var(--dark);
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-edit:hover {
+    background-color: var(--warning-hover);
+  }
+
+  .btn-hapus {
+    background-color: var(--danger);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+  }
+
+  .btn-hapus:hover {
+    background-color: var(--danger-hover);
+  }
+
+  .btn-print {
+    background-color: var(--info);
+    color: #000;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 4px;
+    position: static !important;
+    box-shadow: none !important;
+  }
+
+  .btn-print:hover {
+    background-color: #31d2f2;
+  }
+
+  .btn-tutup {
+    background-color: var(--text-muted);
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .btn-simpan {
+    background-color: var(--primary);
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .btn-close-modal {
+    background-color: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-close-modal:hover {
+    background-color: var(--danger-hover);
+  }
+
+  /* Paginasi */
+  .btn-page {
+    padding: 5px 10px;
+    margin: 0 2px;
+    border: 1px solid var(--border-color);
+    background-color: white;
+    color: var(--primary);
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+
+  .btn-page:hover:not(:disabled) {
+    background-color: #e9ecef;
+  }
+
+  .btn-page.active {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  .btn-page:disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+    background-color: #f8f9fa;
+    border-color: var(--border-color);
+  }
+
+  /* ============================================================
+     8. MODAL OVERLAY & POPUP
+     ============================================================ */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+
+  .modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal-content h3 {
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+  }
+
+  .modal-content label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 500;
+    font-size: 14px;
+    color: #555;
+  }
+
+  .modal-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* ============================================================
+     9. FOOTER TRANSAKSI, MENU HUB & UTILITY
+     ============================================================ */
+  .box-footer-total-jual {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 20px;
+    border-top: 2px dashed #ccc;
+    padding-top: 15px;
+    gap: 15px;
+  }
+
+  .box-grandtotal-kanan {
+    text-align: right;
+    font-size: 18px;
+  }
+
+  @keyframes putarIcon {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .animasi-putar {
+    display: inline-block;
+    animation: putarIcon 0.8s linear infinite;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .user-menu-card {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .user-menu-card:active {
+    transform: scale(0.97);
+  }
+
+  .user-menu-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px auto;
+    font-size: 20px;
+  }
+
+  .user-menu-card h4 {
+    margin: 0;
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .user-menu-card p {
+    margin: 3px 0 0 0;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  
+  .form-row-payroll {
+    display: flex;
+    gap: 12px;
+  }
+
+  .form-col-payroll {
+    flex: 1;
+  }
+
+    /* ============================================================
+     PENATAAN LAYOUT DESKTOP KHUSUS MENU KAS (> 768px)
+     ============================================================ */
+  @media (min-width: 769px) {
+    #page-Kas .kas-desktop-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    #page-Kas .kas-right-panel {
+      min-width: 0;
+      width: 100%;
+    }
+
+    #page-Kas .kas-toolbar-kanan {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 15px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+  }
+
+    /* Helper Tampilan Tanggal & Label Compact Mobile (Tersembunyi di Desktop) */
+  .tgl-mobile-view,
+  .jam-mobile-label {
+    display: none;
+  }
+
+  /* ============================================================
+     11. PRINT MEDIA KHUSUS DOKUMEN A4 VERTICAL (STOCK OPNAME)
+     ============================================================ */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    html,
+    body {
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+    }
+
+    body * {
+      visibility: hidden !important;
+    }
+
+    #app-wrapper,
+    .main-content,
+    .workspace,
+    .card-container-erp,
+    #page-Stok {
+      position: static !important;
+      overflow: visible !important;
+      height: auto !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    #modal-stock-opname,
+    #stock-opname-print-paper,
+    #stock-opname-print-paper * {
+      visibility: visible !important;
+    }
+
+    #modal-stock-opname {
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      background: #ffffff !important;
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
+
+    #modal-stock-opname .modal-content {
+      box-shadow: none !important;
+      border: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
+
+    .no-print-opname {
+      display: none !important;
+    }
+
+    .opname-scroll-wrap {
+      overflow: visible !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+    }
+
+    /* Lebar 100% (= 190mm area cetak A4) agar identik persis dengan area dalam Pratinjau */
+    #stock-opname-print-paper {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      min-height: auto !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    #stock-opname-print-paper thead {
+      display: table-header-group !important;
+    }
+
+    #stock-opname-print-paper tr,
+    .opname-ttd-section {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+  }
+
+  /* ============================================================
+     10. RESPONSIVE DESIGN (MEDIA QUERY KHUSUS HP <= 768px)
+     ============================================================ */
+  @media (max-width: 768px) {
+    /* --- Struktur Layar Inti --- */
+    .sidebar,
+    .toggle-btn,
+    .top-navbar {
+      display: none !important;
+    }
+
+    .main-content {
+      margin-left: 0 !important;
+      width: 100vw !important;
+    }
+
+    .workspace {
+      padding: 14px 12px !important;
+      padding-bottom: 85px !important;
+    }
+
+    .card-container-erp {
+      max-width: 100% !important;
+      overflow-x: visible !important;
+      padding-bottom: 75px !important;
+    }
+
+    table.tabel-erp {
+      width: 100% !important;
+      white-space: nowrap !important;
+      overflow-x: visible !important;
+    }
+
+    [id^="search-"],
+    [id^="cari-"] {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    [id^="pagination-container-"] {
+      margin-bottom: 25px !important;
+    }
+
+    .workspace:has(#page-More.active) > #judul-halaman,
+    .workspace:has(#page-More.active) > #deskripsi-halaman {
+      display: none !important;
+    }
+
+    /* --- Floating Action Button & Bottom Navigation Bar --- */
+    .btn-action {
+      position: fixed !important;
+      bottom: 78px !important;
+      right: 16px !important;
+      z-index: 1050 !important;
+      border-radius: 50px !important;
+      padding: 14px 22px !important;
+      font-size: 14px !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+      margin: 0 !important;
+    }
+
+    .btn-secondary-action {
+      position: static !important;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .bottom-nav {
+      display: flex !important;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+      z-index: 1000;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .bottom-nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      gap: 3px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bottom-nav-item i { font-size: 20px; line-height: 1; }
+    .bottom-nav-item.active { color: var(--primary); }
+    .bottom-nav-item.active i { transform: scale(1.1); }
+
+    /* ============================================================
+       PERBAIKAN KHUSUS MODAL ALERT & TOMBOL MENGERTI DI HP
+       ============================================================ */
+    /* 1. Kunci Kotak Putih Alert agar Pas & Presisi di Tengah Layar */
+    .modal-alert-box,
+    .custom-alert-box,
+    #global-modal-alert .modal-content,
+    #modal-alert-notajual .modal-content,
+    #modal-alert-retur .modal-content {
+      width: 88% !important;
+      max-width: 340px !important;
+      padding: 24px 20px !important;
+      text-align: center !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25) !important;
+      position: relative !important;
+      margin: auto !important;
+    }
+
+    /* Tombol Footer & Dialog Modal */
+    .modal-alert-box button,
+    .custom-alert-box button,
+    #custom-alert button,
+    #app-alert-modal button,
+    .modal-footer button {
+      position: static !important;
+      width: auto !important;
+      min-width: 120px !important;
+      box-shadow: none !important;
+      border-radius: 6px !important;
+    }
+
+    /* 2. Kunci Tombol "Mengerti" agar TETAP DI DALAM KOTAK PUTIH (Tidak Melayang ke Bawah) */
+    #global-modal-alert button,
+    #global-alert-btn,
+    #modal-alert-notajual button,
+    #modal-alert-retur button {
+      position: static !important;
+      top: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      right: auto !important;
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      margin: 18px 0 0 0 !important;
+      padding: 10px 16px !important;
+      border-radius: 6px !important;
+      font-size: 14px !important;
+      font-weight: bold !important;
+      display: block !important;
+      box-shadow: none !important;
+      border: none !important;
+      cursor: pointer !important;
+    }
+
+    /* Tombol Spesifik Form Inline dalam Modal */
+    #btn-tambah-deduction-row,
+    #btn-tambah-barang-jual,
+    #btn-tambah-barang-beli,
+    #btn-cari-nota-retur {
+      min-width: auto !important;
+      width: auto !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+    }
+
+    /* Tombol Hapus Kotak Silang (✕) Seluruh Form Item */
+    .btn-hapus-item-jual,
+    .btn-hapus-item-beli,
+    .btn-hapus-deduction {
+      min-width: 28px !important;
+      max-width: 32px !important;
+      width: 28px !important;
+      height: 28px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .btn-hapus-deduction {
+      width: 32px !important;
+      height: 32px !important;
+    }
+
+    .modal-content button.btn-close-modal {
+      width: auto !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 4px 10px !important;
+    }
+
+    /* --- Form Bertingkat Vertikal HP (Penjualan, Pembelian, Retur, Payroll) --- */
+    .card-item-jual .row-input-barang,
+    .card-item-beli .row-input-barang-beli,
+    .form-row-retur,
+    .form-row-payroll {
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+
+    .card-item-jual .row-input-barang > div,
+    .card-item-beli .row-input-barang-beli > div,
+    .form-row-retur > div,
+    .form-col-payroll {
+      width: 100% !important;
+      flex: none !important;
+    }
+
+    .card-item-jual .row-input-barang input,
+    .card-item-jual .row-input-barang select,
+    .card-item-beli .row-input-barang-beli input,
+    .card-item-beli .row-input-barang-beli select {
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* --- Grid Rincian Yard HP (5 Kolom Lega, Angka 3 Digit Terbaca Jelas) --- */
+    [id^="yard-container-"],
+    [id="yard-container-stok"],
+    .grid-rincian-yard {
+      grid-template-columns: repeat(5, 1fr) !important;
+      gap: 6px !important;
+    }
+
+    [id^="yard-container"] input[type="number"],
+    .grid-rincian-yard input[type="number"] {
+      height: 34px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      padding: 4px 2px !important;
+      text-align: center !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* --- Footer Transaksi HP (Nota Penjualan & Pembelian) --- */
+    .box-footer-total-jual,
+    .box-footer-total-beli {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 12px !important;
+    }
+
+    .box-grandtotal-kanan,
+    .box-grandtotal-kanan-beli {
+      text-align: right !important;
+      margin-top: 5px !important;
+      border-top: 1px dashed var(--border-color) !important;
+      padding-top: 12px !important;
+    }
+
+    .box-pengiriman-kiri-beli {
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 10px !important;
+    }
+
+    .box-pengiriman-kiri-beli > div {
+      flex: 1 !important;
+      min-width: 0 !important;
+    }
+
+    /* --- Banner Target Penjualan HP --- */
+    .dash-target-banner {
+      padding: 14px 12px !important;
+      margin-top: 14px !important;
+      border-radius: 8px !important;
+    }
+
+    .dash-target-top-row {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+
+    .dash-target-title-box {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+
+    .dash-target-title-box h3 {
+      font-size: 13px !important;
+      line-height: 1.3 !important;
+    }
+
+    .dash-target-title-box p {
+      margin-left: 0 !important;
+      margin-top: 4px !important;
+      font-size: 11px !important;
+    }
+
+    .dash-target-stats-group {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+      width: 100% !important;
+      margin-top: 4px !important;
+    }
+
+    .dash-target-stat-item {
+      border-left: none !important;
+      padding: 8px 10px !important;
+      border-radius: 6px !important;
+    }
+
+    .dash-target-stat-item.target-omset {
+      grid-column: span 2 !important;
+      background: #fdf2f8 !important;
+      border: 1px solid #fbcfe8 !important;
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+    }
+
+    .dash-target-stat-item.target-omset span {
+      font-size: 11px !important;
+      color: #9d174d !important;
+      font-weight: 700 !important;
+    }
+
+    .dash-target-stat-item.target-omset div {
+      font-size: 15px !important;
+      font-weight: 800 !important;
+      color: #d63384 !important;
+    }
+
+    .dash-target-stat-item.omset-berjalan {
+      background: #f0fdf4 !important;
+      border: 1px solid #bbf7d0 !important;
+    }
+
+    .dash-target-stat-item.omset-berjalan span {
+      font-size: 10.5px !important;
+      color: #166534 !important;
+      font-weight: 700 !important;
+      display: block !important;
+      margin-bottom: 2px !important;
+    }
+
+    .dash-target-stat-item.omset-berjalan div {
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+      color: #15803d !important;
+    }
+
+    .dash-target-stat-item.sisa-target {
+      background: #fef2f2 !important;
+      border: 1px solid #fecaca !important;
+    }
+
+    .dash-target-stat-item.sisa-target span {
+      font-size: 10.5px !important;
+      color: #991b1b !important;
+      font-weight: 700 !important;
+      display: block !important;
+      margin-bottom: 2px !important;
+    }
+
+    .dash-target-stat-item.sisa-target div {
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+      color: #b91c1c !important;
+    }
+
+    .dash-target-progress-wrap {
+      margin-top: 10px !important;
+    }
+
+    /* --- Laba Rugi, Hub Menu & Absensi HP --- */
+    #modal-laba-rugi .modal-content {
+      width: 96% !important;
+      padding: 14px 10px !important;
+      max-height: 94vh !important;
+    }
+
+    .capture-laba-rugi-box { padding: 10px 8px !important; }
+    .tabel-laba-rugi-responsive td { padding: 4px 4px !important; font-size: 11px !important; }
+    .user-dashboard-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+    .user-menu-card { padding: 14px 8px !important; }
+
+    #page-Absensi form button,
+    #page-Absensi .card-container-erp button[type="submit"],
+    #btn-simpan-absensi,
+    .btn-submit-absensi {
+      position: static !important;
+      width: 100% !important;
+      border-radius: 6px !important;
+      margin-top: 15px !important;
+      box-shadow: none !important;
+    }
+
+    /* Modal & Scaler Pratinjau Nota di HP agar Tidak Terpotong */
+    #modal-cetak-nota-view .modal-content {
+      width: 96% !important;
+      max-width: 96% !important;
+      padding: 14px 10px !important;
+      max-height: 96vh !important;
+      overflow-x: hidden !important;
+    }
+
+    #nota-scale-wrapper {
+      width: 100% !important;
+      overflow: hidden !important;
+      position: relative !important;
+    }
+
+    /* --- Penataan Tombol Footer Pratinjau Nota di HP (Simetris & Rapi) --- */
+    #modal-cetak-nota-view .modal-footer {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+      margin-top: 14px !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+
+    /* Baris 1: Bagikan Nota (50%) & Simpan Gambar (50%) Seimbang */
+    #modal-cetak-nota-view .modal-footer > div {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+
+    /* Penataan Ukuran Seluruh Tombol Footer Modal Cetak */
+    #modal-cetak-nota-view .modal-footer button {
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 11px 8px !important;
+      font-size: 13px !important;
+      font-weight: bold !important;
+      border-radius: 6px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      box-shadow: none !important;
+    }
+    
+
+        /* Matikan efek floating button untuk tombol di dalam Modal & Tab Piutang */
+    .modal-content .btn-action,
+    .modal-content .btn-secondary-action,
+    [id^="btn-tab-piutang"],
+    [onclick*="Piutang"] {
+      position: static !important;
+      bottom: auto !important;
+      right: auto !important;
+      z-index: auto !important;
+      border-radius: 6px !important;
+      padding: 8px 12px !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+      margin: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      width: auto !important;
+      min-width: 0 !important;
+      flex: 1 1 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Tata letak baris Tab [Rincian Per Nota | Rekap Per Pelanggan] & Kolom Search di HP */
+    .modal-content div:has(> button[onclick*="Piutang"]),
+    .modal-content div:has(> .btn-action):has(> .btn-secondary-action) {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      align-items: center !important;
+      width: 100% !important;
+    }
+
+        /* ============================================================
+       TAMPILAN COMPACT MUTASI KAS KHUSUS MOBILE (TANPA GESER TABEL)
+       ============================================================ */
+    /* Helper Tampilan Tanggal & Label Compact Mobile */
+    .tgl-desktop-view {
+      display: none !important;
+    }
+
+    .tgl-mobile-view {
+      display: block !important;
+      line-height: 1.35 !important;
+    }
+
+    .jam-mobile-label {
+      display: inline !important;
+      color: #6c757d !important;
+    }
+
+    #page-Kas .kas-desktop-grid > div:first-child {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    #page-Kas .kas-toolbar-kanan {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+
+    #page-Kas .kas-toolbar-kanan > div:first-child {
+      width: 100% !important;
+    }
+
+    #page-Kas #cari-kas {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    /* Hilangkan Header Tabel & Scroll Horizontal Khusus Tabel Kas di HP */
+    #page-Kas table thead {
+      display: none !important;
+    }
+
+    #page-Kas table,
+    #page-Kas #tabel-kas-body {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    /* Ubah Setiap Baris Transaksi Kas Menjadi Kartu Mutasi Compact 1 Layar */
+    #page-Kas #tabel-kas-body tr {
+      display: grid !important;
+      grid-template-columns: 64px auto minmax(0, 1fr) 32px !important;
+      grid-template-areas:
+        "tgl sumber kat aksi"
+        "tgl ket ket aksi"
+        "tgl nominal nominal aksi" !important;
+      column-gap: 8px !important;
+      row-gap: 4px !important;
+      padding: 11px 4px !important;
+      border-bottom: 1px solid #e9ecef !important;
+      align-items: center !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Baris Pesan Kosong / Loading */
+    #page-Kas #tabel-kas-body tr:has(td[colspan]) {
+      display: block !important;
+      text-align: center !important;
+      padding: 20px 10px !important;
+    }
+
+    /* Sembunyikan Kolom Nomor & Badge Jenis (Sudah Diwakili Warna Nominal) */
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(1),
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(4) {
+      display: none !important;
+    }
+
+    /* Kolom Kiri: Tanggal (DD - MM / YYYY) */
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(2) {
+      grid-area: tgl !important;
+      padding: 6px 2px !important;
+      text-align: center !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      color: #495057 !important;
+      background: #f8f9fa !important;
+      border: 1px solid #e9ecef !important;
+      border-radius: 6px !important;
+      white-space: nowrap !important;
+    }
+
+    /* Baris 1 Tengah: Sumber / Alur Kas */
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(3) {
+      grid-area: sumber !important;
+      padding: 0 !important;
+      text-align: left !important;
+      white-space: normal !important;
+    }
+
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(3) span {
+      font-size: 10px !important;
+      padding: 2px 6px !important;
+    }
+
+    /* Baris 1 Tengah Kanan: Kategori */
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(5) {
+      grid-area: kat !important;
+      padding: 0 !important;
+      text-align: left !important;
+      overflow: hidden !important;
+    }
+
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(5) span {
+      font-size: 10px !important;
+      padding: 2px 6px !important;
+      max-width: 100% !important;
+      display: inline-block !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      vertical-align: middle !important;
+    }
+
+    /* Baris 2 Tengah: Keterangan (Teks Wrap Rapi Tanpa Terpotong) */
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(7) {
+      grid-area: ket !important;
+      padding: 1px 0 !important;
+      text-align: left !important;
+      font-size: 12px !important;
+      color: #333 !important;
+      line-height: 1.35 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+
+    /* Baris 3 Tengah: Nominal Uang */
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td:nth-child(6) {
+      grid-area: nominal !important;
+      padding: 0 !important;
+      text-align: left !important;
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+    }
+
+    /* Kolom Kanan: Tombol Edit & Hapus Compact Vertikal */
+    #page-Kas #tabel-kas-body tr:not(:has(td[colspan])) td.aksi-cell {
+      grid-area: aksi !important;
+      padding: 0 !important;
+      width: 32px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+    }
+
+    #page-Kas #tabel-kas-body td.aksi-cell .btn-edit,
+    #page-Kas #tabel-kas-body td.aksi-cell .btn-hapus {
+      width: 28px !important;
+      height: 28px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-size: 12px !important;
+      border-radius: 5px !important;
+    }
+
+    /* ============================================================
+       TAMPILAN COMPACT REKAP ABSENSI KHUSUS MOBILE (ADMIN & USER)
+       ============================================================ */
+    #page-Absensi table thead {
+      display: none !important;
+    }
+
+    #page-Absensi table,
+    #page-Absensi #tabel-body-absensi {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    /* Ubah Setiap Baris Absensi Menjadi Kartu Compact 1 Layar */
+    #page-Absensi #tabel-body-absensi tr {
+      display: grid !important;
+      grid-template-columns: 64px minmax(0, 1fr) auto !important;
+      grid-template-areas:
+        "tgl nama status"
+        "tgl ket ket"
+        "tgl jam jam" !important;
+      column-gap: 10px !important;
+      row-gap: 4px !important;
+      padding: 11px 4px !important;
+      border-bottom: 1px solid #e9ecef !important;
+      align-items: center !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Baris Pesan Kosong / Loading */
+    #page-Absensi #tabel-body-absensi tr:has(td[colspan]) {
+      display: block !important;
+      text-align: center !important;
+      padding: 20px 10px !important;
+    }
+
+    /* Sembunyikan Kolom Nomor Urut di HP */
+    #page-Absensi #tabel-body-absensi tr:not(:has(td[colspan])) td:nth-child(1) {
+      display: none !important;
+    }
+
+    /* Kolom Kiri: Tanggal (DD - MM / YYYY) */
+    #page-Absensi #tabel-body-absensi tr:not(:has(td[colspan])) td:nth-child(2) {
+      grid-area: tgl !important;
+      padding: 6px 2px !important;
+      text-align: center !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      color: #495057 !important;
+      background: #f8f9fa !important;
+      border: 1px solid #e9ecef !important;
+      border-radius: 6px !important;
+      white-space: nowrap !important;
+    }
+
+    /* Baris 1 Tengah: Nama Karyawan */
+    #page-Absensi #tabel-body-absensi tr:not(:has(td[colspan])) td:nth-child(3) {
+      grid-area: nama !important;
+      padding: 0 !important;
+      text-align: left !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      color: #0d6efd !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+
+    /* Baris 1 Kanan: Badge Status Kehadiran */
+    #page-Absensi #tabel-body-absensi tr:not(:has(td[colspan])) td:nth-child(4) {
+      grid-area: status !important;
+      padding: 0 !important;
+      text-align: right !important;
+    }
+
+    #page-Absensi #tabel-body-absensi tr:not(:has(td[colspan])) td:nth-child(4) span {
+      font-size: 10.5px !important;
+      padding: 3px 8px !important;
+    }
+
+    /* Baris 2 Tengah: Keterangan / Alasan */
+    #page-Absensi #tabel-body-absensi tr:not(:has(td[colspan])) td:nth-child(5) {
+      grid-area: ket !important;
+      padding: 1px 0 !important;
+      text-align: left !important;
+      font-size: 12px !important;
+      color: #333 !important;
+      line-height: 1.35 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+
+    /* Baris 3 Tengah: Waktu Input */
+    #page-Absensi #tabel-body-absensi tr:not(:has(td[colspan])) td:nth-child(6) {
+      grid-area: jam !important;
+      padding: 0 !important;
+      text-align: left !important;
+      font-size: 11px !important;
+      color: #6c757d !important;
+    }
+
+    /* ============================================================
+       TAMPILAN COMPACT 1 LAYAR MOBILE: RETUR, STOK, BARANG
+       ============================================================ */
+    #page-Retur table.tabel-erp,
+    #page-Stok table.tabel-erp,
+    #page-Barang table.tabel-erp {
+      display: block !important;
+      width: 100% !important;
+      white-space: normal !important;
+    }
+
+    #page-Retur table.tabel-erp thead,
+    #page-Stok table.tabel-erp thead,
+    #page-Barang table.tabel-erp thead {
+      display: none !important;
+    }
+
+    #page-Retur #tabel-body-retur,
+    #page-Stok #tabel-body-stok,
+    #page-Barang #tabel-body-barang {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:has(td[colspan]):not(:has(td[colspan="3"])),
+    #page-Stok #tabel-body-stok tr:has(td[colspan]):not(:has(td[colspan="3"])),
+    #page-Barang #tabel-body-barang tr:has(td[colspan]) {
+      display: block !important;
+      text-align: center !important;
+      padding: 18px 10px !important;
+    }
+
+    /* --- 1. RETUR BARANG (MOBILE 1 LAYAR) --- */
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) {
+      display: grid !important;
+      grid-template-columns: 24px minmax(0, 1fr) auto 32px !important;
+      column-gap: 8px !important;
+      row-gap: 4px !important;
+      padding: 10px 6px !important;
+      border-bottom: 1px solid #e9ecef !important;
+      align-items: start !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td {
+      border: none !important;
+      padding: 0 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(1) {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      padding-top: 2px !important;
+      text-align: center !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(2) {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      text-align: left !important;
+      font-size: 13px !important;
+      color: #0d6efd !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(3) {
+      grid-column: 3 !important;
+      grid-row: 1 !important;
+      text-align: right !important;
+      font-size: 11px !important;
+      color: #6c757d !important;
+      white-space: nowrap !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(6) {
+      grid-column: 2 !important;
+      grid-row: 2 !important;
+      text-align: left !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      color: #212529 !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(5) {
+      grid-column: 3 !important;
+      grid-row: 2 !important;
+      text-align: right !important;
+      font-size: 11.5px !important;
+      color: #495057 !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(4) {
+      grid-column: 2 !important;
+      grid-row: 3 !important;
+      text-align: left !important;
+      font-size: 11.5px !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-last-child(2) {
+      grid-column: 3 !important;
+      grid-row: 3 !important;
+      text-align: right !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-last-child(2) span {
+      font-size: 10px !important;
+      padding: 2px 7px !important;
+      display: inline-block !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(7) {
+      grid-column: 2 / 4 !important;
+      grid-row: 4 !important;
+      text-align: left !important;
+      font-size: 11.5px !important;
+      margin-top: 2px !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(7) ul {
+      padding-left: 14px !important;
+      margin: 2px 0 0 0 !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td:nth-child(8):not(:nth-last-child(2)) {
+      grid-column: 2 / 4 !important;
+      grid-row: 5 !important;
+      text-align: left !important;
+      font-size: 13px !important;
+      margin-top: 2px !important;
+    }
+
+    #page-Retur #tabel-body-retur tr:not(:has(td[colspan])) td.aksi-cell {
+      grid-column: 4 !important;
+      grid-row: 1 / span 5 !important;
+      width: 32px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+    }
+
+    /* --- 2. STOK (MOBILE 1 LAYAR) --- */
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) {
+      display: grid !important;
+      grid-template-columns: auto auto minmax(0, 1fr) auto !important;
+      column-gap: 10px !important;
+      row-gap: 4px !important;
+      padding: 10px 8px !important;
+      border-bottom: 1px solid #e9ecef !important;
+      align-items: center !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td {
+      border: none !important;
+      padding: 0 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(1) {
+      display: none !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(2) {
+      grid-column: 1 / 4 !important;
+      grid-row: 1 !important;
+      text-align: left !important;
+      font-size: 13.5px !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(3) {
+      grid-column: 1 / 4 !important;
+      grid-row: 2 !important;
+      text-align: left !important;
+      font-size: 12px !important;
+      color: #495057 !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(4) {
+      grid-column: 1 !important;
+      grid-row: 3 !important;
+      text-align: left !important;
+      font-size: 12.5px !important;
+      color: #dc3545 !important;
+      white-space: nowrap !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(4)::after {
+      content: " Pcs";
+      font-weight: 500;
+      font-size: 11px;
+      color: #6c757d;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(5) {
+      grid-column: 2 !important;
+      grid-row: 3 !important;
+      text-align: left !important;
+      font-size: 12.5px !important;
+      color: #0d6efd !important;
+      white-space: nowrap !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(5)::after {
+      content: " Yd";
+      font-weight: 500;
+      font-size: 11px;
+      color: #6c757d;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td:nth-child(6):not(.aksi-cell) {
+      grid-column: 3 !important;
+      grid-row: 3 !important;
+      text-align: right !important;
+      font-size: 12.5px !important;
+      white-space: nowrap !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:not(:has(td[colspan])) td.aksi-cell {
+      grid-column: 4 !important;
+      grid-row: 1 / span 3 !important;
+      width: 32px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+    }
+
+    /* Baris Total Data Stok di Mobile */
+    #page-Stok #tabel-body-stok tr:has(td[colspan="3"]) {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 6px 12px !important;
+      padding: 10px 10px !important;
+      border-radius: 6px !important;
+      margin-top: 6px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:has(td[colspan="3"]) td {
+      border: none !important;
+      padding: 0 !important;
+      font-size: 13px !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:has(td[colspan="3"]) td[colspan="3"] {
+      width: 100% !important;
+      text-align: left !important;
+      padding-right: 0 !important;
+      font-size: 12.5px !important;
+      color: #495057 !important;
+    }
+
+    #page-Stok #tabel-body-stok tr:has(td[colspan="3"]) td:nth-child(2)::after {
+      content: " Pcs";
+      font-size: 11.5px;
+      color: #6c757d;
+    }
+
+    #page-Stok #tabel-body-stok tr:has(td[colspan="3"]) td:nth-child(3)::after {
+      content: " Yd";
+      font-size: 11.5px;
+      color: #6c757d;
+    }
+
+    #page-Stok #tabel-body-stok tr:has(td[colspan="3"]) td:empty {
+      display: none !important;
+    }
+
+    /* --- 3. BARANG (MOBILE 1 LAYAR) --- */
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 32px !important;
+      column-gap: 8px !important;
+      row-gap: 4px !important;
+      padding: 10px 6px !important;
+      border-bottom: 1px solid #e9ecef !important;
+      align-items: center !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) td {
+      border: none !important;
+      padding: 0 !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      text-align: left !important;
+    }
+
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) td:nth-child(1) {
+      display: none !important;
+    }
+
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) td:nth-child(2) {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      font-size: 13.5px !important;
+    }
+
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) td:nth-child(3) {
+      grid-column: 1 !important;
+      grid-row: 2 !important;
+      font-size: 12px !important;
+      color: #495057 !important;
+      line-height: 1.35 !important;
+    }
+
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) td:nth-child(4) {
+      grid-column: 1 !important;
+      grid-row: 3 !important;
+      font-size: 12.5px !important;
+    }
+
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) td:nth-child(5):not(.aksi-cell) {
+      grid-column: 1 !important;
+      grid-row: 4 !important;
+      font-size: 13px !important;
+    }
+
+    #page-Barang #tabel-body-barang tr:not(:has(td[colspan])) td.aksi-cell {
+      grid-column: 2 !important;
+      grid-row: 1 / span 4 !important;
+      width: 32px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+    }
+
+    #page-Retur #tabel-body-retur td.aksi-cell .btn-edit,
+    #page-Retur #tabel-body-retur td.aksi-cell .btn-hapus,
+    #page-Stok #tabel-body-stok td.aksi-cell .btn-edit,
+    #page-Stok #tabel-body-stok td.aksi-cell .btn-hapus,
+    #page-Barang #tabel-body-barang td.aksi-cell .btn-edit,
+    #page-Barang #tabel-body-barang td.aksi-cell .btn-hapus {
+      width: 28px !important;
+      height: 28px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-size: 0 !important;
+      border-radius: 5px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    #page-Retur #tabel-body-retur td.aksi-cell .btn-edit i,
+    #page-Retur #tabel-body-retur td.aksi-cell .btn-hapus i,
+    #page-Stok #tabel-body-stok td.aksi-cell .btn-edit i,
+    #page-Stok #tabel-body-stok td.aksi-cell .btn-hapus i,
+    #page-Barang #tabel-body-barang td.aksi-cell .btn-edit i,
+    #page-Barang #tabel-body-barang td.aksi-cell .btn-hapus i {
+      font-size: 12px !important;
+      margin: 0 !important;
+    }
+
+  }
+
+  /* ============================================================
+   TOGGLE SWITCH PRATINJAU NOTA (JATUH TEMPO)
+   ============================================================ */
+  .wrap-toggle-jatuhtempo {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: #f8f9fa;
+    border: 1px solid var(--border-color);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .wrap-toggle-jatuhtempo .label-toggle-jt {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #495057;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .kdh-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 20px;
+    margin: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .kdh-switch input {
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: absolute;
+  }
+
+  .kdh-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #ced4da;
+    transition: 0.2s;
+    border-radius: 20px;
+  }
+
+  .kdh-slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: 0.2s;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+
+  .kdh-switch input:checked + .kdh-slider {
+    background-color: var(--primary);
+  }
+
+  .kdh-switch input:checked + .kdh-slider:before {
+    transform: translateX(16px);
+  }
+
+  /* ============================================================
+   LOCK STANDAR RENDER NOTA LINTAS DEVICE (iOS SAFARI & ANDROID)
+   ============================================================ */
+  html,
+  body,
+  #nota-print-paper,
+  #nota-print-paper * {
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+  }
+
+  #nota-preview-kop-sub {
+    white-space: nowrap !important;
+  }
+
+  #nota-print-paper a[x-apple-data-detectors],
+  #nota-print-paper a[href^="tel"] {
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: inherit !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    pointer-events: none !important;
+  }
+
+</style>

@@ -1,0 +1,424 @@
+<!-- ================= HALAMAN: PELANGGAN ================= -->
+<div id="page-Pelanggan" class="page-section">
+  <div class="card-container-erp">
+    
+    <!-- BARIS ATAS 1: TOMBOL TAMBAH & KONTROL PENCARIAN/LIMIT -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+      <button class="btn-action" style="margin-bottom: 0;" onclick="bukaModalPelanggan()">+ Tambah Pelanggan</button>
+      
+      <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <!-- KOTAK PENCARIAN -->
+        <div style="position: relative;">
+          <input type="text" id="search-pelanggan" placeholder="Cari Nama/HP/Alamat..." oninput="cariPelanggan()" style="padding: 6px 12px; padding-left: 32px; border: 1px solid #ced4da; border-radius: 5px; outline: none; width: 190px;">
+          <i class="fi fi-rr-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+        </div>
+
+        <label for="sort-pembelian-pelanggan" style="font-size: 14px; color: #495057; font-weight: 500;">Urutan:</label>
+          <select id="sort-pembelian-pelanggan" onchange="gantiUrutanPelanggan()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+            <option value="default" selected>Default (Data Asli)</option>
+            <option value="terbanyak">Pembelian Terbanyak</option>
+            <option value="terendah">Pembelian Terendah</option>
+          </select>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+
+          <label for="limit-tampil-pelanggan" style="font-size: 14px; color: #495057; font-weight: 500;">Tampilkan:</label>
+          <select id="limit-tampil-pelanggan" onchange="gantiLimitPelanggan()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="all">Semua</option>
+          </select>
+          <span style="font-size: 14px; color: #6c757d;" id="info-total-pelanggan"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARIS FILTER RENTANG BULAN REKAPITULASI PEMBELIAN -->
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #f8f9fa; padding: 10px 14px; border-radius: 8px; border: 1px solid #e9ecef; margin-bottom: 15px;">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span style="font-size: 13px; font-weight: bold; color: #495057;">
+          <i class="fi fi-rr-calendar" style="margin-right: 4px;"></i>Periode Pembelian:
+        </span>
+        <input type="month" id="filter-pelanggan-bulan-mulai" onchange="filterRangeBulanPelanggan()" style="padding: 5px 8px; border: 1px solid #ced4da; border-radius: 6px; font-size: 12px; background: white;">
+        <span style="font-size: 12px; color: #6c757d; font-weight: bold;">s/d</span>
+        <input type="month" id="filter-pelanggan-bulan-selesai" onchange="filterRangeBulanPelanggan()" style="padding: 5px 8px; border: 1px solid #ced4da; border-radius: 6px; font-size: 12px; background: white;">
+        
+        <button type="button" onclick="pilihBulanIniPelanggan()" class="btn-page" style="padding: 5px 10px; font-size: 12px; cursor: pointer;">Bulan Ini</button>
+        <button type="button" onclick="pilihSemuaPeriodePelanggan()" class="btn-page" style="padding: 5px 10px; font-size: 12px; cursor: pointer; background: #6c757d; color: white;">Semua Waktu</button>
+      </div>
+
+      <div style="font-size: 12px; color: #0d6efd; font-weight: bold;" id="info-periode-terpilih-pelanggan">
+        Periode: Semua Waktu
+      </div>
+    </div>
+
+    <!-- TABEL DATA PELANGGAN -->
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+      <table class="tabel-erp">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Pelanggan</th>
+            <th>No HP / WA</th>
+            <th>Alamat</th>
+            <th id="th-total-beli-pelanggan" style="text-align: right; color: #198754;">Total Pembelian (Rp)</th>
+            <th style="text-align: center;">Status</th>
+            <th class="aksi-cell">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-pelanggan">
+          <tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div id="pagination-container-pelanggan" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL TAMBAH & EDIT PELANGGAN ================= -->
+<div id="modal-tambah-pelanggan" class="modal-overlay">
+  <div class="modal-content">
+    <h3 id="modal-title-pelanggan">Form Tambah Pelanggan</h3>
+    <input type="hidden" id="input-row-index-pelanggan">
+    
+    <label>Nama Pelanggan</label>
+    <input type="text" id="input-nama-pelanggan" placeholder="Contoh: Budi Santoso">
+    
+    <label>No HP / WhatsApp</label>
+    <div style="display: flex; margin: 8px 0; align-items: stretch;">
+      <span style="background-color: #e9ecef; border: 1px solid #ccc; border-right: none; padding: 10px 15px; border-radius: 5px 0 0 5px; color: #495057; font-weight: bold; display: flex; align-items: center;">+62</span>
+      <input type="number" id="input-nohp-pelanggan" placeholder="81234567890" style="margin: 0; border-radius: 0 5px 5px 0; width: 100%; border-left: 1px solid #ccc;">
+    </div>
+    
+    <label>Alamat</label>
+    <input type="text" id="input-alamat-pelanggan" placeholder="Contoh: Jl. Merdeka No. 10">
+    
+    <label>Status</label>
+    <select id="input-status-pelanggan" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px;">
+      <option value="Hijau">Hijau</option>
+      <option value="Kuning">Kuning</option>
+      <option value="Merah">Merah</option>
+    </select>
+    
+    <div class="modal-footer">
+      <button class="btn-tutup" onclick="tutupModalPelanggan()">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-pelanggan" onclick="prosesSimpanPelanggan()">Simpan Pelanggan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS ================= -->
+<div id="modal-hapus-pelanggan" class="modal-overlay">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; padding-bottom: 5px; margin-bottom: 10px;">Konfirmasi Hapus</h3>
+    <p style="color: #555; margin-bottom: 25px;">Yakin ingin menghapus pelanggan ini?</p>
+    <input type="hidden" id="hapus-row-index-pelanggan">
+    <div class="modal-footer" style="justify-content: center;">
+      <button class="btn-tutup" onclick="tutupModalHapusPelanggan()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-pelanggan" onclick="eksekusiHapusPelanggan()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCRIPT PELANGGAN ================= -->
+<script>
+  var dataPelangganList = [];
+  var dataNotaJualListUntukRekap = [];
+  var mapPembelianPelanggan = {};
+  var filteredPelangganList = [];
+  var currentPagePelanggan = 1;
+
+  function initPelanggan() { 
+    muatDataPelanggan(); 
+  }
+
+  function bukaModalPelanggan() {
+    document.getElementById('modal-title-pelanggan').innerText = 'Form Tambah Pelanggan';
+    document.getElementById('input-row-index-pelanggan').value = ''; 
+    document.getElementById('input-nama-pelanggan').value = '';
+    document.getElementById('input-nohp-pelanggan').value = '';
+    document.getElementById('input-alamat-pelanggan').value = '';
+    document.getElementById('input-status-pelanggan').value = 'Hijau';
+    document.getElementById('modal-tambah-pelanggan').style.display = 'flex';
+  }
+
+  function bukaModalEditPelanggan(index) {
+    document.getElementById('modal-title-pelanggan').innerText = 'Form Edit Pelanggan';
+    document.getElementById('input-row-index-pelanggan').value = index; 
+    
+    var item = dataPelangganList[index];
+    document.getElementById('input-nama-pelanggan').value = item[0] || '';
+    document.getElementById('input-nohp-pelanggan').value = AppUtils.getPhoneInputVal(item[1]);
+    document.getElementById('input-alamat-pelanggan').value = item[2] || '';
+    document.getElementById('input-status-pelanggan').value = item[4] || 'Hijau';
+    
+    document.getElementById('modal-tambah-pelanggan').style.display = 'flex';
+  }
+
+  function tutupModalPelanggan() {
+    document.getElementById('modal-tambah-pelanggan').style.display = 'none';
+  }
+
+  function prosesSimpanPelanggan() {
+    var btn = document.getElementById('btn-simpan-pelanggan');
+    var rowIndex = document.getElementById('input-row-index-pelanggan').value; 
+    var nama = document.getElementById('input-nama-pelanggan').value.trim();
+    var nohpRaw = document.getElementById('input-nohp-pelanggan').value.trim();
+    var alamat = document.getElementById('input-alamat-pelanggan').value.trim() || "-";
+    var status = document.getElementById('input-status-pelanggan').value;
+    
+    if(!nama) {
+      showAppAlert("Nama Pelanggan wajib diisi!", "warning", "Validasi Form");
+      return;
+    }
+
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    var nohpFinal = AppUtils.normalizePhone(nohpRaw);
+
+    var callback = function() {
+      btn.innerText = "Simpan Pelanggan"; 
+      btn.disabled = false;
+      tutupModalPelanggan(); 
+      muatDataPelanggan(); 
+    };
+
+    // Jumlah pembelian otomatis disimpan 0 ke master karena dihitung secara real-time dari nota penjualan
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).tambahPelanggan(nama, nohpFinal, alamat, 0, status, currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).editPelanggan(parseInt(rowIndex), nama, nohpFinal, alamat, 0, status, currentUserName, currentUserRole);
+    }
+  }
+
+  function hapusDataPelanggan(index) {
+    document.getElementById('hapus-row-index-pelanggan').value = index;
+    document.getElementById('modal-hapus-pelanggan').style.display = 'flex';
+  }
+
+  function tutupModalHapusPelanggan() {
+    document.getElementById('modal-hapus-pelanggan').style.display = 'none';
+  }
+
+  function eksekusiHapusPelanggan() {
+    var index = document.getElementById('hapus-row-index-pelanggan').value;
+    var btn = document.getElementById('btn-konfirm-hapus-pelanggan');
+    btn.innerText = "Menghapus..."; 
+    btn.disabled = true;
+    
+    document.getElementById('tabel-body-pelanggan').innerHTML = `<tr><td colspan="7" style="text-align:center;">Menghapus data...</td></tr>`;
+    
+    google.script.run.withSuccessHandler(function() {
+      btn.innerText = "Ya, Hapus"; 
+      btn.disabled = false;
+      tutupModalHapusPelanggan(); 
+      muatDataPelanggan();  
+    }).hapusPelanggan(parseInt(index), currentUserName, currentUserRole);
+  }
+
+  function muatDataPelanggan() {
+    var tbody = document.getElementById('tabel-body-pelanggan');
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Memuat data dari Google Sheet...</td></tr>`;
+    
+    // Tarik data Pelanggan sekaligus data Nota Penjualan
+    google.script.run.withSuccessHandler(function(pelangganData) {
+      dataPelangganList = pelangganData || [];
+      
+      google.script.run.withSuccessHandler(function(notaData) {
+        dataNotaJualListUntukRekap = notaData || [];
+        kalkulasiUlangPembelianPelanggan();
+        cariPelanggan();
+      }).getNotaPenjualanData();
+      
+    }).getPelangganData();
+  }
+
+  // LOGIKA REKAPITULASI DARI NOTA PENJUALAN
+  function kalkulasiUlangPembelianPelanggan() {
+    var bMulai = document.getElementById('filter-pelanggan-bulan-mulai').value;
+    var bSelesai = document.getElementById('filter-pelanggan-bulan-selesai').value;
+
+    if (bMulai && !bSelesai) bSelesai = bMulai;
+    if (!bMulai && bSelesai) bMulai = bSelesai;
+    if (bMulai && bSelesai && bSelesai < bMulai) bSelesai = bMulai;
+
+    var labelInfo = document.getElementById('info-periode-terpilih-pelanggan');
+    if (labelInfo) {
+      if (bMulai && bSelesai) {
+        labelInfo.innerText = (bMulai === bSelesai) ? `Periode: ${bMulai}` : `Periode: ${bMulai} s/d ${bSelesai}`;
+      } else {
+        labelInfo.innerText = "Periode: Semua Waktu";
+      }
+    }
+
+    mapPembelianPelanggan = {};
+
+    dataNotaJualListUntukRekap.forEach(function(row) {
+      var tglRaw = (row[1] || '').toString().trim();
+      var pelangganNama = (row[2] || '').toString().trim().toLowerCase();
+      var grandTotal = AppUtils.parseNumber(row[4]);
+
+      var tglKey = '';
+      if (tglRaw.includes('-')) {
+        tglKey = tglRaw.substring(0, 7);
+      } else if (tglRaw.includes('/')) {
+        var parts = tglRaw.split('/');
+        if (parts.length === 3) tglKey = parts[2] + '-' + parts[1].padStart(2, '0');
+      }
+
+      // Filter berdasarkan periode bulan
+      if (bMulai && bSelesai) {
+        if (tglKey < bMulai || tglKey > bSelesai) return;
+      }
+
+      if (pelangganNama) {
+        mapPembelianPelanggan[pelangganNama] = (mapPembelianPelanggan[pelangganNama] || 0) + grandTotal;
+      }
+    });
+  }
+
+  function filterRangeBulanPelanggan() {
+    kalkulasiUlangPembelianPelanggan();
+    cariPelanggan();
+  }
+
+  function pilihBulanIniPelanggan() {
+    var today = new Date();
+    var yyyy = today.getFullYear();
+    var mm = String(today.getMonth() + 1).padStart(2, '0');
+    var blnIni = `${yyyy}-${mm}`;
+    
+    document.getElementById('filter-pelanggan-bulan-mulai').value = blnIni;
+    document.getElementById('filter-pelanggan-bulan-selesai').value = blnIni;
+    filterRangeBulanPelanggan();
+  }
+
+  function pilihSemuaPeriodePelanggan() {
+    document.getElementById('filter-pelanggan-bulan-mulai').value = '';
+    document.getElementById('filter-pelanggan-bulan-selesai').value = '';
+    filterRangeBulanPelanggan();
+  }
+
+  function gantiUrutanPelanggan() {
+    currentPagePelanggan = 1;
+    cariPelanggan();
+  }
+
+  function cariPelanggan() {
+    var keyword = document.getElementById('search-pelanggan').value.toLowerCase();
+    filteredPelangganList = [];
+
+    for (var i = 0; i < dataPelangganList.length; i++) {
+      var nama = (dataPelangganList[i][0] || "").toString().toLowerCase();
+      var nohp = (dataPelangganList[i][1] || "").toString().toLowerCase();
+      var alamat = (dataPelangganList[i][2] || "").toString().toLowerCase();
+      
+      if (nama.includes(keyword) || nohp.includes(keyword) || alamat.includes(keyword)) {
+        filteredPelangganList.push({ data: dataPelangganList[i], originalIndex: i });
+      }
+    }
+    
+    // Sortir berdasarkan nominal pembelian jika filter urutan dipilih
+    var sortPilihan = document.getElementById('sort-pembelian-pelanggan') ? document.getElementById('sort-pembelian-pelanggan').value : 'default';
+    if (sortPilihan === 'terbanyak') {
+      filteredPelangganList.sort(function(a, b) {
+        var keyA = (a.data[0] || '').toString().trim().toLowerCase();
+        var keyB = (b.data[0] || '').toString().trim().toLowerCase();
+        var totalA = mapPembelianPelanggan[keyA] || 0;
+        var totalB = mapPembelianPelanggan[keyB] || 0;
+        return totalB - totalA;
+      });
+    } else if (sortPilihan === 'terendah') {
+      filteredPelangganList.sort(function(a, b) {
+        var keyA = (a.data[0] || '').toString().trim().toLowerCase();
+        var keyB = (b.data[0] || '').toString().trim().toLowerCase();
+        var totalA = mapPembelianPelanggan[keyA] || 0;
+        var totalB = mapPembelianPelanggan[keyB] || 0;
+        return totalA - totalB;
+      });
+    }
+    
+    currentPagePelanggan = 1;
+    renderTabelPelanggan();
+  }
+
+  function gantiLimitPelanggan() {
+    currentPagePelanggan = 1; 
+    renderTabelPelanggan();
+  }
+
+  function renderTabelPelanggan() {
+    var tbody = document.getElementById('tabel-body-pelanggan');
+    tbody.innerHTML = ''; 
+
+    var isAdmin = (currentUserRole === 'admin');
+    var thTotalBeli = document.getElementById('th-total-beli-pelanggan');
+    if (thTotalBeli) {
+      thTotalBeli.style.display = isAdmin ? '' : 'none';
+    }
+
+    var colCount = isAdmin ? 7 : 6;
+
+    if (!filteredPelangganList.length) {
+      tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Tidak ada pelanggan ditemukan.</td></tr>`;
+      document.getElementById('info-total-pelanggan').innerText = '(0 pelanggan)';
+      document.getElementById('pagination-container-pelanggan').innerHTML = ''; 
+      return;
+    }
+
+    var limitPilihan = document.getElementById('limit-tampil-pelanggan').value;
+    var itemsPerPage = (limitPilihan === 'all') ? filteredPelangganList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(filteredPelangganList.length / itemsPerPage);
+    if (currentPagePelanggan > totalPages) currentPagePelanggan = totalPages; 
+    if (currentPagePelanggan < 1) currentPagePelanggan = 1;
+
+    var startIndex = (currentPagePelanggan - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, filteredPelangganList.length);
+    var dataTampil = filteredPelangganList.slice(startIndex, endIndex);
+
+    document.getElementById('info-total-pelanggan').innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${filteredPelangganList.length} pelanggan)`;
+
+    var badgeMap = {
+      'Hijau': '<span style="background-color:#198754;color:white;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;">Hijau</span>',
+      'Kuning': '<span style="background-color:#ffc107;color:black;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;">Kuning</span>',
+      'Merah': '<span style="background-color:#dc3545;color:white;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;">Merah</span>'
+    };
+
+    for (var i = 0; i < dataTampil.length; i++) {
+      var row = dataTampil[i].data;
+      var originalIndex = dataTampil[i].originalIndex;
+      var tr = document.createElement('tr');
+
+      var namaPlg = (row[0] || '').toString().trim();
+      var keyPlg = namaPlg.toLowerCase();
+      var totalBeli = mapPembelianPelanggan[keyPlg] || 0;
+
+      // Hanya tampil untuk Admin
+      var totalBeliCell = isAdmin 
+        ? `<td style="text-align: right; font-weight: bold; color: #198754;">${AppUtils.formatRp(totalBeli)}</td>` 
+        : '';
+
+      tr.innerHTML = `
+        <td>${startIndex + i + 1}</td>
+        <td style="font-weight: bold; color: #0d6efd;">${namaPlg}</td>
+        <td>${row[1] || '-'}</td>
+        <td>${row[2] || '-'}</td>
+        ${totalBeliCell}
+        <td style="text-align: center;">${badgeMap[row[4]] || row[4]}</td>
+        <td class="aksi-cell">
+          <button class="btn-edit" onclick="bukaModalEditPelanggan(${originalIndex})"><i class="fi fi-rr-edit"></i> Edit</button>
+          <button class="btn-hapus" onclick="hapusDataPelanggan(${originalIndex})"><i class="fi fi-rr-trash"></i> Hapus</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    AppUtils.renderPagination('pagination-container-pelanggan', currentPagePelanggan, totalPages, function(pg) {
+      currentPagePelanggan = pg;
+      renderTabelPelanggan();
+    });
+  }
+</script>

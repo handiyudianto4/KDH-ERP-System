@@ -1,0 +1,2010 @@
+<div id="page-Kas" class="page-section">
+  <!-- Container Kartu Putih Utama -->
+  <div
+    style="
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e9ecef;
+    "
+    class="card-container-erp"
+  >
+    <!-- Wrapper: Menjadi 2 Kolom di Komputer (via Style.html) & Tetap Vertikal Normal di HP -->
+    <div class="kas-desktop-grid">
+      
+      <!-- Bagian Kiri: Tombol Catat Kas, Daftar Kasbon, Financial Summary, Filter Tanggal & Rekap Saldo -->
+      <div
+        style="
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          width: 100%;
+          max-width: 320px;
+          margin-bottom: 20px;
+        "
+      >
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center"
+        >
+          <button
+            class="btn-action"
+            style="
+              margin-bottom: 0;
+              background-color: #198754;
+              width: fit-content;
+            "
+            onclick="bukaModalKas()"
+          >
+            <i class="fi fi-rr-wallet"></i> + Catat Kas
+          </button>
+          <button
+            class="btn-secondary-action"
+            style="background-color: #0d6efd"
+            onclick="gantiMenu('Kasbon')"
+          >
+            <i class="fi fi-rr-receipt"></i> Daftar Kasbon
+          </button>
+          <!-- TOMBOL FINANCIAL SUMMARY -->
+          <button
+            class="btn-secondary-action"
+            style="background-color: #6f42c1"
+            onclick="bukaModalFinancialSummary()"
+          >
+            <i class="fi fi-rr-chart-pie-alt"></i> Financial Summary
+          </button>
+        </div>
+
+        <!-- Kontrol Filter Kondisi Kas per Tanggal Tertentu -->
+        <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 10px 12px;">
+          <label for="filter-tanggal-kondisi-kas" style="font-size: 12px; font-weight: bold; color: #495057; display: block; margin-bottom: 5px;">
+            <i class="fi fi-rr-calendar-clock" style="color: #0d6efd;"></i> Lihat Kondisi Kas per Tanggal:
+          </label>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <input 
+              type="date" 
+              id="filter-tanggal-kondisi-kas" 
+              onchange="ubahTanggalKondisiKas()" 
+              style="margin: 0; padding: 6px 10px; font-size: 12.5px; border: 1px solid #ced4da; border-radius: 5px; flex: 1; background: white;"
+            />
+            <button 
+              type="button" 
+              onclick="resetTanggalKondisiKas()" 
+              style="padding: 6px 10px; background: #6c757d; color: white; border: none; border-radius: 5px; font-size: 11.5px; font-weight: bold; cursor: pointer; white-space: nowrap;"
+              title="Kembali ke kondisi kas saat ini (Semua)"
+            >
+              Semua / Hari Ini
+            </button>
+          </div>
+          <div id="info-status-tanggal-kas" style="font-size: 11px; color: #0d6efd; font-weight: 600; margin-top: 5px; display: none;"></div>
+        </div>
+
+        <!-- Rekap Saldo Berjejer ke Bawah -->
+        <div
+          id="rekap-saldo-kas-container"
+          style="display: flex; flex-direction: column; gap: 8px"
+        >
+          <!-- Diisi otomatis oleh JavaScript -->
+        </div>
+      </div>
+
+      <!-- Bagian Kanan: Pencarian, Limit Tampil, Tabel Data Kas & Paginasi -->
+      <div class="kas-right-panel">
+        <div
+          class="kas-toolbar-kanan"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+          "
+        >
+          <!-- Input Pencarian -->
+          <div style="display: flex; align-items: center">
+            <input
+              type="text"
+              id="cari-kas"
+              placeholder="Cari sumber/keterangan..."
+              onkeyup="filterDataKas()"
+              style="
+                padding: 8px 12px;
+                border: 1px solid #ced4da;
+                border-radius: 6px;
+                font-size: 13px;
+                width: 220px;
+                margin: 0;
+                background: white;
+              "
+            />
+          </div>
+
+          <!-- Limit Tampil -->
+          <div style="display: flex; align-items: center; gap: 8px">
+            <label
+              for="limit-tampil-kas"
+              style="font-size: 14px; color: #495057; font-weight: 500"
+              >Tampilkan:</label
+            >
+            <select
+              id="limit-tampil-kas"
+              onchange="gantiLimitKas()"
+              style="
+                padding: 6px 12px;
+                border: 1px solid #ced4da;
+                border-radius: 5px;
+                background: white;
+                cursor: pointer;
+              "
+            >
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="all">Semua</option>
+            </select>
+            <span
+              style="font-size: 14px; color: #6c757d"
+              id="info-total-kas"
+            ></span>
+          </div>
+        </div>
+
+        <!-- Tabel Data Kas -->
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+            <thead>
+              <tr style="border-bottom: 2px solid #dee2e6">
+                <th
+                  style="
+                    width: 50px;
+                    text-align: center;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  No
+                </th>
+                <th
+                  style="
+                    width: 110px;
+                    text-align: left;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  Tanggal
+                </th>
+                <th
+                  style="
+                    width: 200px;
+                    text-align: left;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  Sumber / Alur
+                </th>
+                <th
+                  style="
+                    width: 100px;
+                    text-align: center;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  Jenis
+                </th>
+                <th
+                  style="
+                    width: 140px;
+                    text-align: center;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  Kategori
+                </th>
+                <th
+                  style="
+                    width: 150px;
+                    text-align: right;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  Nominal (Rp)
+                </th>
+                <th
+                  style="
+                    text-align: left;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  Keterangan
+                </th>
+                <th
+                  class="aksi-cell"
+                  style="
+                    width: 90px;
+                    text-align: center;
+                    padding: 12px 10px;
+                    font-weight: bold;
+                    color: #212529;
+                  "
+                >
+                  Aksi
+                </th>
+              </tr>
+            </thead>
+            <tbody id="tabel-kas-body">
+              <tr>
+                <td
+                  colspan="8"
+                  style="text-align: center; padding: 20px; color: #6c757d"
+                >
+                  Memuat data kas...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Navigasi Pagination Responsif -->
+        <div
+          id="pagination-container-kas"
+          class="pagination-container"
+          style="display: flex; justify-content: center; gap: 5px; margin-top: 20px"
+        ></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL FORM KAS ================= -->
+<div id="modal-kas" class="modal-overlay" style="display: none">
+  <div class="modal-content" style="max-width: 480px">
+    <h3
+      id="judul-modal-kas"
+      style="
+        margin-top: 0;
+        color: #333;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 10px;
+      "
+    >
+      Catat Kas Baru
+    </h3>
+
+    <input type="hidden" id="kas-row-index" value="" />
+
+    <div style="margin-top: 15px">
+      <label style="font-weight: bold; font-size: 13px">Tanggal</label>
+      <input
+        type="date"
+        id="kas-tanggal"
+        style="
+          width: 100%;
+          padding: 8px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          margin-top: 5px;
+          box-sizing: border-box;
+        "
+      />
+    </div>
+
+    <div style="margin-top: 15px">
+      <label style="font-weight: bold; font-size: 13px">Sumber Kas</label>
+      <select
+        id="kas-sumber"
+        style="
+          width: 100%;
+          padding: 8px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          margin-top: 5px;
+        "
+      >
+        <option value="BCA_Kristian_T">BCA_Kristian_T</option>
+        <option value="BRI_Kristian">BRI_Kristian</option>
+        <option value="BCA_Kristian_G">BCA_Kristian_G</option>
+        <option value="BCA_Handi">BCA_Handi</option>
+        <option value="Cash">Cash</option>
+      </select>
+    </div>
+
+    <div style="margin-top: 15px">
+      <label style="font-weight: bold; font-size: 13px">Jenis Kas</label>
+      <select
+        id="kas-jenis"
+        onchange="toggleFormTujuanKas()"
+        style="
+          width: 100%;
+          padding: 8px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          margin-top: 5px;
+        "
+      >
+        <option value="Pengeluaran">Pengeluaran</option>
+        <option value="Pendapatan">Pendapatan</option>
+        <option value="Transfer">Transfer</option>
+      </select>
+    </div>
+
+    <!-- INPUT DROPDOWN KATEGORI (BERSIH TANPA FITUR TAMBAH MANUAL) -->
+    <div id="grup-kategori-kas" style="margin-top: 15px">
+      <label style="font-weight: bold; font-size: 13px">Kategori</label>
+      <select
+        id="kas-kategori"
+        style="
+          width: 100%;
+          padding: 8px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          margin-top: 5px;
+        "
+      >
+        <!-- Diisi dinamis oleh JavaScript berdasarkan Jenis Kas -->
+      </select>
+    </div>
+
+    <!-- Input Tujuan Kas (Khusus Transfer) -->
+    <div id="grup-tujuan-kas" style="margin-top: 15px; display: none">
+      <label style="font-weight: bold; font-size: 13px; color: #6f42c1"
+        >Tujuan Kas (Penerima Transfer)</label
+      >
+      <select
+        id="kas-tujuan"
+        style="
+          width: 100%;
+          padding: 8px;
+          border: 1px solid #6f42c1;
+          border-radius: 4px;
+          margin-top: 5px;
+        "
+      >
+        <option value="BCA_Kristian_T">BCA_Kristian_T</option>
+        <option value="BRI_Kristian">BRI_Kristian</option>
+        <option value="BCA_Kristian_G">BCA_Kristian_G</option>
+        <option value="BCA_Handi">BCA_Handi</option>
+        <option value="Cash">Cash</option>
+      </select>
+    </div>
+
+    <div style="margin-top: 15px">
+      <label style="font-weight: bold; font-size: 13px">Nominal (Rp)</label>
+      <input
+        type="text"
+        inputmode="numeric"
+        id="kas-nominal"
+        placeholder="0"
+        oninput="formatRupiahInput(this)"
+        style="
+          width: 100%;
+          padding: 8px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          margin-top: 5px;
+          box-sizing: border-box;
+        "
+      />
+    </div>
+
+    <div style="margin-top: 15px">
+      <label style="font-weight: bold; font-size: 13px">Keterangan</label>
+      <textarea
+        id="kas-keterangan"
+        rows="3"
+        placeholder="Masukkan rincian keterangan kas..."
+        style="
+          width: 100%;
+          padding: 8px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          margin-top: 5px;
+          resize: vertical;
+          box-sizing: border-box;
+        "
+      ></textarea>
+    </div>
+
+    <div
+      class="modal-footer"
+      style="
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      "
+    >
+      <button class="btn-tutup" onclick="tutupModalKas()">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-kas" onclick="simpanDataKas()">
+        Simpan Data
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL KONFIRMASI HAPUS ================= -->
+<div id="modal-hapus-kas" class="modal-overlay" style="display: none">
+  <div class="modal-content" style="max-width: 350px; text-align: center">
+    <h3 style="color: #dc3545; border: none; margin-bottom: 10px">
+      Hapus Data Kas
+    </h3>
+    <p style="color: #555; margin-bottom: 20px">
+      Apakah Anda yakin ingin menghapus catatan kas ini?
+    </p>
+    <div class="modal-footer" style="justify-content: center; gap: 10px">
+      <button
+        class="btn-tutup"
+        onclick="
+          document.getElementById('modal-hapus-kas').style.display = 'none'
+        "
+      >
+        Batal
+      </button>
+      <button
+        class="btn-hapus"
+        id="btn-konfirm-hapus-kas"
+        onclick="eksekusiHapusKas()"
+      >
+        Ya, Hapus
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL FINANCIAL SUMMARY (STANDAR ARUS KAS) ================= -->
+<div
+  id="modal-financial-summary"
+  class="modal-overlay"
+  style="display: none; z-index: 9999"
+>
+  <div
+    class="modal-content"
+    style="max-width: 820px; width: 95%; max-height: 92vh; overflow-y: auto"
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 12px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+      "
+    >
+      <div>
+        <h3 style="margin: 0; color: #212529">
+          <i class="fi fi-rr-chart-pie-alt"></i> Laporan Arus Kas (Statement of Cash Flows)
+        </h3>
+        <p style="margin: 3px 0 0 0; font-size: 12px; color: #6c757d">
+          Ringkasan arus kas masuk & keluar riil berdasarkan aktivitas keuangan.
+        </p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <label style="font-size: 13px; font-weight: bold; color: #495057">Periode:</label>
+        <input
+          type="month"
+          id="filter-bulan-mulai"
+          onchange="validasiDanRenderSummary()"
+          style="padding: 5px 8px; border: 1px solid #ced4da; border-radius: 6px; font-size: 12px;"
+        />
+        <span style="font-size: 12px; color: #6c757d; font-weight: bold">s/d</span>
+        <input
+          type="month"
+          id="filter-bulan-selesai"
+          onchange="validasiDanRenderSummary()"
+          style="padding: 5px 8px; border: 1px solid #ced4da; border-radius: 6px; font-size: 12px;"
+        />
+        <button
+          type="button"
+          onclick="pilihBulanIniSummary()"
+          class="btn-page"
+          style="padding: 5px 8px; font-size: 12px; cursor: pointer"
+        >
+          Bulan Ini
+        </button>
+        <button
+          type="button"
+          onclick="pilihSemuaPeriodeSummary()"
+          class="btn-page"
+          style="padding: 5px 8px; font-size: 12px; cursor: pointer; background-color: #6c757d; color: white;"
+        >
+          Semua
+        </button>
+        <button
+          type="button"
+          class="btn-tutup"
+          style="margin: 0; padding: 4px 8px; background-color: #dc3545; color: white;"
+          onclick="tutupModalFinancialSummary()"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- AREA DOKUMEN CETAK STANDAR A4 -->
+    <div id="capture-area-financial-summary" style="background: white; border: 1px solid #dee2e6; padding: 20px; border-radius: 8px; color: #212529;">
+      <!-- KOP RESMI LAPORAN KDH -->
+      <div style="text-align: center; border-bottom: 2px solid #212529; padding-bottom: 10px; margin-bottom: 16px;">
+        <h2 style="margin: 0; font-size: 18px; letter-spacing: 1.2px; text-transform: uppercase;">KDH JAYA TEXTILE</h2>
+        <div style="font-size: 14px; font-weight: bold; color: #6f42c1; margin-top: 3px;">LAPORAN ARUS KAS KEUANGAN (CASH FLOW)</div>
+        <div style="font-size: 11px; color: #6c757d; margin-top: 2px" id="label-periode-cashflow">Periode: Semua Data</div>
+      </div>
+
+      <!-- 3 KARTU RINGKASAN ATAS -->
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+          gap: 10px;
+          margin-bottom: 18px;
+        "
+      >
+        <div style="background: white; border: 1px solid #dee2e6; border-left: 5px solid #198754; padding: 10px; border-radius: 6px;">
+          <span style="font-size: 11px; color: #6c757d; font-weight: bold">TOTAL KAS MASUK (INFLOW)</span>
+          <div id="summary-total-pendapatan" style="font-size: 16px; font-weight: bold; color: #198754; margin-top: 4px;">Rp 0</div>
+        </div>
+        <div style="background: white; border: 1px solid #dee2e6; border-left: 5px solid #dc3545; padding: 10px; border-radius: 6px;">
+          <span style="font-size: 11px; color: #6c757d; font-weight: bold">TOTAL KAS KELUAR (OUTFLOW)</span>
+          <div id="summary-total-pengeluaran" style="font-size: 16px; font-weight: bold; color: #dc3545; margin-top: 4px;">Rp 0</div>
+        </div>
+        <div style="background: white; border: 1px solid #dee2e6; border-left: 5px solid #0d6efd; padding: 10px; border-radius: 6px;">
+          <span style="font-size: 11px; color: #6c757d; font-weight: bold">KENAIKAN / (PENURUNAN) BERSIH</span>
+          <div id="summary-net-flow" style="font-size: 16px; font-weight: bold; color: #0d6efd; margin-top: 4px;">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- TABEL STANDAR ARUS KAS METODE LANGSUNG -->
+      <div style="border: 1px solid #dee2e6; border-radius: 8px; background: white; padding: 15px; margin-bottom: 15px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.7;">
+          <thead>
+            <tr style="border-bottom: 2px solid #212529;">
+              <th style="text-align: left; padding: 6px 4px;">Aktivitas Arus Kas</th>
+              <th style="text-align: right; padding: 6px 4px; width: 180px;">Nominal (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="cashflow-table-body">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- WADAH RINCIAN TRANSAKSI PER KATEGORI -->
+      <div
+        id="summary-drilldown-box"
+        style="
+          display: none;
+          margin-top: 15px;
+          background: white;
+          border: 1.5px solid #0d6efd;
+          border-radius: 8px;
+          padding: 12px;
+          box-shadow: 0 4px 12px rgba(13, 110, 253, 0.08);
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+          "
+        >
+          <div>
+            <h4
+              id="summary-drilldown-title"
+              style="margin: 0; color: #0d6efd; font-size: 13px; font-weight: bold;"
+            >
+              Rincian Kategori: -
+            </h4>
+            <span
+              id="summary-drilldown-sub"
+              style="font-size: 11px; color: #6c757d;"
+            >0 transaksi ditemukan</span>
+          </div>
+          <button
+            type="button"
+            onclick="tutupDrilldownSummary()"
+            style="background: none; border: none; font-size: 16px; color: #6c757d; cursor: pointer;"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div style="overflow-x: auto; max-height: 320px">
+          <table class="tabel-erp" style="margin-bottom: 0; font-size: 12px">
+            <thead>
+              <tr style="background: #f1f4f9">
+                <th style="width: 35px; text-align: center">No</th>
+                <th style="width: 95px">Tanggal</th>
+                <th style="width: 110px">Sumber Kas</th>
+                <th>Keterangan</th>
+                <th style="text-align: right; width: 130px">Nominal (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="summary-drilldown-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOMBOL FOOTER: BAGIKAN, SIMPAN GAMBAR, DAN TUTUP -->
+    <div class="modal-footer" style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-action" id="btn-share-summary-png" style="background-color: #198754;" onclick="bagikanFinancialSummaryPNG()">
+          <i class="fi fi-rr-share"></i> Bagikan Laporan
+        </button>
+        <button class="btn-action" id="btn-download-summary-png" style="background-color: #0d6efd;" onclick="downloadFinancialSummaryPNG()">
+          <i class="fi fi-rr-download"></i> Simpan Gambar
+        </button>
+      </div>
+      <button class="btn-tutup" onclick="tutupModalFinancialSummary()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= JAVASCRIPT MODUL KAS ================= -->
+<script>
+  var dataKasList = [];
+  var filteredKasList = [];
+  var currentPageKas = 1;
+  var targetHapusKasIndex = null;
+  var drilldownCacheSummary = { Pendapatan: {}, Pengeluaran: {} };
+
+  var warnaSumberMap = {
+    BCA_Kristian_T: { color: "#0d6efd", label: "BCA_Kristian_T" },
+    BRI_Kristian: { color: "#fd7e14", label: "BRI_Kristian" },
+    BCA_Kristian_G: { color: "#0c2340", label: "BCA_Kristian_G" },
+    BCA_Handi: { color: "#198754", label: "BCA_Handi" },
+    Cash: { color: "#dc3545", label: "Cash" },
+    Koko_Tahapan: { color: "#0d6efd", label: "BCA_Kristian_T" },
+    Koko_BRI: { color: "#fd7e14", label: "BRI_Kristian" },
+    Koko_Giro: { color: "#0c2340", label: "BCA_Kristian_G" },
+    Handi: { color: "#198754", label: "BCA_Handi" }
+  };
+
+  // DAFTAR KATEGORI TERPISAH (PENGELUARAN & PENDAPATAN)
+  var listKategoriPengeluaran = [
+    "Makanan & Minuman",
+    "Keperluan Toko",
+    "Service",
+    "Air-Listrik-Internet",
+    "Bensin",
+    "Gaji Karyawan",
+    "Pajak",
+    "Ekspedisi",
+    "Ekspedisi-lain",
+    "Pembayaran Utang Usaha",
+    "Pembayaran",
+    "Cicilan",
+    "Prive",
+    "Balancing",
+    "Lain-lain"
+  ];
+
+  var listKategoriPendapatan = [
+    "Penjualan",
+    "Balancing",
+    "Setoran Modal",
+    "Penerimaan Pinjaman",
+    "Pendapatan Bunga",
+    "Penjualan Perca / Kain Sisa",
+    "Pendapatan Lain-lain"
+  ];
+
+  function normalisasiNamaAkun(nama) {
+    var n = (nama || "").toString().trim();
+    var alias = {
+      "Koko_Tahapan": "BCA_Kristian_T",
+      "Koko_BRI": "BRI_Kristian",
+      "Koko_Giro": "BCA_Kristian_G",
+      "Handi": "BCA_Handi"
+    };
+    return alias[n] || n;
+  }
+
+  function parseNominalAmanKas(val) {
+    return AppUtils.parseNumber(val);
+  }
+
+  function getBadgeSumber(sumber) {
+    var sNorm = normalisasiNamaAkun(sumber);
+    var conf = warnaSumberMap[sNorm] || { color: "#6c757d", label: sNorm };
+    return `<span style="background-color: ${conf.color}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;">${conf.label}</span>`;
+  }
+
+  // Fungsi dinamis memuat opsi kategori sesuai jenis kas terpilih
+  function muatOpsiKategoriKas(jenisKas, selectedKat) {
+    var select = document.getElementById("kas-kategori");
+    if (!select) return;
+
+    var listSumber = (jenisKas === "Pendapatan") ? listKategoriPendapatan : listKategoriPengeluaran;
+
+    select.innerHTML = "";
+    listSumber.forEach(function (kat) {
+      var opt = document.createElement("option");
+      opt.value = kat;
+      opt.innerText = kat;
+      select.appendChild(opt);
+    });
+
+    if (selectedKat && listSumber.indexOf(selectedKat) !== -1) {
+      select.value = selectedKat;
+    } else if (selectedKat && selectedKat !== "-") {
+      var optExtra = document.createElement("option");
+      optExtra.value = selectedKat;
+      optExtra.innerText = selectedKat;
+      select.appendChild(optExtra);
+      select.value = selectedKat;
+    } else {
+      select.value = listSumber[0];
+    }
+  }
+
+  function toggleFormTujuanKas() {
+    var jenis = document.getElementById("kas-jenis").value;
+    var isTransfer = (jenis === "Transfer");
+    document.getElementById("grup-tujuan-kas").style.display = isTransfer ? "block" : "none";
+    var grupKat = document.getElementById("grup-kategori-kas");
+    if (grupKat) grupKat.style.display = isTransfer ? "none" : "block";
+
+    if (!isTransfer) {
+      muatOpsiKategoriKas(jenis);
+    }
+  }
+
+  function muatDataKas() {
+    var tbody = document.getElementById("tabel-kas-body");
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px; color: #6c757d;">Memuat data kas...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(function (data) {
+        dataKasList = Array.isArray(data) ? data : [];
+        renderRekapKas();
+        filterDataKas();
+      })
+      .withFailureHandler(function (err) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px; color: #dc3545;">Gagal memuat kas: ' + err.message + '</td></tr>';
+      })
+      .getKasData();
+  }
+
+  function getBadgeKategori(kat) {
+    if (!kat || kat === "-" || kat.trim() === "") return "-";
+    var k = kat.trim();
+    var colorMap = {
+      "Makanan & Minuman": { bg: "#e2d9f3", text: "#59359a" },
+      "Keperluan Toko": { bg: "#d1e7dd", text: "#0f5132" },
+      "Service": { bg: "#FDA0A8", text: "#0D042A"},
+      "Pembayaran": { bg: "#cff4fc", text: "#055160" },
+      "Pembayaran Utang Usaha": { bg: "#ffe5d0", text: "#a04000" },
+      "Pajak": { bg: "#e0cffc", text: "#4a154b" },
+      "Gaji Karyawan": { bg: "#f8d7da", text: "#842029" },
+      "Balancing": { bg: "#fff3cd", text: "#664d03" },
+      "Penjualan": { bg: "#d1e7dd", text: "#198754" },
+      "Air-Listrik-Internet": { bg: "#112A46", text: "#ACC8E5" }, 
+      "Ekspedisi": { bg: "#292100", text: "#F7CB08" },
+      "Ekspedisi-lain": { bg:"#F7CB08", text: "#292100" },
+      "Bensin": { bg: "#512A00", text: "#EAD300" },
+      "Cicilan": { bg: "#FFB7CA", text: "#202020" },
+      "Prive": { bg: "#f3e8ff", text: "#7e22ce" },
+      "Setoran Modal": { bg: "#cfe2ff", text: "#084298" },
+      "Penerimaan Pinjaman": { bg: "#fff3cd", text: "#856404" },
+      "Pendapatan Bunga": { bg: "#e2e3e5", text: "#383d41" },
+      "Penjualan Perca / Kain Sisa": { bg: "#d1e7dd", text: "#0f5132" },
+      "Pendapatan Lain-lain": { bg: "#e8eaf6", text: "#283593" },
+      "Lain-lain": { bg: "#7F7F7F", text: "#ffffff" }
+    };
+    var conf = colorMap[k] || { bg: "#e9ecef", text: "#495057" };
+    return `<span style="background-color: ${conf.bg}; color: ${conf.text}; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; white-space: nowrap;">${k}</span>`;
+  }
+
+  // Konversi tanggal kas ke format standar YYYY-MM-DD agar mudah dibandingkan
+  function normalizeTglKasYMD(str) {
+    if (!str) return "";
+    var s = str.toString().trim();
+    if (s.includes("-")) {
+      var p = s.split("-");
+      if (p.length === 3) {
+        if (p[0].length === 4) return `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
+        return `${p[2]}-${p[1].padStart(2, "0")}-${p[0].padStart(2, "0")}`;
+      }
+    }
+    if (s.includes("/")) {
+      var p2 = s.split("/");
+      if (p2.length === 3) {
+        if (p2[0].length === 4) return `${p2[0]}-${p2[1].padStart(2, "0")}-${p2[2].padStart(2, "0")}`;
+        return `${p2[2]}-${p2[1].padStart(2, "0")}-${p2[0].padStart(2, "0")}`;
+      }
+    }
+    return s;
+  }
+
+  function ubahTanggalKondisiKas() {
+    renderRekapKas();
+    filterDataKas();
+  }
+
+  function resetTanggalKondisiKas() {
+    var elTgl = document.getElementById("filter-tanggal-kondisi-kas");
+    if (elTgl) elTgl.value = "";
+    renderRekapKas();
+    filterDataKas();
+  }
+
+  function renderRekapKas() {
+    var container = document.getElementById("rekap-saldo-kas-container");
+    if (!container) return;
+
+    var elFilterTgl = document.getElementById("filter-tanggal-kondisi-kas");
+    var tglBatas = elFilterTgl ? elFilterTgl.value : "";
+    var infoLabel = document.getElementById("info-status-tanggal-kas");
+
+    if (infoLabel) {
+      if (tglBatas) {
+        infoLabel.style.display = "block";
+        infoLabel.innerText = "* Menampilkan posisi saldo s/d tanggal " + formatTglIndo(tglBatas);
+      } else {
+        infoLabel.style.display = "none";
+      }
+    }
+
+    var urutanSumber = ["BCA_Kristian_T", "BRI_Kristian", "BCA_Kristian_G", "BCA_Handi", "Cash"];
+    var totalPerSumber = { BCA_Kristian_T: 0, BRI_Kristian: 0, BCA_Kristian_G: 0, BCA_Handi: 0, Cash: 0 };
+    var grandTotalSemuaKas = 0;
+
+    dataKasList.forEach(function (row) {
+      var tglRowYMD = normalizeTglKasYMD(row[0]);
+      // Jika user memilih tanggal tertentu, hanya hitung mutasi sampai dengan tanggal tersebut
+      if (tglBatas && tglRowYMD > tglBatas) return;
+
+      var sumber = normalisasiNamaAkun(row[1]);
+      var jenis = (row[2] || "").toString().trim();
+      var rawNom = row.length >= 7 ? row[4] : row[3];
+      var nominal = AppUtils.parseNumber(rawNom);
+      var tujuan = normalisasiNamaAkun(row.length >= 7 ? row[6] : row[5]);
+
+      if (jenis === "Pendapatan") {
+        if (totalPerSumber.hasOwnProperty(sumber)) totalPerSumber[sumber] += nominal;
+      } else if (jenis === "Pengeluaran") {
+        if (totalPerSumber.hasOwnProperty(sumber)) totalPerSumber[sumber] -= nominal;
+      } else if (jenis === "Transfer") {
+        if (totalPerSumber.hasOwnProperty(sumber)) totalPerSumber[sumber] -= nominal;
+        if (totalPerSumber.hasOwnProperty(tujuan)) totalPerSumber[tujuan] += nominal;
+      }
+    });
+
+    var html = "";
+    urutanSumber.forEach(function (sumberKey) {
+      var itemConfig = warnaSumberMap[sumberKey] || { color: "#6c757d", label: sumberKey };
+      var saldo = totalPerSumber[sumberKey] || 0;
+      grandTotalSemuaKas += saldo;
+      var tanda = saldo < 0 ? "-Rp " : "Rp ";
+      var nominalTeks = tanda + Math.abs(saldo).toLocaleString("id-ID");
+
+      html += `
+        <div style="background: white; border: 1px solid #dee2e6; border-left: 5px solid ${itemConfig.color}; padding: 7px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+          <span style="font-weight: 700; font-size: 12px; color: ${itemConfig.color};">${itemConfig.label}:</span>
+          <span style="font-weight: bold; font-size: 13px; color: #212529;">${nominalTeks}</span>
+        </div>`;
+    });
+
+    var tandaTotal = grandTotalSemuaKas < 0 ? "-Rp " : "Rp ";
+    var totalSemuaTeks = tandaTotal + Math.abs(grandTotalSemuaKas).toLocaleString("id-ID");
+    var judulTotal = tglBatas ? `SALDO (${formatTglIndo(tglBatas)}):` : "TOTAL SALDO:";
+
+    html += `
+      <div style="background: #f8f9fa; border: 1.5px dashed #495057; border-left: 5px solid #212529; padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; margin-top: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+        <span style="font-weight: 800; font-size: 12px; color: #212529; text-transform: uppercase; letter-spacing: 0.5px;">${judulTotal}</span>
+        <span style="font-weight: 800; font-size: 14px; color: #0d6efd;">${totalSemuaTeks}</span>
+      </div>`;
+
+    container.innerHTML = html;
+  }
+
+  function parseTanggalKas(str) {
+    if (!str) return 0;
+    var s = str.toString().trim();
+    if (s.includes("-")) {
+      var parts = s.split("-");
+      if (parts.length === 3) return new Date(parts[0], parts[1] - 1, parts[2]).getTime() || 0;
+    }
+    if (s.includes("/")) {
+      var parts = s.split("/");
+      if (parts.length === 3) return new Date(parts[2], parts[1] - 1, parts[0]).getTime() || 0;
+    }
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+  }
+
+  function filterDataKas() {
+    var q = document.getElementById("cari-kas").value.toLowerCase();
+    var elFilterTgl = document.getElementById("filter-tanggal-kondisi-kas");
+    var tglBatas = elFilterTgl ? elFilterTgl.value : "";
+
+    filteredKasList = dataKasList
+      .map(function (row, idx) { return { data: row, originalIndex: idx }; })
+      .filter(function (item) {
+        var matchKata = item.data.join(" ").toLowerCase().includes(q);
+        if (!matchKata) return false;
+
+        if (tglBatas) {
+          var tglRowYMD = normalizeTglKasYMD(item.data[0]);
+          // Tampilkan riwayat transaksi hingga tanggal yang dipilih
+          return tglRowYMD <= tglBatas;
+        }
+        return true;
+      });
+
+    filteredKasList.sort(function (a, b) {
+      var timeA = parseTanggalKas(a.data[0]);
+      var timeB = parseTanggalKas(b.data[0]);
+      if (timeB !== timeA) return timeB - timeA;
+      return b.originalIndex - a.originalIndex;
+    });
+
+    currentPageKas = 1;
+    renderTabelKas();
+  }
+
+  function renderTabelKas() {
+    var tbody = document.getElementById("tabel-kas-body");
+    tbody.innerHTML = "";
+
+    if (!filteredKasList || filteredKasList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px; color: #6c757d;">Belum ada catatan transaksi kas.</td></tr>';
+      var infoKosong = document.getElementById("info-total-kas");
+      if (infoKosong) infoKosong.innerText = "(0 kas)";
+      document.getElementById("pagination-container-kas").innerHTML = "";
+      return;
+    }
+
+    var elLimit = document.getElementById("limit-tampil-kas");
+    var limitPilihan = elLimit ? elLimit.value : "10";
+    var itemsPerPage = limitPilihan === "all" ? filteredKasList.length : parseInt(limitPilihan);
+    var totalPages = itemsPerPage > 0 ? Math.ceil(filteredKasList.length / itemsPerPage) : 1;
+    if (currentPageKas > totalPages) currentPageKas = totalPages;
+    if (currentPageKas < 1) currentPageKas = 1;
+
+    var startIdx = (currentPageKas - 1) * itemsPerPage;
+    var endIdx = Math.min(startIdx + itemsPerPage, filteredKasList.length);
+    var dataTampil = filteredKasList.slice(startIdx, endIdx);
+
+    var infoEl = document.getElementById("info-total-kas");
+    if (infoEl) infoEl.innerText = `(Menampilkan ${startIdx + 1}-${endIdx} dari ${filteredKasList.length} kas)`;
+
+    dataTampil.forEach(function (item, index) {
+      var row = item.data;
+      var originalIdx = item.originalIndex;
+      var nomor = startIdx + index + 1;
+
+      var tgl = row[0] || "";
+      var tglMobileHtml = tgl;
+      if (tgl.includes("-")) {
+        var pTgl = tgl.split("-");
+        if (pTgl.length === 3 && pTgl[0].length === 4) {
+          tglMobileHtml = `<div>${pTgl[2].padStart(2, '0')} - ${pTgl[1].padStart(2, '0')}</div><div style="font-size:10px; color:#6c757d; font-weight:600;">${pTgl[0]}</div>`;
+        }
+      }
+
+      var sumber = normalisasiNamaAkun(row[1]);
+      var jenis = row[2] || "";
+      var kategori = row.length >= 7 ? row[3] || "-" : "-";
+      var rawNom = row.length >= 7 ? row[4] || "0" : row[3] || "0";
+      var nominalAngka = AppUtils.parseNumber(rawNom);
+      var keterangan = row.length >= 7 ? row[5] || "-" : row[4] || "-";
+      var tujuan = normalisasiNamaAkun(row.length >= 7 ? row[6] || "" : row[5] || "");
+
+      var badgeStyleMap = {
+        Pendapatan: { bg: "#198754", color: "#198754" },
+        Pengeluaran: { bg: "#dc3545", color: "#dc3545" },
+        Transfer: { bg: "#6f42c1", color: "#6f42c1" }
+      };
+      var styleObj = badgeStyleMap[jenis] || { bg: "#6c757d", color: "#333" };
+
+      var jenisBadge = `<span style="background: ${styleObj.bg}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;">${jenis}</span>`;
+      var tampilanSumber = getBadgeSumber(sumber);
+      if (jenis === "Transfer" && tujuan) {
+        tampilanSumber += ` <span style="font-weight: bold; color: #6c757d;">&rarr;</span> ` + getBadgeSumber(tujuan);
+      }
+
+      var tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid #dee2e6";
+      tr.innerHTML = `
+        <td style="text-align: center; padding: 12px 10px; color: #333;">${nomor}</td>
+                <td style="text-align: left; padding: 12px 10px; color: #333;">
+          <span class="tgl-desktop-view">${tgl}</span>
+          <span class="tgl-mobile-view">${tglMobileHtml}</span>
+        </td>
+
+        <td style="text-align: left; padding: 12px 10px;">${tampilanSumber}</td>
+        <td style="text-align: center; padding: 12px 10px;">${jenisBadge}</td>
+        <td style="text-align: center; padding: 12px 10px;">${getBadgeKategori(kategori)}</td>
+        <td style="text-align: right; padding: 12px 10px; font-weight: bold; color: ${styleObj.color};">Rp ${nominalAngka.toLocaleString("id-ID")}</td>
+        <td style="text-align: left; padding: 12px 10px; color: #495057;">${keterangan}</td>
+        <td class="aksi-cell" style="text-align: center; padding: 12px 10px;">
+          <button class="btn-edit" onclick="bukaModalEditKas(${originalIdx})"><i class="fi fi-rr-edit"></i></button>
+          <button class="btn-hapus" onclick="konfirmasiHapusKas(${originalIdx})"><i class="fi fi-rr-trash"></i></button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+
+    AppUtils.renderPagination("pagination-container-kas", currentPageKas, totalPages, function(pg) {
+      currentPageKas = pg;
+      renderTabelKas();
+    });
+  }
+
+  function gantiLimitKas() {
+    currentPageKas = 1;
+    renderTabelKas();
+  }
+
+  function formatRupiahInput(el) {
+    if (typeof AppUtils !== 'undefined' && typeof AppUtils.formatRpInput === 'function') {
+      AppUtils.formatRpInput(el);
+    } else {
+      var raw = el.value.replace(/[^0-9]/g, "");
+      el.value = raw ? Number(raw).toLocaleString("id-ID") : "";
+    }
+  }
+
+  function getBulanIniStr() {
+    var today = new Date();
+    var yyyy = today.getFullYear();
+    var mm = String(today.getMonth() + 1).padStart(2, "0");
+    return `${yyyy}-${mm}`;
+  }
+
+  function bukaModalKas() {
+    document.getElementById("judul-modal-kas").innerText = "Catat Kas Baru";
+    document.getElementById("kas-row-index").value = "";
+
+    var today = new Date();
+    document.getElementById("kas-tanggal").value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+    document.getElementById("kas-sumber").value = "BCA_Kristian_T";
+    document.getElementById("kas-jenis").value = "Pengeluaran";
+
+    muatOpsiKategoriKas("Pengeluaran");
+
+    document.getElementById("kas-tujuan").value = "BCA_Handi";
+    document.getElementById("kas-nominal").value = "";
+    document.getElementById("kas-keterangan").value = "";
+
+    toggleFormTujuanKas();
+    document.getElementById("modal-kas").style.display = "flex";
+  }
+
+  function bukaModalEditKas(index) {
+    var row = dataKasList[index];
+    if (!row) return;
+
+    document.getElementById("judul-modal-kas").innerText = "Edit Catatan Kas";
+    document.getElementById("kas-row-index").value = index;
+
+    var tglRaw = (row[0] || "").toString();
+    if (tglRaw.includes("/")) {
+      var parts = tglRaw.split("/");
+      if (parts.length === 3) {
+        tglRaw = parts[2] + "-" + parts[1].padStart(2, "0") + "-" + parts[0].padStart(2, "0");
+      }
+    }
+    document.getElementById("kas-tanggal").value = tglRaw;
+    document.getElementById("kas-sumber").value = normalisasiNamaAkun(row[1]) || "Cash";
+    var jenisKas = row[2] || "Pengeluaran";
+    document.getElementById("kas-jenis").value = jenisKas;
+
+    var katTerpilih = (row.length >= 7 ? row[3] || "-" : "-").trim();
+
+    toggleFormTujuanKas();
+    muatOpsiKategoriKas(jenisKas, katTerpilih);
+
+    var rawNom = row.length >= 7 ? row[4] : row[3];
+    var nomAngka = Math.round(AppUtils.parseNumber(rawNom));
+    document.getElementById("kas-nominal").value = nomAngka > 0 ? nomAngka.toLocaleString("id-ID") : "";
+    document.getElementById("kas-keterangan").value = (row.length >= 7 ? row[5] : row[4]) || "";
+    document.getElementById("kas-tujuan").value = normalisasiNamaAkun(row.length >= 7 ? row[6] : row[5]) || "BCA_Handi";
+
+    document.getElementById("modal-kas").style.display = "flex";
+  }
+
+  function tutupModalKas() {
+    document.getElementById("modal-kas").style.display = "none";
+  }
+
+  function simpanDataKas() {
+    var rowIndex = document.getElementById("kas-row-index").value;
+    var tanggal = document.getElementById("kas-tanggal").value;
+    var sumber = document.getElementById("kas-sumber").value;
+    var jenis = document.getElementById("kas-jenis").value;
+    var keterangan = document.getElementById("kas-keterangan").value.trim();
+    var tujuan = document.getElementById("kas-tujuan") ? document.getElementById("kas-tujuan").value : "";
+    var nominalAngka = AppUtils.parseNumber(document.getElementById("kas-nominal").value);
+    var kategoriFinal = (jenis === "Transfer") ? "-" : document.getElementById("kas-kategori").value;
+
+    if (!tanggal) {
+      showAppAlert("Harap pilih tanggal transaksi kas!", "warning", "Validasi Form");
+      return;
+    }
+
+    if (nominalAngka <= 0) {
+      showAppAlert("Harap isi Nominal uang lebih dari 0!", "warning", "Nominal Tidak Valid");
+      return;
+    }
+
+    if (jenis === "Transfer" && sumber === tujuan) {
+      showAppAlert("Sumber Kas dan Tujuan Kas tidak boleh sama!", "warning", "Transfer Tidak Valid");
+      return;
+    }
+
+    var btn = document.getElementById("btn-simpan-kas");
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    function onSuksesSimpan(pesan) {
+      btn.innerText = "Simpan Data";
+      btn.disabled = false;
+      tutupModalKas();
+      muatDataKas();
+      showAppAlert(pesan, "success", "Berhasil");
+    }
+
+    var callback = function (res) {
+      if (res && res.success === false) {
+        btn.innerText = "Simpan Data";
+        btn.disabled = false;
+        showAppAlert(res.message, "error", "Gagal");
+      } else {
+        onSuksesSimpan(rowIndex === "" ? "Data kas berhasil dicatat!" : "Catatan kas berhasil diperbarui!");
+      }
+    };
+
+    var failback = function (err) {
+      btn.innerText = "Simpan Data";
+      btn.disabled = false;
+      showAppAlert("Gagal menyimpan kas: " + err.message, "error", "Sistem Error");
+    };
+
+    var finalTujuan = (jenis === "Transfer" ? tujuan : "");
+
+    if (rowIndex === "") {
+      google.script.run
+        .withSuccessHandler(callback)
+        .withFailureHandler(failback)
+        .tambahKas(tanggal, sumber, jenis, kategoriFinal, nominalAngka, keterangan, finalTujuan, currentUserName, currentUserRole);
+    } else {
+      google.script.run
+        .withSuccessHandler(callback)
+        .withFailureHandler(failback)
+        .editKas(parseInt(rowIndex), tanggal, sumber, jenis, kategoriFinal, nominalAngka, keterangan, finalTujuan, currentUserName, currentUserRole);
+    }
+  }
+
+  function konfirmasiHapusKas(index) {
+    targetHapusKasIndex = index;
+    document.getElementById("modal-hapus-kas").style.display = "flex";
+  }
+
+  function eksekusiHapusKas() {
+    if (targetHapusKasIndex === null) return;
+    var btn = document.getElementById("btn-konfirm-hapus-kas");
+    btn.innerText = "Menghapus...";
+    btn.disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function () {
+        btn.innerText = "Ya, Hapus";
+        btn.disabled = false;
+        document.getElementById("modal-hapus-kas").style.display = "none";
+        muatDataKas();
+      })
+      .withFailureHandler(function (err) {
+        btn.innerText = "Ya, Hapus";
+        btn.disabled = false;
+        showAppAlert("Gagal menghapus kas: " + err.message, "error", "Sistem Error");
+      })
+      .hapusKas(targetHapusKasIndex, currentUserName, currentUserRole);
+  }
+
+  function bukaModalFinancialSummary() {
+    var elMulai = document.getElementById("filter-bulan-mulai");
+    var elSelesai = document.getElementById("filter-bulan-selesai");
+    if (elMulai && !elMulai.value) {
+      var currentMonth = getBulanIniStr();
+      elMulai.value = currentMonth;
+      elSelesai.value = currentMonth;
+    }
+    renderFinancialSummaryChart();
+    document.getElementById("modal-financial-summary").style.display = "flex";
+  }
+
+  function tutupModalFinancialSummary() {
+    document.getElementById("modal-financial-summary").style.display = "none";
+  }
+
+  function pilihBulanIniSummary() {
+    var currentMonth = getBulanIniStr();
+    document.getElementById("filter-bulan-mulai").value = currentMonth;
+    document.getElementById("filter-bulan-selesai").value = currentMonth;
+    renderFinancialSummaryChart();
+  }
+
+  function pilihSemuaPeriodeSummary() {
+    document.getElementById("filter-bulan-mulai").value = "";
+    document.getElementById("filter-bulan-selesai").value = "";
+    renderFinancialSummaryChart();
+  }
+
+  function validasiDanRenderSummary() {
+    var mulai = document.getElementById("filter-bulan-mulai").value;
+    var selesai = document.getElementById("filter-bulan-selesai").value;
+    if (mulai && !selesai) document.getElementById("filter-bulan-selesai").value = mulai;
+    else if (!mulai && selesai) document.getElementById("filter-bulan-mulai").value = selesai;
+    else if (mulai && selesai && selesai < mulai) document.getElementById("filter-bulan-selesai").value = mulai;
+    renderFinancialSummaryChart();
+  }
+
+  function formatTglIndo(tglStr) {
+    if (!tglStr) return "-";
+    var s = tglStr.toString().trim();
+    if (s.includes("-")) {
+      var p = s.split("-");
+      if (p.length === 3 && p[0].length === 4) {
+        return `${p[2].padStart(2, '0')}-${p[1].padStart(2, '0')}-${p[0]}`;
+      }
+    }
+    return s;
+  }
+
+  function renderFinancialSummaryChart() {
+    var bulanMulai = document.getElementById("filter-bulan-mulai").value;
+    var bulanSelesai = document.getElementById("filter-bulan-selesai").value;
+
+    var mapPendapatan = {};
+    var mapPengeluaran = {};
+    var totalPendapatan = 0;
+    var totalPengeluaran = 0;
+    var saldoAwalKas = 0;
+
+    drilldownCacheSummary = { Pendapatan: {}, Pengeluaran: {} };
+    tutupDrilldownSummary();
+
+    var labelPeriodeEl = document.getElementById("label-periode-cashflow");
+    if (labelPeriodeEl) {
+      if (bulanMulai && bulanSelesai) {
+        labelPeriodeEl.innerText = (bulanMulai === bulanSelesai) ? `Periode: ${bulanMulai}` : `Periode: ${bulanMulai} s/d ${bulanSelesai}`;
+      } else {
+        labelPeriodeEl.innerText = "Periode: Semua Data Transaksi";
+      }
+    }
+
+    // 1. HITUNG SALDO AWAL & KELOMPOKKAN TRANSAKSI PERIODE AKTIF
+    dataKasList.forEach(function (row) {
+      var tglRaw = (row[0] || "").toString().trim();
+      var jenis = (row[2] || "").trim();
+      if (jenis !== "Pendapatan" && jenis !== "Pengeluaran") return;
+
+      var tglKey = "";
+      if (tglRaw.includes("-")) {
+        tglKey = tglRaw.substring(0, 7);
+      } else if (tglRaw.includes("/")) {
+        var parts = tglRaw.split("/");
+        if (parts.length === 3) tglKey = parts[2] + "-" + parts[1].padStart(2, "0");
+      }
+
+      var rawNom = row.length >= 7 ? row[4] : row[3];
+      var nominal = AppUtils.parseNumber(rawNom);
+
+      // Akumulasi Saldo Awal (semua transaksi sebelum bulan mulai yang dipilih)
+      if (bulanMulai && tglKey < bulanMulai) {
+        if (jenis === "Pendapatan") saldoAwalKas += nominal;
+        else if (jenis === "Pengeluaran") saldoAwalKas -= nominal;
+        return;
+      }
+
+      // Filter periode aktif
+      if (bulanMulai && bulanSelesai) {
+        if (tglKey < bulanMulai || tglKey > bulanSelesai) return;
+      } else if (bulanMulai && !bulanSelesai) {
+        if (tglKey < bulanMulai) return;
+      }
+
+      var kategori = (row.length >= 7 ? row[3] : "Lain-lain") || "Lain-lain";
+      var sumber = normalisasiNamaAkun(row[1]);
+      var keterangan = (row.length >= 7 ? row[5] : row[4] || "-").trim();
+
+      var itemData = { tanggal: formatTglIndo(tglRaw), sumber: sumber, keterangan: keterangan || "-", nominal: nominal };
+
+      if (jenis === "Pendapatan") {
+        mapPendapatan[kategori] = (mapPendapatan[kategori] || 0) + nominal;
+        totalPendapatan += nominal;
+        if (!drilldownCacheSummary["Pendapatan"][kategori]) drilldownCacheSummary["Pendapatan"][kategori] = [];
+        drilldownCacheSummary["Pendapatan"][kategori].push(itemData);
+      } else if (jenis === "Pengeluaran") {
+        mapPengeluaran[kategori] = (mapPengeluaran[kategori] || 0) + nominal;
+        totalPengeluaran += nominal;
+        if (!drilldownCacheSummary["Pengeluaran"][kategori]) drilldownCacheSummary["Pengeluaran"][kategori] = [];
+        drilldownCacheSummary["Pengeluaran"][kategori].push(itemData);
+      }
+    });
+
+    var netFlow = totalPendapatan - totalPengeluaran;
+    var saldoAkhirKas = saldoAwalKas + netFlow;
+
+    // Perbarui 3 Kartu Metrik Atas
+    document.getElementById("summary-total-pendapatan").innerText = "Rp " + totalPendapatan.toLocaleString("id-ID");
+    document.getElementById("summary-total-pengeluaran").innerText = "Rp " + totalPengeluaran.toLocaleString("id-ID");
+    var elNet = document.getElementById("summary-net-flow");
+    elNet.innerText = (netFlow < 0 ? "-Rp " : "Rp ") + Math.abs(netFlow).toLocaleString("id-ID");
+    elNet.style.color = netFlow >= 0 ? "#198754" : "#dc3545";
+
+    // 2. KLASIFIKASI 3 AKTIVITAS STANDAR ARUS KAS
+    var kasMasukOperasi = totalPendapatan;
+    
+    var totalKeluarOperasi = 0;
+    var totalKeluarInvestasi = 0;
+    var totalKeluarPendanaan = 0;
+
+    var listOutOperasi = [];
+    var listOutInvestasi = [];
+    var listOutPendanaan = [];
+
+    Object.keys(mapPengeluaran).sort().forEach(function(kat) {
+      var nom = mapPengeluaran[kat] || 0;
+      var katClean = kat.toLowerCase();
+
+      // "prive" dan "cicilan" masuk ke Aktivitas Pendanaan (Financing)
+      if (katClean === "cicilan" || katClean === "prive" || katClean.includes("pinjaman") || katClean.includes("modal")) {
+        totalKeluarPendanaan += nom;
+        listOutPendanaan.push({ kategori: kat, nominal: nom });
+      } else if (katClean.includes("investasi") || katClean.includes("aset") || katClean.includes("mesin")) {
+        // Masuk Aktivitas Investasi (Investing)
+        totalKeluarInvestasi += nom;
+        listOutInvestasi.push({ kategori: kat, nominal: nom });
+      } else {
+        // Masuk Aktivitas Operasi (Operating)
+        totalKeluarOperasi += nom;
+        listOutOperasi.push({ kategori: kat, nominal: nom });
+      }
+    });
+
+    var netOperasi = kasMasukOperasi - totalKeluarOperasi;
+    var netInvestasi = -totalKeluarInvestasi;
+    var netPendanaan = -totalKeluarPendanaan;
+
+    // 3. RENDER TABEL ARUS KAS
+    var tbody = document.getElementById("cashflow-table-body");
+    tbody.innerHTML = "";
+
+    var html = `
+      <!-- ================= 1. AKTIVITAS OPERASI ================= -->
+      <tr style="background: #f8f9fa; font-weight: bold;">
+        <td colspan="2" style="padding: 7px 6px; color: #0d6efd; font-size: 13px;">A. ARUS KAS DARI AKTIVITAS OPERASI</td>
+      </tr>
+      <tr style="font-weight: 600; color: #198754;">
+        <td colspan="2" style="padding: 4px 12px; font-size: 12px;">Penerimaan Kas Operasional:</td>
+      </tr>`;
+
+    Object.keys(mapPendapatan).sort().forEach(function(kat) {
+      var nom = mapPendapatan[kat] || 0;
+      var label = kat === "Balancing" ? "Selisih Kas Lebih (Balancing)" : `Penerimaan ${kat}`;
+      html += `
+        <tr style="cursor: pointer;" onclick="tampilkanRincianKategori('Pendapatan', '${kat}', '#198754')" title="Klik untuk rincian">
+          <td style="padding: 3px 24px; color: #0d6efd; text-decoration: underline;">${label}</td>
+          <td style="text-align: right; padding: 3px 6px; color: #198754;">Rp ${nom.toLocaleString('id-ID')}</td>
+        </tr>`;
+    });
+
+    html += `
+      <tr style="font-weight: 600; color: #dc3545;">
+        <td colspan="2" style="padding: 6px 12px 3px 12px; font-size: 12px;">Pengeluaran Kas Operasional & Pemasok:</td>
+      </tr>`;
+
+    if (listOutOperasi.length === 0) {
+      html += `<tr><td style="padding: 3px 24px; color: #6c757d; font-style: italic;">Tidak ada beban operasional.</td><td style="text-align: right; padding: 3px 6px;">Rp 0</td></tr>`;
+    } else {
+      listOutOperasi.forEach(function(item) {
+        var label = item.kategori === "Balancing" ? "Selisih Kas Kurang (Balancing)" : `Pengeluaran ${item.kategori}`;
+        html += `
+          <tr style="cursor: pointer;" onclick="tampilkanRincianKategori('Pengeluaran', '${item.kategori}', '#dc3545')" title="Klik untuk rincian">
+            <td style="padding: 3px 24px; color: #0d6efd; text-decoration: underline;">${label}</td>
+            <td style="text-align: right; padding: 3px 6px; color: #dc3545;">(Rp ${item.nominal.toLocaleString('id-ID')})</td>
+          </tr>`;
+      });
+    }
+
+    html += `
+      <tr style="border-top: 1px solid #dee2e6; font-weight: bold; background: #fdfdfe;">
+        <td style="padding: 6px 12px;">Arus Kas Bersih dari Aktivitas Operasi</td>
+        <td style="text-align: right; padding: 6px 6px; color: ${netOperasi >= 0 ? '#198754' : '#dc3545'};">
+          ${(netOperasi < 0 ? "-Rp " : "Rp ") + Math.abs(netOperasi).toLocaleString('id-ID')}
+        </td>
+      </tr>
+
+      <!-- ================= 2. AKTIVITAS INVESTASI ================= -->
+      <tr style="background: #f8f9fa; font-weight: bold;">
+        <td colspan="2" style="padding: 7px 6px; color: #0d6efd; font-size: 13px;">B. ARUS KAS DARI AKTIVITAS INVESTASI</td>
+      </tr>`;
+
+    if (listOutInvestasi.length === 0) {
+      html += `<tr><td style="padding: 3px 24px; color: #6c757d; font-style: italic;">Tidak ada perolehan/penjualan aset tetap (Nihil)</td><td style="text-align: right; padding: 3px 6px;">Rp 0</td></tr>`;
+    } else {
+      listOutInvestasi.forEach(function(item) {
+        html += `
+          <tr style="cursor: pointer;" onclick="tampilkanRincianKategori('Pengeluaran', '${item.kategori}', '#dc3545')" title="Klik untuk rincian">
+            <td style="padding: 3px 24px; color: #0d6efd; text-decoration: underline;">Pembelian ${item.kategori}</td>
+            <td style="text-align: right; padding: 3px 6px; color: #dc3545;">(Rp ${item.nominal.toLocaleString('id-ID')})</td>
+          </tr>`;
+      });
+    }
+
+    html += `
+      <tr style="border-top: 1px solid #dee2e6; font-weight: bold; background: #fdfdfe;">
+        <td style="padding: 6px 12px;">Arus Kas Bersih dari Aktivitas Investasi</td>
+        <td style="text-align: right; padding: 6px 6px; color: ${netInvestasi >= 0 ? '#198754' : '#dc3545'};">
+          ${(netInvestasi < 0 ? "-Rp " : "Rp ") + Math.abs(netInvestasi).toLocaleString('id-ID')}
+        </td>
+      </tr>
+
+      <!-- ================= 3. AKTIVITAS PENDANAAN ================= -->
+      <tr style="background: #f8f9fa; font-weight: bold;">
+        <td colspan="2" style="padding: 7px 6px; color: #0d6efd; font-size: 13px;">C. ARUS KAS DARI AKTIVITAS PENDANAAN (FINANCING)</td>
+      </tr>`;
+
+    if (listOutPendanaan.length === 0) {
+      html += `<tr><td style="padding: 3px 24px; color: #6c757d; font-style: italic;">Tidak ada pembayaran cicilan / pendanaan (Nihil)</td><td style="text-align: right; padding: 3px 6px;">Rp 0</td></tr>`;
+    } else {
+      listOutPendanaan.forEach(function(item) {
+        var labelPendanaan = item.kategori.toLowerCase() === "prive" 
+          ? "Pengeluaran Prive (Tarik Laba)" 
+          : `Pembayaran ${item.kategori} (Pokok Pinjaman)`;
+
+        html += `
+          <tr style="cursor: pointer;" onclick="tampilkanRincianKategori('Pengeluaran', '${item.kategori}', '#dc3545')" title="Klik untuk rincian">
+            <td style="padding: 3px 24px; color: #0d6efd; text-decoration: underline;">${labelPendanaan}</td>
+            <td style="text-align: right; padding: 3px 6px; color: #dc3545;">(Rp ${item.nominal.toLocaleString('id-ID')})</td>
+          </tr>`;
+      });
+    }
+
+    html += `
+      <tr style="border-top: 1px solid #dee2e6; font-weight: bold; background: #fdfdfe;">
+        <td style="padding: 6px 12px;">Arus Kas Bersih dari Aktivitas Pendanaan</td>
+        <td style="text-align: right; padding: 6px 6px; color: ${netPendanaan >= 0 ? '#198754' : '#dc3545'};">
+          ${(netPendanaan < 0 ? "-Rp " : "Rp ") + Math.abs(netPendanaan).toLocaleString('id-ID')}
+        </td>
+      </tr>
+
+      <!-- ================= REKONSILIASI PENUTUP ================= -->
+      <tr style="border-top: 2px solid #212529; font-weight: 800; background: #f8f9fa;">
+        <td style="padding: 8px 6px; font-size: 13px;">KENAIKAN / (PENURUNAN) BERSIH KAS</td>
+        <td style="text-align: right; padding: 8px 6px; font-size: 13px; color: ${netFlow >= 0 ? '#198754' : '#dc3545'};">
+          ${(netFlow < 0 ? "-Rp " : "Rp ") + Math.abs(netFlow).toLocaleString('id-ID')}
+        </td>
+      </tr>
+      <tr style="font-weight: 600;">
+        <td style="padding: 5px 6px; color: #495057;">SALDO KAS AWAL PERIODE</td>
+        <td style="text-align: right; padding: 5px 6px; color: #212529;">
+          ${bulanMulai ? 'Rp ' + saldoAwalKas.toLocaleString('id-ID') : '-'}
+        </td>
+      </tr>
+      <tr style="border-top: 1.5px solid #212529; border-bottom: 2.5px double #212529; font-weight: 900; background: #eef7ed;">
+        <td style="padding: 9px 6px; font-size: 14px; color: #198754;">SALDO KAS AKHIR PERIODE</td>
+        <td style="text-align: right; padding: 9px 6px; font-size: 15px; color: #198754;">
+          ${bulanMulai ? 'Rp ' + saldoAkhirKas.toLocaleString('id-ID') : 'Rp ' + netFlow.toLocaleString('id-ID')}
+        </td>
+      </tr>`;
+
+    tbody.innerHTML = html;
+  }
+
+  function renderCanvasFinancialSummary(callback) {
+    var element = document.getElementById('capture-area-financial-summary');
+    if (typeof html2canvas !== 'function') {
+      showAppAlert("Pustaka export gambar belum siap. Silakan refresh halaman Anda.", "error", "Gagal Ekspor");
+      return;
+    }
+
+    var bMulai = document.getElementById('filter-bulan-mulai').value || 'Semua';
+    var bSelesai = document.getElementById('filter-bulan-selesai').value || 'Semua';
+    var namaFile = `Laporan_Arus_Kas_KDH_${bMulai}_sd_${bSelesai}.png`;
+
+    var targetWidth = 794;
+    var targetHeight = 1123;
+    var bgWarna = window.getComputedStyle(element).backgroundColor || '#ffffff';
+
+    var clone = element.cloneNode(true);
+    clone.style.width = targetWidth + 'px';
+    clone.style.minHeight = targetHeight + 'px';
+    clone.style.boxSizing = 'border-box';
+    clone.style.margin = '0';
+    clone.style.padding = '35px 30px';
+    clone.style.position = 'fixed';
+    clone.style.left = '-9999px';
+    clone.style.top = '0';
+    clone.style.zIndex = '-9999';
+    clone.style.backgroundColor = '#ffffff';
+
+    var drillTableBox = clone.querySelector('#summary-drilldown-box div');
+    if (drillTableBox) {
+      drillTableBox.style.maxHeight = 'none';
+      drillTableBox.style.overflow = 'visible';
+    }
+
+    document.body.appendChild(clone);
+
+    html2canvas(clone, {
+      scale: 2,
+      width: targetWidth,
+      height: targetHeight,
+      backgroundColor: bgWarna,
+      useCORS: true
+    }).then(function (canvas) {
+      document.body.removeChild(clone);
+      callback(canvas, namaFile);
+    }).catch(function (err) {
+      if (document.body.contains(clone)) document.body.removeChild(clone);
+      showAppAlert("Gagal memproses gambar arus kas: " + err.message, "error", "Gagal Ekspor");
+    });
+  }
+
+  function bagikanFinancialSummaryPNG() {
+    var btn = document.getElementById('btn-share-summary-png');
+    btn.innerText = "Menyiapkan...";
+    btn.disabled = true;
+
+    renderCanvasFinancialSummary(function (canvas, namaFile) {
+      canvas.toBlob(function (blob) {
+        btn.innerHTML = '<i class="fi fi-rr-share"></i> Bagikan Laporan';
+        btn.disabled = false;
+        if (!blob) {
+          showAppAlert("Gagal menghasilkan file gambar laporan.", "error", "Gagal");
+          return;
+        }
+
+        var fileGambar = new File([blob], namaFile, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [fileGambar] })) {
+          navigator.share({
+            files: [fileGambar],
+            title: 'Laporan Arus Kas KDH Jaya Textile',
+            text: 'Berikut ringkasan Laporan Arus Kas KDH Jaya Textile.'
+          }).catch(function (err) {
+            if (err.name !== 'AbortError') console.log("Share batal/gagal: " + err.message);
+          });
+        } else {
+          showAppAlert("Fitur bagikan langsung tidak didukung browser ini. Silakan gunakan tombol 'Simpan Gambar' untuk mengunduh.", "info", "Info Perangkat");
+        }
+      }, 'image/png');
+    });
+  }
+
+  function downloadFinancialSummaryPNG() {
+    var btn = document.getElementById('btn-download-summary-png');
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    renderCanvasFinancialSummary(function (canvas, namaFile) {
+      btn.innerHTML = '<i class="fi fi-rr-download"></i> Simpan Gambar';
+      btn.disabled = false;
+      var link = document.createElement('a');
+      link.download = namaFile;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+
+  function tampilkanRincianKategori(jenis, kategori, warna) {
+    var box = document.getElementById("summary-drilldown-box");
+    var titleEl = document.getElementById("summary-drilldown-title");
+    var subEl = document.getElementById("summary-drilldown-sub");
+    var tbody = document.getElementById("summary-drilldown-body");
+
+    var listData = (drilldownCacheSummary[jenis] && drilldownCacheSummary[jenis][kategori]) ? drilldownCacheSummary[jenis][kategori] : [];
+
+    titleEl.innerHTML = `<i class="fi fi-rr-list-check"></i> Rincian ${jenis}: <span style="color: ${warna};">${kategori}</span>`;
+    titleEl.style.color = warna;
+    box.style.borderColor = warna;
+    subEl.innerText = `${listData.length} transaksi tercatat`;
+    tbody.innerHTML = "";
+
+    if (listData.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #6c757d; padding: 15px;">Tidak ada rincian data transaksi.</td></tr>`;
+    } else {
+      listData.sort(function (a, b) { return new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime(); });
+      listData.forEach(function (item, idx) {
+        var tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align: center; color: #6c757d;">${idx + 1}</td>
+          <td>${item.tanggal}</td>
+          <td><span style="font-weight: 600; color: #495057;">${item.sumber}</span></td>
+          <td style="color: #212529;">${item.keterangan}</td>
+          <td style="text-align: right; font-weight: bold; color: ${warna};">Rp ${item.nominal.toLocaleString("id-ID")}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function tutupDrilldownSummary() {
+    var box = document.getElementById("summary-drilldown-box");
+    if (box) box.style.display = "none";
+  }
+</script>
+
+
+<!-- ================= MODAL KUNCI PERIODE KAS (TUTUP BUKU) ================= -->
+<style>
+  .badge-kas-terkunci {
+    background: #e9ecef;
+    color: #495057;
+    border: 1px solid #ced4da;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    user-select: none;
+  }
+  @media (max-width: 768px) {
+    .badge-kas-terkunci {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+    }
+    .badge-kas-terkunci .teks-terkunci-kas {
+      display: none;
+    }
+  }
+</style>
+
+<div id="modal-kunci-kas" class="modal-overlay" style="display: none; z-index: 9999;">
+  <div class="modal-content" style="max-width: 540px; width: 95%;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #dee2e6; padding-bottom: 10px; margin-bottom: 15px;">
+      <div>
+        <h3 style="margin: 0; color: #212529; border: none; padding: 0;">
+          <i class="fi fi-rr-lock" style="color: #dc3545;"></i> Kunci Periode Kas (Tutup Buku)
+        </h3>
+        <p style="margin: 4px 0 0 0; font-size: 12px; color: #6c757d;">
+          Transaksi pada bulan yang dikunci tidak dapat ditambah, diubah, atau dihapus.
+        </p>
+      </div>
+      <button type="button" class="btn-close-modal" style="margin: 0;" onclick="tutupModalKunciKas()">✕</button>
+    </div>
+
+    <!-- Form Kunci Bulan Baru -->
+    <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+      <label for="input-bulan-kunci-kas" style="margin: 0 0 6px 0; font-size: 12.5px; font-weight: bold; color: #495057;">
+        Pilih Bulan yang Akan Dikunci:
+      </label>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <input 
+          type="month" 
+          id="input-bulan-kunci-kas" 
+          style="margin: 0; padding: 7px 10px; border: 1px solid #ced4da; border-radius: 5px; font-size: 13px; flex: 1; background: white;"
+        />
+        <button 
+          type="button" 
+          id="btn-proses-kunci-kas" 
+          class="btn-secondary-action" 
+          style="background-color: #dc3545; padding: 8px 14px; white-space: nowrap;" 
+          onclick="prosesKunciPeriodeKas()"
+        >
+          <i class="fi fi-rr-lock"></i> Kunci Bulan
+        </button>
+      </div>
+    </div>
+
+    <!-- Daftar Periode Terkunci -->
+    <div style="font-size: 13px; font-weight: bold; color: #212529; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+      <span>Daftar Periode Terkunci</span>
+      <span id="info-jumlah-periode-terkunci" style="font-size: 11.5px; color: #6c757d; font-weight: normal;">0 periode</span>
+    </div>
+
+    <div style="overflow-x: auto; max-height: 260px; border: 1px solid #dee2e6; border-radius: 6px;">
+      <table class="tabel-erp" style="margin-bottom: 0; font-size: 12.5px;">
+        <thead>
+          <tr>
+            <th style="width: 40px; text-align: center;">No</th>
+            <th>Periode Bulan</th>
+            <th>Dikunci Oleh</th>
+            <th style="width: 115px; text-align: center;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-periode-kas-terkunci">
+          <tr>
+            <td colspan="4" style="text-align: center; padding: 15px; color: #6c757d;">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="modal-footer" style="margin-top: 16px;">
+      <button type="button" class="btn-tutup" onclick="tutupModalKunciKas()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL KONFIRMASI BUKA KUNCI KAS ================= -->
+<div id="modal-konfirm-unlock-kas" class="modal-overlay" style="display: none; z-index: 10001;">
+  <div class="modal-content" style="max-width: 380px; text-align: center;">
+    <div style="font-size: 38px; color: #fd7e14; margin-bottom: 8px;">
+      <i class="fi fi-rr-unlock"></i>
+    </div>
+    <h3 style="color: #212529; border: none; padding-bottom: 4px; margin-bottom: 8px;">Buka Kunci Periode?</h3>
+    <p id="teks-konfirm-unlock-kas" style="color: #555; font-size: 13.5px; line-height: 1.5; margin-bottom: 20px;">
+      Yakin ingin membuka kunci periode kas ini?
+    </p>
+    <input type="hidden" id="unlock-target-ym-kas" value="" />
+    <div class="modal-footer" style="justify-content: center; gap: 10px;">
+      <button type="button" class="btn-tutup" onclick="document.getElementById('modal-konfirm-unlock-kas').style.display='none'">Batal</button>
+      <button type="button" id="btn-eksekusi-unlock-kas" class="btn-simpan" style="background-color: #fd7e14;" onclick="eksekusiBukaKunciKas()">Ya, Buka Kunci</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var lockedKasPeriodsList = [];
+
+  // 1. Suntikkan tombol "Kunci Periode" ke toolbar kiri halaman Kas
+  (function initTombolKunciKas() {
+    var pageKas = document.getElementById("page-Kas");
+    if (!pageKas) return;
+    var btnSummary = pageKas.querySelector('button[onclick="bukaModalFinancialSummary()"]');
+    if (btnSummary && btnSummary.parentElement && !document.getElementById("btn-buka-modal-kunci-kas")) {
+      var btnLock = document.createElement("button");
+      btnLock.type = "button";
+      btnLock.id = "btn-buka-modal-kunci-kas";
+      btnLock.className = "btn-secondary-action";
+      btnLock.style.backgroundColor = "#343a40";
+      btnLock.innerHTML = '<i class="fi fi-rr-lock"></i> Kunci Periode';
+      btnLock.onclick = bukaModalKunciKas;
+      btnSummary.parentElement.appendChild(btnLock);
+    }
+  })();
+
+  function isBulanKasTerkunci(tglStr) {
+    var ym = normalizeTglKasYMD(tglStr).substring(0, 7);
+    if (!ym) return false;
+    return lockedKasPeriodsList.some(function (item) {
+      return item.ym === ym;
+    });
+  }
+
+  function formatLabelBulanKas(ym) {
+    if (!ym || ym.indexOf("-") === -1) return ym || "-";
+    var namaBulan = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    var parts = ym.split("-");
+    var idx = parseInt(parts[1], 10) - 1;
+    if (idx >= 0 && idx < 12) {
+      return namaBulan[idx] + " " + parts[0] + " (" + ym + ")";
+    }
+    return ym;
+  }
+
+  // 2. Wrap muatDataKas agar ikut menyegarkan daftar periode terkunci
+  var _origMuatDataKas = muatDataKas;
+  muatDataKas = function () {
+    google.script.run
+      .withSuccessHandler(function (periods) {
+        lockedKasPeriodsList = Array.isArray(periods) ? periods : [];
+        _origMuatDataKas();
+      })
+      .withFailureHandler(function () {
+        _origMuatDataKas();
+      })
+      .getLockedKasPeriods();
+  };
+
+  // 3. Wrap renderTabelKas untuk menampilkan status terkunci & menonaktifkan Edit/Hapus
+  var _origRenderTabelKas = renderTabelKas;
+  renderTabelKas = function () {
+    _origRenderTabelKas();
+
+    var tbody = document.getElementById("tabel-kas-body");
+    if (!tbody) return;
+
+    var rows = tbody.querySelectorAll("tr");
+    rows.forEach(function (tr) {
+      var desktopDateSpan = tr.querySelector(".tgl-desktop-view");
+      if (!desktopDateSpan) return;
+
+      var tglRaw = desktopDateSpan.textContent.trim();
+      if (isBulanKasTerkunci(tglRaw)) {
+        tr.style.backgroundColor = "#f8f9fa";
+        var aksiCell = tr.querySelector("td.aksi-cell");
+        if (aksiCell) {
+          aksiCell.innerHTML = `
+            <span class="badge-kas-terkunci" title="Periode kas bulan ini sudah dikunci (Tutup Buku)">
+              <i class="fi fi-rr-lock"></i><span class="teks-terkunci-kas">Terkunci</span>
+            </span>`;
+        }
+      }
+    });
+  };
+
+  // 4. Proteksi client-side saat Edit, Hapus, dan Simpan Kas
+  var _origBukaModalEditKas = bukaModalEditKas;
+  bukaModalEditKas = function (index) {
+    var row = dataKasList[index];
+    if (row && isBulanKasTerkunci(row[0])) {
+      showAppAlert("Periode Kas bulan ini sudah dikunci (Tutup Buku). Buka kunci terlebih dahulu jika ingin mengedit data.", "warning", "Periode Terkunci");
+      return;
+    }
+    _origBukaModalEditKas(index);
+  };
+
+  var _origKonfirmasiHapusKas = konfirmasiHapusKas;
+  konfirmasiHapusKas = function (index) {
+    var row = dataKasList[index];
+    if (row && isBulanKasTerkunci(row[0])) {
+      showAppAlert("Periode Kas bulan ini sudah dikunci (Tutup Buku). Buka kunci terlebih dahulu jika ingin menghapus data.", "warning", "Periode Terkunci");
+      return;
+    }
+    _origKonfirmasiHapusKas(index);
+  };
+
+  var _origSimpanDataKas = simpanDataKas;
+  simpanDataKas = function () {
+    var tanggal = document.getElementById("kas-tanggal").value;
+    if (tanggal && isBulanKasTerkunci(tanggal)) {
+      showAppAlert("Tanggal transaksi berada pada bulan yang sudah dikunci (Tutup Buku). Pilih tanggal pada bulan aktif atau buka kunci periode tersebut.", "warning", "Periode Terkunci");
+      return;
+    }
+    _origSimpanDataKas();
+  };
+
+  // 5. Kontrol Modal Kunci & Buka Kunci Periode
+  function bukaModalKunciKas() {
+    var inputBulan = document.getElementById("input-bulan-kunci-kas");
+    if (inputBulan && !inputBulan.value) {
+      var now = new Date();
+      var prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      inputBulan.value = prevMonth.getFullYear() + "-" + String(prevMonth.getMonth() + 1).padStart(2, "0");
+    }
+    renderTabelPeriodeTerkunci();
+    document.getElementById("modal-kunci-kas").style.display = "flex";
+  }
+
+  function tutupModalKunciKas() {
+    document.getElementById("modal-kunci-kas").style.display = "none";
+  }
+
+  function renderTabelPeriodeTerkunci() {
+    var tbody = document.getElementById("tbody-periode-kas-terkunci");
+    var infoCount = document.getElementById("info-jumlah-periode-terkunci");
+    if (!tbody) return;
+
+    if (infoCount) {
+      infoCount.innerText = lockedKasPeriodsList.length + " periode terkunci";
+    }
+
+    if (!lockedKasPeriodsList || lockedKasPeriodsList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px; color: #6c757d;">Belum ada periode kas yang dikunci.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = "";
+    lockedKasPeriodsList.forEach(function (item, idx) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="text-align: center;">${idx + 1}</td>
+        <td style="font-weight: bold; color: #dc3545;">
+          <i class="fi fi-rr-lock" style="margin-right: 4px;"></i>${formatLabelBulanKas(item.ym)}
+        </td>
+        <td>
+          <div style="font-weight: 600; color: #212529;">${item.lockedBy || "Admin"}</div>
+          <div style="font-size: 10.5px; color: #6c757d;">${item.lockedAt || "-"}</div>
+        </td>
+        <td style="text-align: center;">
+          <button 
+            type="button" 
+            onclick="konfirmasiBukaKunciKas('${item.ym}')" 
+            style="background: #fd7e14; color: white; border: none; border-radius: 5px; padding: 5px 10px; font-size: 11.5px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"
+          >
+            <i class="fi fi-rr-unlock"></i> Buka Kunci
+          </button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function prosesKunciPeriodeKas() {
+    var ym = document.getElementById("input-bulan-kunci-kas").value;
+    if (!ym) {
+      showAppAlert("Harap pilih bulan yang ingin dikunci terlebih dahulu!", "warning", "Validasi Form");
+      return;
+    }
+
+    var btn = document.getElementById("btn-proses-kunci-kas");
+    btn.disabled = true;
+    btn.innerHTML = "Mengunci...";
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fi fi-rr-lock"></i> Kunci Bulan';
+        if (res && res.success) {
+          showAppAlert(res.message, "success", "Periode Dikunci");
+          google.script.run.withSuccessHandler(function (periods) {
+            lockedKasPeriodsList = Array.isArray(periods) ? periods : [];
+            renderTabelPeriodeTerkunci();
+            renderTabelKas();
+          }).getLockedKasPeriods();
+        } else {
+          showAppAlert(res ? res.message : "Gagal mengunci periode.", "error", "Gagal");
+        }
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fi fi-rr-lock"></i> Kunci Bulan';
+        showAppAlert("Terjadi kesalahan: " + err.message, "error", "Sistem Error");
+      })
+      .kunciPeriodeKas(ym, currentUserName, currentUserRole);
+  }
+
+  function konfirmasiBukaKunciKas(ym) {
+    document.getElementById("unlock-target-ym-kas").value = ym;
+    document.getElementById("teks-konfirm-unlock-kas").innerText =
+      "Yakin ingin membuka kunci Periode Kas " + formatLabelBulanKas(ym) + "? Transaksi pada bulan tersebut akan dapat diubah kembali.";
+    document.getElementById("modal-konfirm-unlock-kas").style.display = "flex";
+  }
+
+  function eksekusiBukaKunciKas() {
+    var ym = document.getElementById("unlock-target-ym-kas").value;
+    if (!ym) return;
+
+    var btn = document.getElementById("btn-eksekusi-unlock-kas");
+    btn.disabled = true;
+    btn.innerText = "Memproses...";
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        btn.innerText = "Ya, Buka Kunci";
+        document.getElementById("modal-konfirm-unlock-kas").style.display = "none";
+
+        if (res && res.success) {
+          showAppAlert(res.message, "success", "Kunci Dibuka");
+          google.script.run.withSuccessHandler(function (periods) {
+            lockedKasPeriodsList = Array.isArray(periods) ? periods : [];
+            renderTabelPeriodeTerkunci();
+            renderTabelKas();
+          }).getLockedKasPeriods();
+        } else {
+          showAppAlert(res ? res.message : "Gagal membuka kunci.", "error", "Gagal");
+        }
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.innerText = "Ya, Buka Kunci";
+        showAppAlert("Terjadi kesalahan: " + err.message, "error", "Sistem Error");
+      })
+      .bukaKunciPeriodeKas(ym, currentUserName, currentUserRole);
+  }
+</script>

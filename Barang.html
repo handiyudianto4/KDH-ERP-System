@@ -1,0 +1,284 @@
+<!-- ================= HALAMAN: BARANG ================= -->
+<div id="page-Barang" class="page-section">
+  <div class="card-container-erp">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+      <button class="btn-action" style="margin-bottom: 0;" onclick="bukaModalBarang()">+ Tambah Barang</button>
+      
+      <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <!-- KOTAK PENCARIAN -->
+        <div style="position: relative;">
+          <input type="text" id="search-barang" placeholder="Cari Nama/Warna..." oninput="cariBarang()" style="padding: 6px 12px; padding-left: 32px; border: 1px solid #ced4da; border-radius: 5px; outline: none; width: 190px;">
+          <i class="fi fi-rr-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="limit-tampil-barang" style="font-size: 14px; color: #495057; font-weight: 500;">Tampilkan:</label>
+          <select id="limit-tampil-barang" onchange="gantiLimitBarang()" style="padding: 6px 12px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer;">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="all">Semua</option>
+          </select>
+          <span style="font-size: 14px; color: #6c757d;" id="info-total-barang"></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+      <table class="tabel-erp">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Barang</th>
+            <th>Warna / Varian</th>
+            <th id="th-hpp-barang">HPP (Modal)</th>
+            <th>Harga Jual</th>
+            <th class="aksi-cell">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-barang">
+          <tr><td colspan="6" style="text-align:center;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div id="pagination-container-barang" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL TAMBAH & EDIT BARANG ================= -->
+<div id="modal-tambah-barang" class="modal-overlay">
+  <div class="modal-content">
+    <h3 id="modal-title-barang">Form Tambah Barang</h3>
+    <input type="hidden" id="input-row-index-barang">
+    
+    <label>Nama Barang</label>
+    <input type="text" id="input-nama-barang" placeholder="Contoh: Donzello Premium">
+    
+    <label>Warna / Varian <span style="font-size: 11px; color: #6c757d;">(Pisahkan dengan koma jika banyak)</span></label>
+    <input type="text" id="input-warna-barang" placeholder="Contoh: Hitam, Putih, Merah">
+    
+    <div style="display: flex; gap: 15px; margin-top: 8px;">
+      <div style="flex: 1;" id="div-hpp-barang">
+        <label>HPP (Harga Modal)</label>
+        <input type="number" id="input-hpp-barang" placeholder="Contoh: 15000" min="0" step="any">
+      </div>
+      <div style="flex: 1;">
+        <label>Harga Jual</label>
+        <input type="number" id="input-jual-barang" placeholder="Contoh: 25000" min="0" step="any">
+      </div>
+    </div>
+    
+    <div class="modal-footer" style="margin-top: 15px;">
+      <button class="btn-tutup" onclick="tutupModalBarang()">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-barang" onclick="prosesSimpanBarang()">Simpan Barang</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS ================= -->
+<div id="modal-hapus-barang" class="modal-overlay">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; padding-bottom: 5px; margin-bottom: 10px;">Konfirmasi Hapus</h3>
+    <p style="color: #555; margin-bottom: 25px;">Yakin ingin menghapus barang ini?</p>
+    <input type="hidden" id="hapus-row-index-barang">
+    <div class="modal-footer" style="justify-content: center;">
+      <button class="btn-tutup" onclick="tutupModalHapusBarang()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-barang" onclick="eksekusiHapusBarang()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCRIPT BARANG ================= -->
+<script>
+  var dataBarangList = [];
+  var filteredBarangList = []; 
+  var currentPageBarang = 1;
+
+  function initBarang() {
+    muatDataBarang();
+  }
+
+  function parseAmanBarang(val) {
+    return AppUtils.parseNumber(val);
+  }
+
+  function toggleHppVisibility(divHpp) {
+    if (!divHpp) return;
+    divHpp.style.display = (currentUserRole !== 'admin') ? 'none' : 'block';
+  }
+
+  function bukaModalBarang() {
+    document.getElementById('modal-title-barang').innerText = 'Form Tambah Barang';
+    document.getElementById('input-row-index-barang').value = ''; 
+    document.getElementById('input-nama-barang').value = '';
+    document.getElementById('input-warna-barang').value = '';
+    document.getElementById('input-hpp-barang').value = (currentUserRole !== 'admin') ? 0 : '';
+    document.getElementById('input-jual-barang').value = '';
+    
+    toggleHppVisibility(document.getElementById('div-hpp-barang'));
+    document.getElementById('modal-tambah-barang').style.display = 'flex';
+  }
+
+  function bukaModalEditBarang(index) {
+    document.getElementById('modal-title-barang').innerText = 'Form Edit Barang';
+    document.getElementById('input-row-index-barang').value = index; 
+    
+    var item = dataBarangList[index];
+    document.getElementById('input-nama-barang').value = item[0];
+    document.getElementById('input-warna-barang').value = item[1];
+    document.getElementById('input-hpp-barang').value = AppUtils.parseNumber(item[2]);
+    document.getElementById('input-jual-barang').value = AppUtils.parseNumber(item[3]);
+    
+    toggleHppVisibility(document.getElementById('div-hpp-barang'));
+    document.getElementById('modal-tambah-barang').style.display = 'flex';
+  }
+
+  function tutupModalBarang() {
+    document.getElementById('modal-tambah-barang').style.display = 'none';
+  }
+
+  function prosesSimpanBarang() {
+    var btn = document.getElementById('btn-simpan-barang');
+    var rowIndex = document.getElementById('input-row-index-barang').value; 
+    var nama = document.getElementById('input-nama-barang').value.trim();
+    var warna = document.getElementById('input-warna-barang').value.trim() || "-";
+    var hpp = document.getElementById('input-hpp-barang').value || 0;
+    var jual = document.getElementById('input-jual-barang').value || 0;
+    
+    if(nama === "") {
+      showAppAlert("Nama Barang wajib diisi!", "warning", "Validasi Form");
+      return;
+    }
+
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    var callback = function() {
+      btn.innerText = "Simpan Barang"; 
+      btn.disabled = false;
+      tutupModalBarang(); 
+      muatDataBarang(); 
+    };
+
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).tambahBarang(nama, warna, hpp, jual, currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).editBarang(parseInt(rowIndex), nama, warna, hpp, jual, currentUserName, currentUserRole);
+    }
+  }
+
+  function hapusDataBarang(index) {
+    document.getElementById('hapus-row-index-barang').value = index;
+    document.getElementById('modal-hapus-barang').style.display = 'flex';
+  }
+
+  function tutupModalHapusBarang() {
+    document.getElementById('modal-hapus-barang').style.display = 'none';
+  }
+
+  function eksekusiHapusBarang() {
+    var index = document.getElementById('hapus-row-index-barang').value;
+    var btn = document.getElementById('btn-konfirm-hapus-barang');
+    btn.innerText = "Menghapus..."; 
+    btn.disabled = true;
+    
+    var colCount = (currentUserRole === 'admin') ? 6 : 5;
+    document.getElementById('tabel-body-barang').innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Menghapus data...</td></tr>`;
+    
+    google.script.run.withSuccessHandler(function() {
+      btn.innerText = "Ya, Hapus"; 
+      btn.disabled = false;
+      tutupModalHapusBarang(); 
+      muatDataBarang();  
+    }).hapusBarang(parseInt(index), currentUserName, currentUserRole);
+  }
+
+  function muatDataBarang() {
+    var colCount = (currentUserRole === 'admin') ? 6 : 5;
+    var tbody = document.getElementById('tabel-body-barang');
+    tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Memuat data dari Google Sheet...</td></tr>`;
+    
+    google.script.run.withSuccessHandler(function(data) {
+      dataBarangList = data || []; 
+      cariBarang();
+    }).getBarangData();
+  }
+
+  function cariBarang() {
+    var keyword = document.getElementById('search-barang').value.toLowerCase();
+    filteredBarangList = [];
+
+    for (var i = 0; i < dataBarangList.length; i++) {
+      var nama = (dataBarangList[i][0] || "").toString().toLowerCase();
+      var warna = (dataBarangList[i][1] || "").toString().toLowerCase();
+      if (nama.includes(keyword) || warna.includes(keyword)) {
+        filteredBarangList.push({ data: dataBarangList[i], originalIndex: i });
+      }
+    }
+    
+    currentPageBarang = 1; 
+    renderTabelBarang();
+  }
+
+  function gantiLimitBarang() {
+    currentPageBarang = 1; 
+    renderTabelBarang();
+  }
+
+  function renderTabelBarang() {
+    var tbody = document.getElementById('tabel-body-barang');
+    tbody.innerHTML = ''; 
+    
+    var thHpp = document.getElementById('th-hpp-barang');
+    if (thHpp) thHpp.style.display = (currentUserRole !== 'admin') ? 'none' : ''; 
+    var colCount = (currentUserRole === 'admin') ? 6 : 5;
+
+    if (!filteredBarangList.length) {
+      tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Tidak ada barang ditemukan.</td></tr>`;
+      document.getElementById('info-total-barang').innerText = '(0 barang)';
+      document.getElementById('pagination-container-barang').innerHTML = ''; 
+      return;
+    }
+
+    var limitPilihan = document.getElementById('limit-tampil-barang').value;
+    var itemsPerPage = (limitPilihan === 'all') ? filteredBarangList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(filteredBarangList.length / itemsPerPage);
+    if (currentPageBarang > totalPages) currentPageBarang = totalPages; 
+    if (currentPageBarang < 1) currentPageBarang = 1;
+
+    var startIndex = (currentPageBarang - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, filteredBarangList.length);
+    var dataTampil = filteredBarangList.slice(startIndex, endIndex);
+
+    document.getElementById('info-total-barang').innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${filteredBarangList.length} barang)`;
+
+    for (var i = 0; i < dataTampil.length; i++) {
+      var row = dataTampil[i].data;
+      var originalIndex = dataTampil[i].originalIndex;
+      var tr = document.createElement('tr');
+      
+      var hppCell = (currentUserRole === 'admin') 
+        ? `<td style="color: #dc3545; font-weight: 500;">${AppUtils.formatRp(row[2], 2)}</td>` 
+        : "";
+
+      tr.innerHTML = `
+        <td>${startIndex + i + 1}</td>
+        <td style="font-weight: bold; color: #0d6efd;">${row[0]}</td>
+        <td>${row[1]}</td>
+        ${hppCell}
+        <td style="color: #198754; font-weight: bold;">${AppUtils.formatRp(row[3], 2)}</td>
+        <td class="aksi-cell">
+          <button class="btn-edit" onclick="bukaModalEditBarang(${originalIndex})"><i class="fi fi-rr-edit"></i> Edit</button>
+          <button class="btn-hapus" onclick="hapusDataBarang(${originalIndex})"><i class="fi fi-rr-trash"></i> Hapus</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+    
+    AppUtils.renderPagination('pagination-container-barang', currentPageBarang, totalPages, function(pg) {
+      currentPageBarang = pg;
+      renderTabelBarang();
+    });
+  }
+</script>

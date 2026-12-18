@@ -1,0 +1,2115 @@
+<!-- ================= HALAMAN: NOTA PENJUALAN ================= -->
+<div id="page-NotaPenjualan" class="page-section">
+  <div class="card-container-erp">
+    
+    <!-- BARIS ATAS 1: JUDUL & TOMBOL AKSI UTAMA -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2 style="margin: 0; color: #198754;"><i class="fi fi-rr-shopping-bag"></i> Nota Penjualan</h2>
+        <p style="color: #6c757d; font-size: 13px; margin: 4px 0 0 0;">Halaman khusus untuk mengelola data barang keluar.</p>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <!-- TOMBOL RINGKASAN PENJUALAN (KHUSUS ADMIN) -->
+        <button id="btn-ringkasan-penjualan-admin" class="btn-secondary-action" style="background-color: #6f42c1; display: none; margin-bottom: 0;" onclick="bukaModalRingkasanPenjualan()">
+          <i class="fi fi-rr-chart-pie-alt"></i> Ringkasan Penjualan
+        </button>
+        <button class="btn-action" style="margin-bottom: 0; background-color: #198754;" onclick="bukaModalNotaJual()">
+          <i class="fi fi-rr-plus"></i> Buat Nota Baru
+        </button>
+        <button class="btn-tutup" style="margin-bottom: 0; padding: 9px 14px; font-size: 13px; font-weight: bold;" onclick="gantiMenu('Nota')">
+          <i class="fi fi-rr-arrow-left"></i> Kembali
+        </button>
+      </div>
+    </div>
+
+    <!-- BARIS ATAS 2: PENCARIAN & LIMIT DATA -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8f9fa; padding: 10px 14px; border-radius: 8px; border: 1px solid #e9ecef;">
+      <div style="position: relative; flex: 1; max-width: 320px; min-width: 220px;">
+        <input type="text" id="search-notajual" placeholder="Cari No.Nota / Pelanggan / Status..." oninput="cariNotaJual()" style="padding: 7px 12px; padding-left: 32px; border: 1px solid #ced4da; border-radius: 5px; outline: none; width: 100%; box-sizing: border-box; font-size: 13px; margin: 0;">
+        <i class="fi fi-rr-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="limit-tampil-notajual" style="font-size: 13px; color: #495057; font-weight: 500;">Tampilkan:</label>
+        <select id="limit-tampil-notajual" onchange="gantiLimitNotaJual()" style="padding: 6px 10px; border: 1px solid #ced4da; border-radius: 5px; background: white; cursor: pointer; font-size: 13px;">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="all">Semua</option>
+        </select>
+        <span style="font-size: 13px; color: #6c757d;" id="info-total-notajual"></span>
+      </div>
+    </div>
+
+    <!-- TABEL DATA NOTA PENJUALAN -->
+    <div style="width: 100%; margin-bottom: 10px; overflow-x:auto;">
+      <table class="tabel-erp" style="width: 100%; min-width: 820px;">
+        <thead>
+          <tr>
+            <th style="width: 80px;">No. Nota</th>
+            <th style="width: 95px;">Tanggal</th>
+            <th>Pelanggan</th>
+            <th style="text-align: center; width: 110px;">Cara Bayar</th>
+            <th>Detail Barang</th>
+            <th style="width: 120px;">Total Harga</th>
+            <th>Catatan</th>
+            <th style="text-align: center; width: 100px;">Status</th>
+            <th class="aksi-cell" style="width: 130px; text-align: center;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body-notajual">
+          <tr><td colspan="9" style="text-align:center; padding: 20px;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div id="pagination-container-notajual" style="display: flex; justify-content: flex-end; align-items: center; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL NOTA PENJUALAN ================= -->
+<div id="modal-notajual" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 780px;">
+    <h3 id="modal-title-notajual">Form Nota Penjualan</h3>
+    <input type="hidden" id="input-row-index-notajual">
+    
+    <datalist id="dl-pelanggan-jual"></datalist>
+    <datalist id="dl-barang-jual"></datalist>
+
+    <!-- BARIS 1: [ NO. NOTA, TANGGAL ] -->
+    <div style="display: flex; gap: 15px;">
+      <div style="flex: 1;">
+        <label>No. Nota</label>
+        <input type="text" id="input-nonota-jual" placeholder="Otomatis mulai dari 8139">
+      </div>
+      <div style="flex: 1;">
+        <label>Tanggal</label>
+        <input type="date" id="input-tanggal-jual" onchange="updateOtomatisJatuhTempoJual()">
+      </div>
+    </div>
+    
+    <!-- BARIS 2: [ NAMA PELANGGAN, CARA BAYAR ] -->
+    <div style="display: flex; gap: 15px; margin-top: 10px;">
+      <div style="flex: 1;">
+        <label>Nama Pelanggan</label>
+        <input type="text" id="input-pelanggan-jual" list="dl-pelanggan-jual" autocomplete="off" placeholder="- Ketik Cari Pelanggan -" style="width: 100%; padding: 9px; margin-top: 6px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+      </div>
+      <div style="flex: 1;" id="div-carabayar-jual">
+        <label>Cara Bayar</label>
+        <select id="input-carabayar-jual" onchange="toggleStatusTempo()" style="width: 100%; padding: 9px; margin-top: 6px; border: 1px solid #ccc; border-radius: 5px;">
+          <!-- Diisi otomatis secara dinamis melalui JavaScript -->
+        </select>
+      </div>
+    </div>
+
+    <!-- BARIS 3: [ STATUS, JATUH TEMPO ] -->
+    <div style="display: flex; gap: 15px; margin-top: 10px;">
+      <div style="flex: 1;">
+        <div>
+          <label>Status <span style="font-size: 11px; color: #dc3545;">(Pembayaran)</span></label>
+          <select id="input-status-jual" onchange="toggleTanggalLunas()" style="width: 100%; padding: 9px; margin-top: 6px; border: 1px solid #ccc; border-radius: 5px;">
+            <option value="Belum Lunas" selected>Belum Lunas</option>
+            <option value="Titip">Titip</option>
+            <option value="Lunas">Lunas</option>
+          </select>
+        </div>
+
+        <div id="div-status-lunas" style="display: none; margin-top: 10px;">
+          <label>Tanggal Lunas <span style="font-size: 11px; color: #198754;">(Masuk ke Kas)</span></label>
+          <input type="date" id="input-tanggallunas-jual" style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #198754; border-radius: 5px; box-sizing: border-box;">
+        </div>
+
+        <div id="div-nominal-titip" style="display: none; margin-top: 10px;">
+          <label>Nominal Titipan / DP <span style="font-size: 11px; color: #fd7e14;">(Masuk ke Kas)</span></label>
+          <input type="text" inputmode="numeric" id="input-nominal-titip" oninput="formatRupiahInput(this); hitungGrandTotal();" placeholder="0" style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #fd7e14; border-radius: 5px; box-sizing: border-box;">
+        </div>
+      </div>
+      
+      <div style="flex: 1;">
+        <div id="div-status-tempo" style="display: none;">
+          <label>Jatuh Tempo <span style="font-size: 11px; color: #dc3545;">(1 Bulan)</span></label>
+          <input type="date" id="input-jatuhtempo-jual" style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+        </div>
+      </div>
+    </div>
+
+    <!-- BARIS 4: [ CATATAN ] -->
+    <div style="margin-top: 10px;">
+      <label>Catatan</label>
+      <textarea id="input-catatan-jual" rows="2" placeholder="Contoh: DP 50% / Menunggu TF..." style="width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 5px; resize: vertical; font-family: inherit; box-sizing: border-box;"></textarea>
+    </div>
+    
+    <!-- SECTION BARANG YANG DIBELI (DINAMIS DENGAN TOMBOL DI BAWAH ITEM TERAKHIR) -->
+    <div style="border-top: 2px dashed #ccc; margin: 15px 0; padding-top: 15px;">
+      <input type="hidden" id="input-jumlah-barang-jual" value="1">
+      <div id="dynamic-items-container" style="max-height: 350px; overflow-y: auto; padding-right: 5px;"></div>
+      
+      <div style="margin-top: 10px;">
+        <button type="button" id="btn-tambah-barang-jual" onclick="tambahItemJualBaru()" style="padding: 6px 12px; font-size: 12px; font-weight: 600; background-color: #0d6efd; color: white; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+          <i class="fi fi-rr-plus" style="font-size: 10px;"></i> Tambah Barang yang Dibeli
+        </button>
+      </div>
+    </div>
+    
+    <div class="box-footer-total-jual">
+      <div style="display: flex; gap: 10px; align-items: center; background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #dee2e6;">
+        <div>
+          <label style="font-size: 12px; font-weight: bold; color: #495057;">Tipe Potongan</label>
+          <select id="input-tipe-potongan-jual" onchange="hitungGrandTotal()" style="width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+            <option value="Nominal">Nominal (Rp)</option>
+            <option value="Yard">Per Yard (Rp)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold; color: #495057;">Nilai Potongan</label>
+          <input 
+            type="text" 
+            inputmode="numeric" 
+            id="input-nilai-potongan-jual" 
+            oninput="formatRupiahInput(this); hitungGrandTotal();" 
+            placeholder="0" 
+            style="width: 130px; padding: 6px; border: 1px solid #ccc; border-radius: 4px;"
+          >
+        </div>
+      </div>
+      
+      <div class="box-grandtotal-kanan">
+        <div style="font-size: 14px; color: #0d6efd; font-weight: bold; margin-bottom: 5px;" id="label-grand-yard-jual">Total Yard: 0</div>
+        <div style="font-size: 14px; color: #6c757d; font-weight: normal; margin-bottom: 5px;" id="label-subtotal">Subtotal: Rp 0</div>
+        <div style="font-size: 14px; color: #dc3545; font-weight: normal; margin-bottom: 5px; display: none;" id="label-potongan-info">- Potongan: Rp 0</div>
+        <div style="font-size: 14px; color: #fd7e14; font-weight: normal; margin-bottom: 5px; display: none;" id="label-titip-info">- Titip: Rp 0</div>
+        <b>Grand Total: <span style="color: #198754;" id="label-grand-total">Rp 0</span></b>
+      </div>
+    </div>
+    
+    <div class="modal-footer" style="margin-top: 20px;">
+      <button class="btn-tutup" onclick="tutupModalNotaJual()">Batal</button>
+      <button class="btn-simpan" id="btn-simpan-notajual" onclick="prosesSimpanNotaJual()">Simpan Nota</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL PERINGATAN (ALERT) ================= -->
+<div id="modal-alert-notajual" class="modal-overlay" style="display: none; z-index: 9999;">
+  <div class="modal-content" style="max-width: 380px; text-align: center; padding: 30px 20px;">
+    <div style="font-size: 40px; color: #dc3545; margin-bottom: 10px;">&#9888;</div>
+    <h3 style="color: #333; margin-bottom: 10px; border: none; padding-bottom: 0;">Peringatan</h3>
+    <p id="alert-message-notajual" style="color: #555; margin-bottom: 25px; line-height: 1.5; font-size: 14px;"></p>
+    <button class="btn-hapus" style="width: 100%; padding: 10px; font-size: 15px; text-align: center; justify-content: center;" onclick="tutupAlertNotaJual()">Mengerti</button>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS ================= -->
+<div id="modal-hapus-notajual" class="modal-overlay" style="display: none;">
+  <div class="modal-content" style="max-width: 350px; text-align: center;">
+    <h3 style="color: #dc3545; border: none; padding-bottom: 5px; margin-bottom: 10px;">Konfirmasi Hapus</h3>
+    <p style="color: #555; margin-bottom: 25px;">Yakin ingin menghapus nota ini?</p>
+    <input type="hidden" id="hapus-row-index-notajual">
+    <div class="modal-footer" style="justify-content: center;">
+      <button class="btn-tutup" onclick="tutupModalHapusNotaJual()">Batal</button>
+      <button class="btn-hapus" id="btn-konfirm-hapus-notajual" onclick="eksekusiHapusNotaJual()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL RINGKASAN PENJUALAN ================= -->
+<div id="modal-ringkasan-penjualan" class="modal-overlay" style="display: none; z-index: 9998;">
+  <div class="modal-content" style="max-width: 860px; width: 95%; max-height: 90vh; overflow-y: auto;">
+    
+    <div style="border-bottom: 1px solid #dee2e6; padding-bottom: 15px; margin-bottom: 15px;">
+      <div style="margin-bottom: 12px;">
+        <h3 style="margin: 0; color: #212529; font-size: 18px;">
+          <i class="fi fi-rr-chart-pie-alt"></i> Ringkasan Penjualan
+        </h3>
+        <p style="margin: 4px 0 0 0; font-size: 12px; color: #6c757d;">
+          Rekap omset, total pcs & yard terjual berdasarkan rentang waktu.
+        </p>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <label style="font-size: 13px; font-weight: bold; color: #495057;">Periode:</label>
+        <input type="month" id="filter-jual-mulai" onchange="renderRingkasanPenjualanData()" style="padding: 6px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px;">
+        <span style="font-size: 12px; color: #6c757d; font-weight: bold;">s/d</span>
+        <input type="month" id="filter-jual-selesai" onchange="renderRingkasanPenjualanData()" style="padding: 6px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px;">
+
+        <label style="font-size: 13px; font-weight: bold; color: #495057; margin-left: 6px;">Status:</label>
+        <select id="filter-jual-status" onchange="renderRingkasanPenjualanData()" style="padding: 6px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13px; background: white; cursor: pointer;">
+          <option value="Semua" selected>Semua Status</option>
+          <option value="Lunas">Lunas</option>
+          <option value="Belum Lunas">Belum Lunas</option>
+          <option value="Titip">Titip</option>
+        </select>
+
+        <button type="button" onclick="pilihBulanIniRingkasanJual()" class="btn-page" style="padding: 6px 12px; font-size: 12px; cursor: pointer;">Bulan Ini</button>
+        <button type="button" onclick="pilihSemuaPeriodeRingkasanJual()" class="btn-page" style="padding: 6px 12px; font-size: 12px; cursor: pointer; background: #6c757d; color: white;">Semua</button>
+      </div>
+    </div>
+
+    <!-- AREA CETAK LAPORAN -->
+    <div id="capture-area-ringkasan" style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
+      <div style="text-align: center; margin-bottom: 15px; border-bottom: 2px solid #212529; padding-bottom: 10px;">
+        <h3 style="margin: 0; font-size: 18px; color: #212529; text-transform: uppercase; letter-spacing: 1px;">KDH JAYA TEXTILE</h3>
+        <div style="font-size: 13px; font-weight: bold; color: #0d6efd; margin-top: 3px;">LAPORAN RINGKASAN PENJUALAN</div>
+        <div style="font-size: 12px; color: #6c757d;" id="label-periode-ringkasan-jual">Periode: Semua Data</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 20px;">
+        <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #198754; padding: 12px; border-radius: 6px;">
+          <span style="font-size: 11px; color: #6c757d; font-weight: bold;">TOTAL OMSET PENJUALAN</span>
+          <div id="metric-jual-total-omset" style="font-size: 18px; font-weight: bold; color: #198754; margin-top: 4px;">Rp 0</div>
+        </div>
+        <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #0d6efd; padding: 12px; border-radius: 6px;">
+          <span style="font-size: 11px; color: #6c757d; font-weight: bold;">TOTAL YARD TERJUAL</span>
+          <div id="metric-jual-total-yard" style="font-size: 18px; font-weight: bold; color: #0d6efd; margin-top: 4px;">0 Yd</div>
+        </div>
+        <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #fd7e14; padding: 12px; border-radius: 6px;">
+          <span style="font-size: 11px; color: #6c757d; font-weight: bold;">TOTAL PCS TERJUAL</span>
+          <div id="metric-jual-total-pcs" style="font-size: 18px; font-weight: bold; color: #fd7e14; margin-top: 4px;">0 Pcs</div>
+        </div>
+        <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #6f42c1; padding: 12px; border-radius: 6px;">
+          <span style="font-size: 11px; color: #6c757d; font-weight: bold;">JUMLAH TRANSAKSI / NOTA</span>
+          <div id="metric-jual-total-nota" style="font-size: 18px; font-weight: bold; color: #6f42c1; margin-top: 4px;">0 Nota</div>
+        </div>
+      </div>
+
+      <h4 style="margin: 0 0 10px 0; color: #212529; font-size: 14px;"><i class="fi fi-rr-box"></i> Rincian Penjualan Berdasarkan Barang</h4>
+      <div style="overflow-x: auto; margin-bottom: 15px;">
+        <table class="tabel-erp" style="font-size: 12px; margin-bottom: 0;">
+          <thead>
+            <tr style="background: #f1f4f9;">
+              <th style="width: 40px; text-align: center;">No</th>
+              <th>Nama Barang & Varian</th>
+              <th style="text-align: right; width: 110px;">Pcs Terjual</th>
+              <th style="text-align: right; width: 130px;">Yard Terjual</th>
+              <th style="text-align: right; width: 150px;">Subtotal Omset</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-ringkasan-jual-body">
+            <tr><td colspan="5" style="text-align: center; color: #6c757d; padding: 15px;">Memuat rincian...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-action" id="btn-share-ringkasan-png" style="background-color: #198754;" onclick="bagikanRingkasanPenjualan()">
+          <i class="fi fi-rr-share"></i> Bagikan Ringkasan
+        </button>
+        <button class="btn-action" id="btn-download-ringkasan-png" style="background-color: #0d6efd;" onclick="downloadRingkasanPenjualanPNG()">
+          <i class="fi fi-rr-download"></i> Simpan Gambar
+        </button>
+      </div>
+      <button class="btn-tutup" onclick="tutupModalRingkasanPenjualan()">Tutup</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= MODAL LIHAT & CETAK NOTA ================= -->
+<div id="modal-cetak-nota-view" class="modal-overlay" style="display: none; z-index: 10000;">
+  <div class="modal-content" style="max-width: 902px; width: 96%; padding: 20px; max-height: 96vh; overflow-y: auto;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dee2e6; padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+      <h3 style="margin: 0; color: #212529;"><i class="fi fi-rr-document"></i> Pratinjau Nota Penjualan</h3>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+        <div id="wrap-toggle-jatuhtempo" class="wrap-toggle-jatuhtempo">
+          <label for="toggle-preview-jatuhtempo" class="label-toggle-jt">Tampilkan Jatuh Tempo</label>
+          <label class="kdh-switch" title="Tampilkan / Sembunyikan Jatuh Tempo">
+            <input type="checkbox" id="toggle-preview-jatuhtempo" checked onchange="togglePreviewJatuhTempo()">
+            <span class="kdh-slider"></span>
+          </label>
+        </div>
+
+        <button class="btn-tutup" style="margin: 0; padding: 4px 8px;" onclick="tutupModalCetakNota()">✕</button>
+      </div>
+    </div>
+
+  <!-- WADAH SKALA OTOMATIS TAMPILAN HP -->
+    <div id="nota-scale-wrapper" style="width: 100%; position: relative; margin: 0 auto;">
+      
+      <!-- WADAH NOTA FISIK STANDAR A5 HORIZONTAL (LANDSCAPE: 842px x 595px) -->
+      <div id="nota-print-paper" style="position: relative; overflow: hidden; background: white; border: 1.5px solid #212529; padding: 20px; border-radius: 4px; color: #111; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: background-color 0.3s ease; width: 842px; min-width: 842px; max-width: 842px; min-height: 595px; height: 595px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; margin: 0 auto;">
+        
+        <!-- WATERMARK STATUS -->
+        <div id="nota-preview-watermark" style="position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 52px; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; pointer-events: none; user-select: none; z-index: 1; opacity: 0.12; border: 4px dashed currentColor; padding: 6px 24px; border-radius: 8px; font-family: sans-serif; white-space: nowrap; text-align: center;">
+          BELUM LUNAS
+        </div>
+
+        <div id="nota-preview-inner-wrap" style="position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; justify-content: space-between;">
+          
+          <!-- BAGIAN ATAS: KOP ASLI LAMA + INFO NOTA + TABEL -->
+          <div id="nota-preview-top-section">
+            <!-- KOP NOTA LAMA ASLI RESMI -->
+            <div id="nota-preview-kop" style="padding: 2px 0 10px 0; text-align: center;">
+              <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                <span id="nota-preview-kop-badge" style="background-color: #e63946; color: #fff; font-weight: 900; font-size: 24px; padding: 2px 10px; border-radius: 3px; letter-spacing: 2px; font-family: sans-serif;">KDH</span>
+                <span id="nota-preview-kop-title" style="color: #e63946; font-weight: 900; font-size: 24px; letter-spacing: 2px; font-family: sans-serif;">JAYA TEXTILE</span>
+              </div>
+              <div id="nota-preview-kop-sub" style="color: #000000; font-size: 11px; font-weight: 600; margin-top: 5px; font-family: sans-serif; letter-spacing: 0.5px;">
+                GRAND COMAL EA 15, COMAL, JAWA TENGAH || Hp : 0822 1778 4543 || Hp2(WA) : 0877 0249 8032
+              </div>
+            </div>
+
+            <div id="nota-preview-kop-divider" style="border-bottom: 3px double #000000; margin-bottom: 12px;"></div>
+
+            <!-- INFO NOTA & PELANGGAN (TANPA UNDERLINE) -->
+            <div id="nota-preview-info-row" style="display: flex; justify-content: space-between; font-size: 12px; line-height: 1.5; border-bottom: 1px dashed #444; padding-bottom: 8px; margin-bottom: 10px;">
+              <div style="flex: 1.2;">
+                <div><b>Kepada Yth. :</b> <span id="nota-preview-pelanggan" style="font-weight: bold;">-</span></div>
+                <div><b>Pembayaran  :</b> <span id="nota-preview-carabayar">-</span></div>
+                <div id="nota-preview-lunas-row" style="display: none; color: #198754;"><b>Tanggal Lunas :</b> <span id="nota-preview-tanggallunas" style="font-weight: bold;">-</span></div>
+                <div id="nota-preview-tempo-row" style="display: none; color: #dc3545;"><b>Jatuh Tempo :</b> <span id="nota-preview-tempo" style="font-weight: bold;">-</span></div>
+              </div>
+              <div style="flex: 1; text-align: right;">
+                <div><b>Comal,</b> <span id="nota-preview-tanggal" style="font-weight: bold;">-</span></div>
+                <div id="nota-preview-faktur-title" style="font-size: 13.5px; font-weight: 900; margin-top: 2px;">FAKTUR NO. <span id="nota-preview-nonota" style="color: #000;">#0000</span></div>
+              </div>
+            </div>
+
+            <!-- TABEL RINCIAN BARANG -->
+            <table id="nota-preview-table" style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 0; border: 1.5px solid #000; table-layout: fixed;">
+              <colgroup>
+                <col style="width: 32px;">
+                <col style="width: 175px;">
+                <col style="width: 85px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 33px;">
+                <col style="width: 85px;">
+                <col style="width: 95px;">
+              </colgroup>
+              <thead>
+                <tr style="text-align: center;">
+                  <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; vertical-align: middle; font-weight: bold; font-size: 10.5px; background-color: #f1f3f5;">NO.</th>
+                  <th rowspan="2" style="border: 1px solid #000; padding: 4px 6px; text-align: left; vertical-align: middle; font-weight: bold; font-size: 10.5px; background-color: #f1f3f5;">NAMA BARANG</th>
+                  <th rowspan="2" style="border: 1px solid #000; padding: 4px 4px; vertical-align: middle; font-weight: bold; font-size: 10.5px; background-color: #f1f3f5;">BANYAKNYA</th>
+                  <th colspan="10" style="border: 1px solid #000; padding: 4px 2px; font-weight: bold; font-size: 10.5px; letter-spacing: 0.5px; background-color: #e9ecef; vertical-align: middle;">RINCIAN YARD</th>
+                  <th rowspan="2" style="border: 1px solid #000; padding: 4px 4px; text-align: right; vertical-align: middle; font-weight: bold; font-size: 10.5px; background-color: #f1f3f5;">HARGA</th>
+                  <th rowspan="2" style="border: 1px solid #000; padding: 4px 4px; text-align: right; vertical-align: middle; font-weight: bold; font-size: 10.5px; background-color: #f1f3f5;">JUMLAH</th>
+                </tr>
+                <tr style="text-align: center;">
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">1</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">2</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">3</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">4</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">5</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">6</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">7</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">8</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">9</th>
+                  <th style="border: 1px solid #000; padding: 3px 1px; font-size: 9.5px; font-weight: bold; background-color: #f8f9fa;">10</th>
+                </tr>
+              </thead>
+              <tbody id="nota-preview-items-body"></tbody>
+              <tfoot>
+                <!-- ROW 1 FOOTER: POTONGAN DI ATAS JUMLAH RP -->
+                <tr id="nota-preview-diskon-row" style="display: none; background: #fafafa;">
+                  <td colspan="13" style="border: 1px solid #000; padding: 4px 8px; text-align: right; font-weight: bold; color: #dc3545;" id="nota-preview-diskon-label">
+                    Potongan:
+                  </td>
+                  <td colspan="2" style="border: 1px solid #000; padding: 4px 8px; text-align: right; font-weight: bold; color: #dc3545;">
+                    - Rp <span id="nota-preview-diskon-val">0</span>
+                  </td>
+                </tr>
+
+                <!-- ROW 2 FOOTER: TITIP/DP DI ATAS JUMLAH RP -->
+                <tr id="nota-preview-titip-row" style="display: none; background: #fafafa;">
+                  <td colspan="13" style="border: 1px solid #000; padding: 4px 8px; text-align: right; font-weight: bold; color: #fd7e14;">
+                    Titip / DP:
+                  </td>
+                  <td colspan="2" style="border: 1px solid #000; padding: 4px 8px; text-align: right; font-weight: bold; color: #fd7e14;">
+                    - Rp <span id="nota-preview-titip-val">0</span>
+                  </td>
+                </tr>
+
+                <!-- ROW 3 FOOTER: TOTAL PCS/YD, JUMLAH RP & GRAND TOTAL FINAL -->
+                <tr style="border-top: 1.5px solid #000; font-weight: bold; background: #fafafa;">
+                  <td colspan="3" style="border: 1px solid #000; padding: 5px 8px; font-size: 11px; text-align: left; vertical-align: middle;">
+                    TOTAL: <b><span id="nota-preview-total-pcs">0</span> Pcs</b> / <b><span id="nota-preview-total-yard">0</span> Yd</b>
+                  </td>
+                  <td colspan="10" style="border: 1px solid #000; padding: 5px 8px; text-align: right; font-size: 11px; vertical-align: middle;" id="nota-preview-grandtotal-label">
+                    Jumlah Rp.
+                  </td>
+                  <td colspan="2" style="border: 1px solid #000; padding: 5px 8px; text-align: right; font-size: 12.5px; font-weight: bold; vertical-align: middle; white-space: nowrap;">
+                    Rp <span id="nota-preview-grandtotal">0</span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- BAGIAN BAWAH: TANDA TERIMA, PERHATIAN & HORMAT KAMI (SELALU TERKUNCI DI DASAR) -->
+          <div id="nota-preview-footer" style="margin-top: auto; padding-top: 15px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px;">
+            
+            <!-- KIRI: TANDA TERIMA -->
+            <div style="width: 150px; text-align: center;">
+              <div style="font-weight: 600;">Tanda Terima</div>
+              <div id="nota-ttd-space-kiri" style="margin-top: 48px; border-bottom: 1px solid #000; width: 100%;"></div>
+              <div style="font-size: 9.5px; color: #555; margin-top: 2px;"></div>
+            </div>
+
+            <!-- TENGAH: BOX PERHATIAN & CATATAN -->
+            <div style="flex: 1; max-width: 340px; margin: 0 15px;">
+              <div id="nota-box-perhatian" style="border: 1.5px solid #000; border-radius: 4px; padding: 6px 10px; text-align: center; background: #fff;">
+                <div class="perhatian-title" style="font-weight: 900; font-size: 10.5px; letter-spacing: 0.5px; text-transform: uppercase;">PERHATIAN ... !!!</div>
+                <div class="perhatian-sub" style="font-size: 9px; line-height: 1.35; color: #222; margin-top: 2px;">
+                  Barang yang sudah dibeli tidak dapat ditukar / dikembalikan
+                </div>
+              </div>
+              <div id="nota-preview-catatan-wrapper" style="font-size: 10px; color: #444; margin-top: 5px; font-style: italic; text-align: center;">
+                <b>Catatan:</b> <span id="nota-preview-catatan">-</span>
+              </div>
+            </div>
+
+            <!-- KANAN: HORMAT KAMI & STEMPEL -->
+            <div style="width: 160px; text-align: center;">
+              <div style="font-weight: 600;">Hormat Kami,</div>
+              <div id="nota-stempel-box" style="height: 48px; display: flex; align-items: center; justify-content: center; position: relative;">
+                <div style="border: 2px solid #dc3545; color: #dc3545; padding: 2px 8px; border-radius: 4px; font-weight: 900; font-size: 10px; letter-spacing: 1px; font-family: sans-serif; text-transform: uppercase; transform: rotate(-7deg); opacity: 0.38; user-select: none; pointer-events: none; text-align: center; line-height: 1.15;">
+                  KDH JAYA<br>TEXTILE
+                </div>
+              </div>
+              <div id="nota-ttd-space-kanan" style="border-bottom: 1px solid #000; width: 100%;"></div>
+              <div style="font-size: 9.5px; color: #555; margin-top: 2px;"></div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+  </div>
+  <!-- AKHIR #nota-scale-wrapper -->
+
+    <!-- TOMBOL AKSI: BAGIKAN, SIMPAN GAMBAR, DAN TUTUP -->
+    <div class="modal-footer" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-action" id="btn-share-nota-png" style="background-color: #198754;" onclick="bagikanNotaGambar()">
+          <i class="fi fi-rr-share"></i> Bagikan Nota
+        </button>
+        <button class="btn-action" id="btn-download-nota-png" style="background-color: #0d6efd;" onclick="downloadNotaSebagaiPNG()">
+          <i class="fi fi-rr-download"></i> Simpan Gambar
+        </button>
+      </div>
+      <button class="btn-tutup" onclick="tutupModalCetakNota()">Tutup</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // FUNGSI BANTU FORMAT TANGGAL DD-MM-YYYY
+  function formatTanggalIndo(tglStr) {
+    if (!tglStr) return "-";
+    var s = tglStr.toString().trim();
+    if (s.includes("-")) {
+      var p = s.split("-");
+      if (p.length === 3 && p[0].length === 4) {
+        return `${p[2].padStart(2, '0')}-${p[1].padStart(2, '0')}-${p[0]}`;
+      }
+    }
+    return s;
+  }
+
+  var dataNotaJualList = [];
+  var filteredNotaJualList = []; 
+  var referensiPelanggan = [];
+  var referensiBarangNota = [];
+  var currentPageNotaJual = 1;   
+
+  function initNotaPenjualan() {
+    muatDataNotaJual();
+    var btnRingkasan = document.getElementById('btn-ringkasan-penjualan-admin');
+    if (btnRingkasan) btnRingkasan.style.display = (currentUserRole === 'admin') ? 'inline-flex' : 'none';
+
+    google.script.run.withSuccessHandler(function(data) {
+      referensiPelanggan = data || [];
+      var dl = document.getElementById('dl-pelanggan-jual');
+      if (dl) {
+        dl.innerHTML = '';
+        referensiPelanggan.forEach(p => { dl.innerHTML += `<option value="${p[0]}">`; });
+      }
+    }).getPelangganData();
+
+    google.script.run.withSuccessHandler(function(data) {
+      referensiBarangNota = data || [];
+      var dlBarang = document.getElementById('dl-barang-jual');
+      if (dlBarang) {
+        dlBarang.innerHTML = '';
+        referensiBarangNota.forEach(b => { dlBarang.innerHTML += `<option value="${b[0]}">`; });
+      }
+    }).getBarangData();
+  }
+
+  function muatDataNotaJual() {
+    var tbody = document.getElementById('tabel-body-notajual');
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding: 20px;">Memuat data...</td></tr>`;
+    google.script.run.withSuccessHandler(function(data) {
+      dataNotaJualList = data || [];
+      cariNotaJual(); 
+    }).getNotaPenjualanData();
+  }
+
+  function cariNotaJual() {
+    var keyword = document.getElementById('search-notajual').value.toLowerCase();
+    filteredNotaJualList = [];
+
+    for (var i = 0; i < dataNotaJualList.length; i++) {
+      var row = dataNotaJualList[i];
+      var strSearch = [row[0], row[1], row[2], row[5], row[6], row[7]].join(' ').toLowerCase();
+      if (strSearch.includes(keyword)) {
+        filteredNotaJualList.push({ data: row, originalIndex: i });
+      }
+    }
+    
+    filteredNotaJualList.sort((a, b) => {
+      var numA = parseInt(a.data[0].toString().replace(/\D/g, '')) || 0;
+      var numB = parseInt(b.data[0].toString().replace(/\D/g, '')) || 0;
+      return numB - numA; 
+    });
+    
+    currentPageNotaJual = 1; 
+    renderTabelNotaJual();
+  }
+
+  function gantiLimitNotaJual() {
+    currentPageNotaJual = 1; 
+    renderTabelNotaJual();
+  }
+
+  function renderTabelNotaJual() {
+    var tbody = document.getElementById('tabel-body-notajual');
+    tbody.innerHTML = ''; 
+    
+    if (!filteredNotaJualList || filteredNotaJualList.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding: 20px;">Tidak ada nota penjualan ditemukan.</td></tr>`;
+      document.getElementById('info-total-notajual').innerText = '(0 nota)';
+      document.getElementById('pagination-container-notajual').innerHTML = ''; 
+      return;
+    }
+
+    var limitPilihan = document.getElementById('limit-tampil-notajual').value;
+    var itemsPerPage = (limitPilihan === 'all') ? filteredNotaJualList.length : parseInt(limitPilihan);
+    var totalPages = Math.ceil(filteredNotaJualList.length / itemsPerPage);
+    if (currentPageNotaJual > totalPages) currentPageNotaJual = totalPages; 
+    if (currentPageNotaJual < 1) currentPageNotaJual = 1;
+
+    var startIndex = (currentPageNotaJual - 1) * itemsPerPage;
+    var endIndex = Math.min(startIndex + itemsPerPage, filteredNotaJualList.length);
+    var dataTampil = filteredNotaJualList.slice(startIndex, endIndex);
+
+    document.getElementById('info-total-notajual').innerText = `(Menampilkan ${startIndex + 1}-${endIndex} dari ${filteredNotaJualList.length} nota)`;
+
+    dataTampil.forEach((item) => {
+      var row = item.data;
+      var originalIndex = item.originalIndex; 
+      var details = [];
+      try { details = JSON.parse(row[3]); } catch(e) {}
+      
+      var detailHtml = "<ul style='margin:0; padding-left:15px; text-align:left; font-size:12px; line-height: 1.5;'>";
+      details.forEach(d => {
+        detailHtml += `<li><b>${d.nama} (${d.warna})</b>: ${d.yard} Yard / ${d.pcs} Pcs @ Rp ${Number(d.harga).toLocaleString('id-ID')}</li>`;
+      });
+      detailHtml += "</ul>";
+
+      var valTotal = AppUtils.parseNumber(row[4]);
+      var valCaraBayar = row[5] || "-";
+      var valCatatan = (row[6] || "-").replace(/\n/g, "<br>");
+      var valStatus = row[7] || "Belum Lunas";
+      
+      var valPotongan = null;
+      if (row[8]) { try { valPotongan = JSON.parse(row[8]); } catch(e) {} }
+      
+      var totalCellHtml = `<td style="color:#198754; font-weight:bold;">Rp ${valTotal.toLocaleString('id-ID')}</td>`;
+      if (valPotongan && valPotongan.totalDiskon > 0) {
+        var subTtl = valTotal + valPotongan.totalDiskon;
+        var tipeTeks = valPotongan.tipe === 'Yard' ? `(Diskon Rp ${Number(valPotongan.nilai).toLocaleString('id-ID')}/Yd)` : `(Diskon Nominal)`;
+        totalCellHtml = `<td>
+          <div style="color:#6c757d; font-size: 11px; text-decoration: line-through;">Rp ${subTtl.toLocaleString('id-ID')}</div>
+          <div style="font-weight:bold; color:#198754; margin-top:2px;">Rp ${valTotal.toLocaleString('id-ID')}</div>
+          <div style="color:#dc3545; font-size: 10px; margin-top:2px;">${tipeTeks}</div>
+        </td>`;
+      }
+      
+      var caraBayarHtml = `<span style="background: #e9ecef; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; border: 1px solid #ced4da;">${valCaraBayar}</span>`;
+      if ((valCaraBayar === 'Tempo' || valStatus === 'Titip') && valPotongan && valPotongan.jatuhTempo) {
+        caraBayarHtml += `<div style="margin-top: 5px; font-size: 11px; color: #dc3545; font-weight: bold;">Tempo:<br>${formatTanggalIndo(valPotongan.jatuhTempo)}</div>`;
+      }
+
+      var bgStatus = valStatus === 'Lunas' ? '#198754' : (valStatus === 'Titip' ? '#fd7e14' : '#dc3545');
+      var badgeStatus = `<span style="background: ${bgStatus}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; white-space: nowrap; border: 1px solid rgba(0,0,0,0.1);">${valStatus}</span>`;
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:bold;">${row[0]}</td>
+        <td>${formatTanggalIndo(row[1])}</td>
+        <td style="font-weight: 500;">${row[2]}</td>
+        <td style="text-align: center;">${caraBayarHtml}</td>
+        <td>${detailHtml}</td>${totalCellHtml}
+        <td style="font-size: 12px; color: #495057;">${valCatatan}</td>
+        <td style="text-align: center;">${badgeStatus}</td>
+        <td class="aksi-cell">
+          <button class="btn-print" title="Lihat & Download Nota PNG" onclick="bukaModalCetakNota(${originalIndex})"><i class="fi fi-rr-print"></i></button>
+          <button class="btn-edit" onclick="bukaModalEditNotaJual(${originalIndex})"><i class="fi fi-rr-edit"></i></button>
+          <button class="btn-hapus" onclick="hapusDataNotaJual(${originalIndex})"><i class="fi fi-rr-trash"></i></button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    
+    AppUtils.renderPagination('pagination-container-notajual', currentPageNotaJual, totalPages, function(pg) {
+      currentPageNotaJual = pg;
+      renderTabelNotaJual();
+    });
+  }
+
+  function updateOpsiCaraBayar(statusDipilih, nilaiTerpilih) {
+    var selectCB = document.getElementById('input-carabayar-jual');
+    if (!selectCB) return;
+
+    var valSebelumnya = (nilaiTerpilih !== undefined && nilaiTerpilih !== null) ? nilaiTerpilih : selectCB.value;
+    selectCB.innerHTML = '';
+
+    if (statusDipilih === 'Belum Lunas') {
+      var optTempo = document.createElement('option');
+      optTempo.value = 'Tempo';
+      optTempo.innerText = 'Tempo';
+      selectCB.appendChild(optTempo);
+      selectCB.value = 'Tempo';
+    } else {
+      var optPilih = document.createElement('option');
+      optPilih.value = '';
+      optPilih.innerText = '- Pilih Cara Bayar -';
+      selectCB.appendChild(optPilih);
+
+      var akunBank = ['BCA_Kristian_T', 'BRI_Kristian', 'BCA_Kristian_G', 'BCA_Handi', 'Cash'];
+      akunBank.forEach(function(akun) {
+        var opt = document.createElement('option');
+        opt.value = akun;
+        opt.innerText = akun;
+        selectCB.appendChild(opt);
+      });
+
+      if (valSebelumnya && akunBank.indexOf(valSebelumnya) !== -1) {
+        selectCB.value = valSebelumnya;
+      } else {
+        selectCB.value = '';
+      }
+    }
+  }
+
+  function toggleStatusTempo() {
+    var st = document.getElementById('input-status-jual').value;
+    var cb = document.getElementById('input-carabayar-jual');
+    var divTempo = document.getElementById('div-status-tempo');
+    if (!divTempo) return;
+
+    if (st === 'Titip' || (cb && cb.value === 'Tempo')) {
+      divTempo.style.display = 'block';
+      if (document.getElementById('input-jatuhtempo-jual').value === "") {
+        updateOtomatisJatuhTempoJual();
+      }
+    } else {
+      divTempo.style.display = 'none';
+    }
+  }
+
+  function updateOtomatisJatuhTempoJual() {
+    var tglAwal = document.getElementById('input-tanggal-jual').value;
+    var st = document.getElementById('input-status-jual').value;
+    var cb = document.getElementById('input-carabayar-jual');
+    if (tglAwal && (st === 'Titip' || (cb && cb.value === 'Tempo'))) {
+      var d = new Date(tglAwal);
+      d.setMonth(d.getMonth() + 1); 
+      var localDate = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+      document.getElementById('input-jatuhtempo-jual').value = localDate;
+    }
+  }
+
+  function tutupModalNotaJual() {
+    document.getElementById('modal-notajual').style.display = 'none';
+  }
+
+  // ============================================================
+  // TEMPLATE & KONTROL DINAMIS ITEM BARANG
+  // ============================================================
+  // Fungsi toggle tampilan input inisial barang
+  function toggleInisialBarang(i) {
+    var chk = document.getElementById('item-check-inisial-' + i);
+    var divInisial = document.getElementById('div-inisial-' + i);
+    var inputInisial = document.getElementById('item-inisial-' + i);
+    if (!chk || !divInisial) return;
+
+    if (chk.checked) {
+      divInisial.style.display = 'block';
+      if (inputInisial) inputInisial.focus();
+    } else {
+      divInisial.style.display = 'none';
+      if (inputInisial) inputInisial.value = '';
+    }
+  }
+
+  function getItemJualRowHtml(i) {
+    return `
+      <div class="card-item-jual" id="card-item-jual-${i}" style="border: 1px solid #dee2e6; padding: 12px; margin-bottom: 15px; border-radius: 8px; background: #f8f9fa;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <b class="label-item-ke" style="color: #495057; font-size: 13px;">Item Ke-${i + 1}</b>
+          <button 
+            type="button" 
+            class="btn-hapus-item-jual" 
+            onclick="hapusItemJual(${i})" 
+            title="Hapus Item" 
+            style="
+              background: #fee2e2 !important; 
+              color: #dc3545 !important; 
+              border: 1px solid #fca5a5 !important; 
+              border-radius: 6px !important; 
+              width: 28px !important; 
+              min-width: 28px !important; 
+              max-width: 28px !important; 
+              height: 28px !important; 
+              padding: 0 !important; 
+              margin: 0 !important; 
+              font-size: 12px !important; 
+              font-weight: bold !important; 
+              cursor: pointer; 
+              display: inline-flex !important; 
+              align-items: center !important; 
+              justify-content: center !important;
+              line-height: 1 !important;
+              box-shadow: none !important;
+            "
+          >✕</button>
+        </div>
+
+        <!-- BARIS NAMA BARANG, WARNA, HARGA -->
+        <div class="row-input-barang" style="display: flex; gap: 10px; margin-top: 8px;">
+          <div style="flex: 2;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+              <label style="font-size: 12px; font-weight: bold; color: #495057; margin: 0;">Nama Barang</label>
+              <label style="font-size: 11px; color: #0d6efd; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin: 0; white-space: nowrap; background: #e7f1ff; padding: 2px 8px; border-radius: 4px; border: 1px solid #b6d4fe; user-select: none;">
+                <input type="checkbox" id="item-check-inisial-${i}" onchange="toggleInisialBarang(${i})" style="width: 14px !important; height: 14px !important; margin: 0 !important; cursor: pointer; accent-color: #0d6efd; flex-shrink: 0;">
+                <span>Nama Inisial Barang</span>
+              </label>
+            </div>
+            <input type="text" id="item-nama-${i}" list="dl-barang-jual" oninput="updateWarnaHargaDinamic(${i})" onchange="updateWarnaHargaDinamic(${i})" placeholder="- Ketik Cari Barang -" autocomplete="off" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+            
+            <!-- INPUT INISIAL (MUNCUL JIKA CHECKBOX DICENTANG) -->
+            <div id="div-inisial-${i}" style="display: none; margin-top: 6px;">
+              <input type="text" id="item-inisial-${i}" placeholder="Ketik nama inisial khusus nota..." style="width: 100%; padding: 7px 10px; border: 1px dashed #0d6efd; border-radius: 4px; box-sizing: border-box; font-size: 12px; background: #f0f7ff; color: #0d6efd; font-weight: 600; margin: 0;">
+              <span style="font-size: 10px; color: #6c757d; display: block; margin-top: 2px;">*Nama ini yang akan tercetak pada faktur nota penjualan.</span>
+            </div>
+          </div>
+
+          <div style="flex: 1.5;">
+            <label style="font-size: 12px; font-weight: bold; color: #495057;">Warna</label>
+            <select id="item-warna-${i}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;">
+              <option value="">- Pilih -</option>
+            </select>
+          </div>
+          <div style="flex: 1.5;">
+            <label style="font-size: 12px; font-weight: bold; color: #495057;">Harga Jual</label>
+            <input type="number" id="item-harga-${i}" oninput="hitungGrandTotal()" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;" step="any">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 12px;">
+          <div style="flex: 1;">
+            <label style="font-size: 12px; font-weight: bold; color: #dc3545;">Total Pcs (Ketik Jumlah)</label>
+            <input type="number" id="item-pcs-${i}" oninput="generateYardBoxes(${i})" placeholder="0" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;" min="0">
+          </div>
+          <div style="flex: 1;">
+            <label style="font-size: 12px; font-weight: bold; color: #0d6efd;">Total Yard (Auto Sum)</label>
+            <input type="number" id="item-yard-${i}" readonly placeholder="0" style="width: 100%; padding: 8px; background: #e9ecef; font-weight: bold; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;">
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label style="font-size: 12px; font-weight: bold; color: #198754;">Rincian Yard</label>
+          <div id="yard-container-${i}" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  function generateBarangRows() {
+    var rawCount = parseInt(document.getElementById('input-jumlah-barang-jual').value, 10);
+    var count = isNaN(rawCount) ? 1 : Math.max(0, rawCount);
+    var container = document.getElementById('dynamic-items-container');
+    container.innerHTML = '';
+    
+    for (var i = 0; i < count; i++) {
+      container.insertAdjacentHTML('beforeend', getItemJualRowHtml(i));
+    }
+    updateVisibilitasTombolHapusItem();
+    hitungGrandTotal();
+  }
+
+  function updateVisibilitasTombolHapusItem() {
+    var cards = document.querySelectorAll('#dynamic-items-container .card-item-jual');
+    var showDelete = cards.length > 1;
+    cards.forEach(function(card, idx) {
+      var btn = card.querySelector('.btn-hapus-item-jual');
+      if (btn) btn.style.display = showDelete ? 'inline-flex' : 'none';
+      var lbl = card.querySelector('.label-item-ke');
+      if (lbl) lbl.innerText = `Item Ke-${idx + 1}`;
+    });
+  }
+
+  function tambahItemJualBaru() {
+    var countEl = document.getElementById('input-jumlah-barang-jual');
+    var currentCount = parseInt(countEl.value) || 0;
+    var container = document.getElementById('dynamic-items-container');
+    
+    container.insertAdjacentHTML('beforeend', getItemJualRowHtml(currentCount));
+    countEl.value = currentCount + 1;
+    updateVisibilitasTombolHapusItem();
+    hitungGrandTotal();
+
+    // Scroll otomatis ke bawah agar item baru terlihat
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function hapusItemJual(indexHapus) {
+    var countEl = document.getElementById('input-jumlah-barang-jual');
+    var count = parseInt(countEl.value) || 0;
+    if (count <= 1) return;
+
+    // Amankan data yang sudah diketik pengguna di baris-baris lain sebelum merender ulang
+    var savedItems = [];
+    for (var i = 0; i < count; i++) {
+      if (i === indexHapus) continue;
+      var nm = document.getElementById('item-nama-' + i) ? document.getElementById('item-nama-' + i).value : '';
+      var wr = document.getElementById('item-warna-' + i) ? document.getElementById('item-warna-' + i).value : '';
+      var hg = document.getElementById('item-harga-' + i) ? document.getElementById('item-harga-' + i).value : '';
+      var pc = document.getElementById('item-pcs-' + i) ? document.getElementById('item-pcs-' + i).value : '';
+      var yd = document.getElementById('item-yard-' + i) ? document.getElementById('item-yard-' + i).value : '';
+      
+      var rolls = [];
+      var pcNum = parseInt(pc) || 0;
+      for (var j = 0; j < pcNum; j++) {
+        var box = document.getElementById('yard-detail-' + i + '-' + j);
+        rolls.push(box ? box.value : '');
+      }
+      
+      var chk = document.getElementById('item-check-inisial-' + i);
+      var inpIni = document.getElementById('item-inisial-' + i);
+      var iniVal = (chk && chk.checked && inpIni) ? inpIni.value : '';
+
+      savedItems.push({
+        nama: nm,
+        warna: wr,
+        harga: hg,
+        pcs: pc,
+        yard: yd,
+        rincianYard: rolls,
+        inisial: iniVal
+      });
+    }
+
+    countEl.value = savedItems.length;
+    var container = document.getElementById('dynamic-items-container');
+    container.innerHTML = '';
+
+    for (var k = 0; k < savedItems.length; k++) {
+      container.insertAdjacentHTML('beforeend', getItemJualRowHtml(k));
+    }
+
+    // Kembalikan isi data ke komponen input
+    savedItems.forEach(function(item, idx) {
+      if (item.nama) {
+        document.getElementById('item-nama-' + idx).value = item.nama;
+        updateWarnaHargaDinamic(idx, item.warna);
+        document.getElementById('item-harga-' + idx).value = item.harga;
+      }
+      document.getElementById('item-pcs-' + idx).value = item.pcs;
+      generateYardBoxes(idx);
+      if (item.rincianYard && item.rincianYard.length > 0) {
+        for (var r = 0; r < item.rincianYard.length; r++) {
+          var box = document.getElementById('yard-detail-' + idx + '-' + r);
+          if (box) box.value = item.rincianYard[r];
+        }
+      }
+      if (item.inisial && item.inisial.trim() !== '') {
+        var chk = document.getElementById('item-check-inisial-' + idx);
+        var divIni = document.getElementById('div-inisial-' + idx);
+        var inpIni = document.getElementById('item-inisial-' + idx);
+        if (chk) chk.checked = true;
+        if (divIni) divIni.style.display = 'block';
+        if (inpIni) inpIni.value = item.inisial;
+      }
+      hitungRincianYard(idx);
+    });
+
+    updateVisibilitasTombolHapusItem();
+    hitungGrandTotal();
+  }
+
+  function generateYardBoxes(index) {
+    var pcs = Math.max(0, parseInt(document.getElementById('item-pcs-' + index).value) || 0);
+    var container = document.getElementById('yard-container-' + index);
+    var currentBoxes = container.children.length;
+
+    if (pcs > currentBoxes) {
+      for (var j = currentBoxes; j < pcs; j++) {
+        container.insertAdjacentHTML('beforeend', `<input type="number" id="yard-detail-${index}-${j}" oninput="hitungRincianYard(${index})" style="width: 100%; padding: 4px; font-size: 11px; text-align: center; border: 1px solid #ccc; border-radius: 4px;" step="any">`);
+      }
+    } else if (pcs < currentBoxes) {
+      for (var j = currentBoxes - 1; j >= pcs; j--) {
+        container.removeChild(container.lastChild);
+      }
+    }
+    hitungRincianYard(index); 
+  }
+
+  function updateWarnaHargaDinamic(index, warnaPreset) {
+    var inputNama = document.getElementById('item-nama-' + index);
+    var selectNama = (inputNama ? inputNama.value : '').trim();
+    var selectWarna = document.getElementById('item-warna-' + index);
+    var inputHarga = document.getElementById('item-harga-' + index);
+    var targetWarna = (warnaPreset !== undefined && warnaPreset !== null) ? String(warnaPreset).trim() : (selectWarna ? selectWarna.value : '');
+    var prevNama = selectWarna ? (selectWarna.dataset.lastNama || '') : '';
+
+    var matchedRows = referensiBarangNota.filter(function(b) {
+      return String(b[0] || '').trim() === selectNama;
+    });
+    if (matchedRows.length === 0 && selectNama !== '') {
+      var lowerNama = selectNama.toLowerCase();
+      matchedRows = referensiBarangNota.filter(function(b) {
+        return String(b[0] || '').trim().toLowerCase() === lowerNama;
+      });
+    }
+
+    selectWarna.innerHTML = '<option value="">- Pilih Warna -</option>';
+    if (matchedRows.length > 0) {
+      var warnaList = [];
+      var seenWarna = {};
+      matchedRows.forEach(function(b) {
+        String(b[1] || '').split(',').forEach(function(rawW) {
+          var w = rawW.trim();
+          if (w && !seenWarna[w.toLowerCase()]) {
+            seenWarna[w.toLowerCase()] = true;
+            warnaList.push(w);
+          }
+        });
+      });
+      warnaList.forEach(function(w) {
+        var opt = document.createElement('option');
+        opt.value = w;
+        opt.textContent = w;
+        selectWarna.appendChild(opt);
+      });
+
+      if (warnaPreset !== undefined && warnaPreset !== null && targetWarna !== '' && !seenWarna[targetWarna.toLowerCase()]) {
+        var optExtra = document.createElement('option');
+        optExtra.value = targetWarna;
+        optExtra.textContent = targetWarna;
+        selectWarna.appendChild(optExtra);
+      }
+
+      if (targetWarna) {
+        for (var k = 0; k < selectWarna.options.length; k++) {
+          if (selectWarna.options[k].value.toLowerCase() === targetWarna.toLowerCase()) {
+            selectWarna.selectedIndex = k;
+            break;
+          }
+        }
+      }
+
+      if (prevNama !== selectNama || !inputHarga.value || parseFloat(inputHarga.value) === 0) {
+        inputHarga.value = AppUtils.parseNumber(matchedRows[0][3]);
+      }
+      selectWarna.dataset.lastNama = selectNama;
+    } else {
+      if (warnaPreset !== undefined && warnaPreset !== null && targetWarna !== '') {
+        var optFallback = document.createElement('option');
+        optFallback.value = targetWarna;
+        optFallback.textContent = targetWarna;
+        selectWarna.appendChild(optFallback);
+        selectWarna.value = targetWarna;
+      }
+      if (prevNama !== selectNama) inputHarga.value = 0;
+      selectWarna.dataset.lastNama = selectNama;
+    }
+    hitungGrandTotal();
+  }
+
+  function hitungRincianYard(index) {
+    var totalYard = 0;
+    var pcs = parseInt(document.getElementById('item-pcs-' + index).value, 10) || 0;
+    for (var j = 0; j < pcs; j++) {
+      var box = document.getElementById('yard-detail-' + index + '-' + j);
+      if (box && box.value !== "") {
+        var num = parseFloat(box.value);
+        if (!isNaN(num) && num > 0) totalYard += num;
+      }
+    }
+    totalYard = Math.round(totalYard * 100) / 100;
+    document.getElementById('item-yard-' + index).value = totalYard > 0 ? totalYard : "";
+    hitungGrandTotal(); 
+  }
+
+  function hitungGrandTotal() {
+    var countEl = document.getElementById('input-jumlah-barang-jual');
+    var count = countEl ? parseInt(countEl.value) || 0 : 0;
+    var subtotal = 0;
+    var totalYardAll = 0;
+    
+    for (var i = 0; i < count; i++) {
+      var elYard = document.getElementById('item-yard-' + i);
+      var elHarga = document.getElementById('item-harga-' + i);
+      if (elYard && elHarga) {
+        var yard = parseFloat(elYard.value) || 0;
+        var harga = parseFloat(elHarga.value) || 0;
+        subtotal += (yard * harga); 
+        totalYardAll += yard;
+      }
+    }
+    
+    var tipePotonganEl = document.getElementById('input-tipe-potongan-jual');
+    var tipePotongan = tipePotonganEl ? tipePotonganEl.value : 'Nominal';
+    var nilaiPotongan = AppUtils.parseNumber(document.getElementById('input-nilai-potongan-jual').value);
+    var nominalDiskon = (tipePotongan === 'Yard') ? (totalYardAll * nilaiPotongan) : nilaiPotongan;
+    var totalSetelahDiskon = Math.max(0, subtotal - nominalDiskon);
+
+    var st = document.getElementById('input-status-jual').value;
+    var nominalTitip = (st === 'Titip') ? AppUtils.parseNumber(document.getElementById('input-nominal-titip').value) : 0;
+    var grandTotalTampil = (st === 'Titip') ? Math.max(0, totalSetelahDiskon - nominalTitip) : totalSetelahDiskon;
+    
+    document.getElementById('label-grand-yard-jual').innerText = "Total Yard: " + totalYardAll.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    document.getElementById('label-subtotal').innerText = "Subtotal: Rp " + subtotal.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    
+    var labelPotInfo = document.getElementById('label-potongan-info');
+    if (labelPotInfo) {
+      labelPotInfo.style.display = nominalDiskon > 0 ? 'block' : 'none';
+      labelPotInfo.innerText = "- Potongan: Rp " + nominalDiskon.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+
+    var labelTitipInfo = document.getElementById('label-titip-info');
+    if (labelTitipInfo) {
+      labelTitipInfo.style.display = (st === 'Titip' && nominalTitip > 0) ? 'block' : 'none';
+      labelTitipInfo.innerText = "- Titip: Rp " + nominalTitip.toLocaleString('id-ID');
+    }
+    
+    var lblGrand = document.getElementById('label-grand-total');
+    if (lblGrand) {
+      lblGrand.innerText = "Rp " + grandTotalTampil.toLocaleString('id-ID');
+    }
+  }
+
+  function bukaModalNotaJual() {
+    document.getElementById('modal-title-notajual').innerText = 'Buat Nota Penjualan';
+    document.getElementById('input-row-index-notajual').value = '';
+    document.getElementById('input-tanggallunas-jual').value = '';
+    
+    var nextNota = 8139;
+    if (dataNotaJualList.length > 0) {
+      var maxVal = 0;
+      for (var i = 0; i < dataNotaJualList.length; i++) {
+        var num = parseInt(dataNotaJualList[i][0].toString().replace(/\D/g, '')); 
+        if (!isNaN(num) && num > maxVal) maxVal = num;
+      }
+      if (maxVal >= 8139) nextNota = maxVal + 1;
+    }
+    document.getElementById('input-nonota-jual').value = nextNota;
+
+    var today = new Date();
+    document.getElementById('input-tanggal-jual').value = new Date(today.getTime() - (today.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+    document.getElementById('input-pelanggan-jual').value = '';
+    document.getElementById('input-status-jual').value = 'Belum Lunas';
+    document.getElementById('input-jatuhtempo-jual').value = '';
+    document.getElementById('input-catatan-jual').value = '';
+    
+    document.getElementById('input-tipe-potongan-jual').value = 'Nominal';
+    document.getElementById('input-nilai-potongan-jual').value = '';
+    document.getElementById('input-jumlah-barang-jual').value = 1;
+    generateBarangRows();
+
+    toggleTanggalLunas('Tempo');
+    document.getElementById('modal-notajual').style.display = 'flex';
+  }
+
+  function bukaModalEditNotaJual(index) {
+    document.getElementById('modal-title-notajual').innerText = 'Edit Nota Penjualan';
+    document.getElementById('input-row-index-notajual').value = index;
+    
+    var row = dataNotaJualList[index];
+    document.getElementById('input-nonota-jual').value = row[0];
+    document.getElementById('input-tanggal-jual').value = row[1];
+    document.getElementById('input-pelanggan-jual').value = row[2];
+    var statusNota = row[7] || 'Belum Lunas';
+    document.getElementById('input-status-jual').value = statusNota;
+    document.getElementById('input-catatan-jual').value = row[6] || '';
+    document.getElementById('input-tipe-potongan-jual').value = 'Nominal';
+    document.getElementById('input-nilai-potongan-jual').value = '';
+    document.getElementById('input-jatuhtempo-jual').value = '';
+    
+    if (row[8]) {
+      try {
+        var pot = JSON.parse(row[8]);
+        document.getElementById('input-tipe-potongan-jual').value = pot.tipe || 'Nominal';
+        document.getElementById('input-nilai-potongan-jual').value = pot.nilai || '';
+        if (pot.jatuhTempo) document.getElementById('input-jatuhtempo-jual').value = pot.jatuhTempo;
+        if (pot.tanggalLunas) document.getElementById('input-tanggallunas-jual').value = pot.tanggalLunas;
+        document.getElementById('input-nominal-titip').value = pot.nominalTitip ? Number(pot.nominalTitip).toLocaleString('id-ID') : '';
+      } catch(e) {}
+    }
+    
+    var details = [];
+    try { details = JSON.parse(row[3]); } catch(e) {}
+    
+    document.getElementById('input-jumlah-barang-jual').value = details.length;
+    generateBarangRows();
+
+    toggleTanggalLunas(row[5]);
+
+    for (var i = 0; i < details.length; i++) {
+      document.getElementById('item-nama-' + i).value = details[i].nama;
+      updateWarnaHargaDinamic(i, details[i].warna);
+      document.getElementById('item-harga-' + i).value = details[i].harga;
+      document.getElementById('item-pcs-' + i).value = details[i].pcs;
+      generateYardBoxes(i); 
+
+      if (details[i].inisial && details[i].inisial.trim() !== '') {
+        var chk = document.getElementById('item-check-inisial-' + i);
+        var divIni = document.getElementById('div-inisial-' + i);
+        var inpIni = document.getElementById('item-inisial-' + i);
+        if (chk) chk.checked = true;
+        if (divIni) divIni.style.display = 'block';
+        if (inpIni) inpIni.value = details[i].inisial;
+      }
+
+      if (details[i].rincianYard) {
+        for (var j = 0; j < details[i].pcs; j++) {
+          var box = document.getElementById('yard-detail-' + i + '-' + j);
+          if (box) box.value = details[i].rincianYard[j] || "";
+        }
+      }
+      hitungRincianYard(i);
+    }
+
+    document.getElementById('modal-notajual').style.display = 'flex';
+  }
+
+  function prosesSimpanNotaJual() {
+    var btn = document.getElementById('btn-simpan-notajual');
+    var rowIndex = document.getElementById('input-row-index-notajual').value;
+    var noNota = document.getElementById('input-nonota-jual').value;
+    var tanggal = document.getElementById('input-tanggal-jual').value;
+    var pelanggan = document.getElementById('input-pelanggan-jual').value.trim();
+    var statusNota = document.getElementById('input-status-jual').value;
+    var elCaraBayar = document.getElementById('input-carabayar-jual');
+    var carabayar = elCaraBayar ? elCaraBayar.value.trim() : '';
+
+    if (!carabayar) {
+      showAppAlert("Harap tentukan Cara Bayar!", "warning", "Validasi Form");
+      return;
+    }
+
+    var catatan = document.getElementById('input-catatan-jual').value.trim();
+    var count = parseInt(document.getElementById('input-jumlah-barang-jual').value) || 0;
+
+    var valJatuhTempo = (carabayar === 'Tempo' || statusNota === 'Titip') ? document.getElementById('input-jatuhtempo-jual').value : "";
+    if ((carabayar === 'Tempo' || statusNota === 'Titip') && !valJatuhTempo) {
+      updateOtomatisJatuhTempoJual();
+      valJatuhTempo = document.getElementById('input-jatuhtempo-jual').value;
+    }
+    
+    var valNominalTitip = (statusNota === 'Titip') ? AppUtils.parseNumber(document.getElementById('input-nominal-titip').value) : 0;
+    
+    if(!noNota || !tanggal || !pelanggan) { 
+      showAppAlert("Harap lengkapi No Nota, Tanggal, dan Pelanggan!", "warning", "Form Belum Lengkap"); 
+      return; 
+    }
+    
+    var details = [];
+    var subtotal = 0;
+    var totalYardAll = 0;
+    
+    for (var i = 0; i < count; i++) {
+      var nm = document.getElementById('item-nama-' + i).value.trim();
+      var wr = document.getElementById('item-warna-' + i).value.trim();
+      var pc = parseInt(document.getElementById('item-pcs-' + i).value, 10) || 0;
+      var hg = parseFloat(document.getElementById('item-harga-' + i).value) || 0;
+      
+      var chkInisial = document.getElementById('item-check-inisial-' + i);
+      var elInisial = document.getElementById('item-inisial-' + i);
+      var inisialVal = (chkInisial && chkInisial.checked && elInisial) ? elInisial.value.trim() : '';
+
+      if (!nm || !wr) { 
+        showAppAlert(`Nama Barang & Warna pada Item ke-${i+1} harus valid dan dipilih!`, "warning", "Pilihan Tidak Lengkap"); 
+        return; 
+      }
+
+      // 1. Validasi jika Pcs belum diisi atau masih 0
+      if (pc <= 0) {
+        showAppAlert("Ada Rincian yard yang belum diisi! Harap diisi terlebih dahulu!", "warning", "Rincian Yard Belum Lengkap");
+        var elPcsInput = document.getElementById('item-pcs-' + i);
+        if (elPcsInput) elPcsInput.focus();
+        return;
+      }
+
+      // 2. Validasi setiap kotak rincian roll yard
+      var rincianArr = [];
+      var yd = 0;
+      for (var j = 0; j < pc; j++) {
+        var box = document.getElementById('yard-detail-' + i + '-' + j);
+        var valStr = box ? box.value.trim() : "";
+        var valNum = Math.round(parseFloat(valStr) * 100) / 100;
+
+        // Jika kotak kosong, bukan angka, atau bernilai 0 / minus
+        if (!valStr || isNaN(valNum) || valNum <= 0) {
+          showAppAlert("Ada Rincian yard yang belum diisi! Harap diisi terlebih dahulu!", "warning", "Rincian Yard Belum Lengkap");
+          if (box) box.focus();
+          return;
+        }
+        rincianArr.push(valNum);
+        yd += valNum;
+      }
+      yd = Math.round(yd * 100) / 100;
+      
+      details.push({ 
+        nama: nm, 
+        warna: wr, 
+        yard: yd, 
+        pcs: pc, 
+        harga: hg, 
+        rincianYard: rincianArr,
+        inisial: inisialVal
+      });
+      subtotal += (yd * hg);
+      totalYardAll += yd;
+    }
+    
+    var tipePotongan = document.getElementById('input-tipe-potongan-jual').value;
+    var nilaiPotongan = AppUtils.parseNumber(document.getElementById('input-nilai-potongan-jual').value);
+    var nominalDiskon = (tipePotongan === 'Yard') ? (totalYardAll * nilaiPotongan) : nilaiPotongan;
+    var grandTotal = Math.max(0, subtotal - nominalDiskon);
+    var valTglLunas = (statusNota === 'Lunas') ? document.getElementById('input-tanggallunas-jual').value : "";
+
+    var potonganJSON = JSON.stringify({ 
+      tipe: tipePotongan, 
+      nilai: nilaiPotongan, 
+      totalDiskon: nominalDiskon,
+      jatuhTempo: valJatuhTempo,
+      tanggalLunas: valTglLunas,
+      nominalTitip: valNominalTitip 
+    });
+    
+    var detailJSON = JSON.stringify(details);
+    btn.innerText = "Menyimpan..."; 
+    btn.disabled = true;
+
+    var callback = function(res) {
+      btn.innerText = "Simpan Nota"; 
+      btn.disabled = false;
+      if (res && res.success === false) {
+        showAppAlert(res.message, "error", "Peringatan Stok");
+      } else {
+        tutupModalNotaJual(); 
+        muatDataNotaJual();
+      }
+    };
+
+    var failHandler = function(err) {
+      btn.innerText = "Simpan Nota";
+      btn.disabled = false;
+      showAppAlert("Terjadi kesalahan saat menyimpan nota: " + (err && err.message ? err.message : err), "error", "Gagal Menyimpan");
+    };
+
+    if (rowIndex === "") {
+      google.script.run.withSuccessHandler(callback).withFailureHandler(failHandler).tambahNotaPenjualan(noNota, tanggal, pelanggan, carabayar, detailJSON, grandTotal, catatan, statusNota, potonganJSON, currentUserName, currentUserRole);
+    } else {
+      google.script.run.withSuccessHandler(callback).withFailureHandler(failHandler).editNotaPenjualan(parseInt(rowIndex), noNota, tanggal, pelanggan, carabayar, detailJSON, grandTotal, catatan, statusNota, potonganJSON, currentUserName, currentUserRole);
+    }
+  }
+
+  function hapusDataNotaJual(index) {
+    document.getElementById('hapus-row-index-notajual').value = index;
+    document.getElementById('modal-hapus-notajual').style.display = 'flex';
+  }
+
+  function tutupModalHapusNotaJual() {
+    document.getElementById('modal-hapus-notajual').style.display = 'none';
+  }
+
+  function eksekusiHapusNotaJual() {
+    var index = document.getElementById('hapus-row-index-notajual').value;
+    var btn = document.getElementById('btn-konfirm-hapus-notajual');
+    btn.innerText = "Menghapus..."; 
+    btn.disabled = true;
+    
+    google.script.run.withSuccessHandler(function(res) {
+      btn.innerText = "Ya, Hapus"; 
+      btn.disabled = false;
+      tutupModalHapusNotaJual();
+      if (res === false) {
+        showAppAlert("Gagal menghapus nota penjualan (periode kas terkunci atau data tidak ditemukan).", "error", "Gagal Menghapus");
+      } else {
+        muatDataNotaJual();
+      }
+    }).withFailureHandler(function(err) {
+      btn.innerText = "Ya, Hapus";
+      btn.disabled = false;
+      tutupModalHapusNotaJual();
+      showAppAlert("Gagal menghapus nota: " + (err && err.message ? err.message : err), "error", "Gagal Menghapus");
+    }).hapusNotaPenjualan(parseInt(index), currentUserName, currentUserRole);
+  }
+
+  function toggleTanggalLunas(nilaiCaraBayarPreset) {
+    var st = document.getElementById('input-status-jual').value;
+    var divLunas = document.getElementById('div-status-lunas');
+    var inputTglLunas = document.getElementById('input-tanggallunas-jual');
+    var divCaraBayar = document.getElementById('div-carabayar-jual');
+    var divTitip = document.getElementById('div-nominal-titip');
+
+    updateOpsiCaraBayar(st, nilaiCaraBayarPreset);
+
+    if (divCaraBayar) divCaraBayar.style.display = 'block';
+
+    if (st === 'Lunas') {
+      if (divLunas) divLunas.style.display = 'block';
+      if (divTitip) divTitip.style.display = 'none';
+      if (!inputTglLunas.value) {
+        var today = new Date();
+        inputTglLunas.value = new Date(today.getTime() - (today.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+      }
+    } else if (st === 'Titip') {
+      if (divTitip) divTitip.style.display = 'block';
+      if (divLunas) divLunas.style.display = 'none';
+      inputTglLunas.value = '';
+    } else { // Belum Lunas
+      if (divLunas) divLunas.style.display = 'none';
+      if (divTitip) divTitip.style.display = 'none';
+      inputTglLunas.value = '';
+      var elTitip = document.getElementById('input-nominal-titip');
+      if (elTitip) elTitip.value = '';
+    }
+
+    toggleStatusTempo();
+    hitungGrandTotal();
+  }
+
+  function getBulanSekarangStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function bukaModalRingkasanPenjualan() {
+    var m1 = document.getElementById('filter-jual-mulai');
+    var m2 = document.getElementById('filter-jual-selesai');
+    if (!m1.value) {
+      var bln = getBulanSekarangStr();
+      m1.value = bln;
+      m2.value = bln;
+    }
+    renderRingkasanPenjualanData();
+    document.getElementById('modal-ringkasan-penjualan').style.display = 'flex';
+  }
+
+  function tutupModalRingkasanPenjualan() {
+    document.getElementById('modal-ringkasan-penjualan').style.display = 'none';
+  }
+
+  function pilihBulanIniRingkasanJual() {
+    var bln = getBulanSekarangStr();
+    document.getElementById('filter-jual-mulai').value = bln;
+    document.getElementById('filter-jual-selesai').value = bln;
+    renderRingkasanPenjualanData();
+  }
+
+  function pilihSemuaPeriodeRingkasanJual() {
+    document.getElementById('filter-jual-mulai').value = '';
+    document.getElementById('filter-jual-selesai').value = '';
+    var st = document.getElementById('filter-jual-status');
+    if (st) st.value = 'Semua';
+    renderRingkasanPenjualanData();
+  }
+
+  function renderRingkasanPenjualanData() {
+    var mulai = document.getElementById('filter-jual-mulai').value;
+    var selesai = document.getElementById('filter-jual-selesai').value;
+    var filterStatus = document.getElementById('filter-jual-status') ? document.getElementById('filter-jual-status').value : 'Semua';
+
+    if (mulai && !selesai) selesai = mulai;
+    if (!mulai && selesai) mulai = selesai;
+    if (mulai && selesai && selesai < mulai) selesai = mulai;
+
+    var lblPeriode = 'Semua Periode Transaksi';
+    if (mulai && selesai) {
+      lblPeriode = (mulai === selesai) ? `Periode: ${mulai}` : `Periode: ${mulai} s/d ${selesai}`;
+    }
+    if (filterStatus !== 'Semua') lblPeriode += ` | Status: ${filterStatus}`;
+    document.getElementById('label-periode-ringkasan-jual').innerText = lblPeriode;
+
+    var totalOmset = 0;
+    var totalYard = 0;
+    var totalPcs = 0;
+    var totalNota = 0;
+    var mapBarang = {};
+
+    dataNotaJualList.forEach(function(row) {
+      var tglRaw = (row[1] || '').toString().trim();
+      var statusNota = (row[7] || 'Belum Lunas').trim();
+
+      if (filterStatus !== 'Semua' && statusNota.toLowerCase() !== filterStatus.toLowerCase()) return;
+
+      var tglKey = '';
+      if (tglRaw.includes('-')) tglKey = tglRaw.substring(0, 7);
+      else if (tglRaw.includes('/')) {
+        var parts = tglRaw.split('/');
+        if (parts.length === 3) tglKey = parts[2] + '-' + parts[1].padStart(2, '0');
+      }
+
+      if (mulai && selesai && (tglKey < mulai || tglKey > selesai)) return;
+
+      totalNota++;
+      var grandTotalNota = AppUtils.parseNumber(row[4]);
+      totalOmset += grandTotalNota;
+
+      var items = [];
+      try { items = JSON.parse(row[3]); } catch(e) {}
+
+      items.forEach(function(it) {
+        var p = parseFloat(it.pcs) || 0;
+        var y = parseFloat(it.yard) || 0;
+        var hg = parseFloat(it.harga) || 0;
+        var sub = y * hg;
+
+        totalPcs += p;
+        totalYard += y;
+
+        var key = (it.nama || 'Tanpa Nama') + ' (' + (it.warna || '-') + ')';
+        if (!mapBarang[key]) {
+          mapBarang[key] = { nama: it.nama, warna: it.warna, pcs: 0, yard: 0, omset: 0 };
+        }
+        mapBarang[key].pcs += p;
+        mapBarang[key].yard += y;
+        mapBarang[key].omset += sub;
+      });
+    });
+
+    document.getElementById('metric-jual-total-omset').innerText = 'Rp ' + totalOmset.toLocaleString('id-ID');
+    document.getElementById('metric-jual-total-yard').innerText = totalYard.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' Yd';
+    document.getElementById('metric-jual-total-pcs').innerText = totalPcs.toLocaleString('id-ID') + ' Pcs';
+    document.getElementById('metric-jual-total-nota').innerText = totalNota + ' Nota';
+
+    var tbody = document.getElementById('tabel-ringkasan-jual-body');
+    tbody.innerHTML = '';
+    var arrBarang = Object.values(mapBarang).sort((a, b) => b.omset - a.omset);
+
+    if (arrBarang.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #6c757d; padding: 20px;">Tidak ada transaksi penjualan yang cocok dengan filter.</td></tr>`;
+      return;
+    }
+
+    arrBarang.forEach(function(item, idx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align: center;">${idx + 1}</td>
+        <td><b>${item.nama}</b> <span style="color: #6c757d;">(${item.warna})</span></td>
+        <td style="text-align: right; font-weight: bold; color: #fd7e14;">${item.pcs.toLocaleString('id-ID')}</td>
+        <td style="text-align: right; font-weight: bold; color: #0d6efd;">${item.yard.toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
+        <td style="text-align: right; font-weight: bold; color: #198754;">Rp ${item.omset.toLocaleString('id-ID')}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    var trTotal = document.createElement('tr');
+    trTotal.style.background = '#eef2f7';
+    trTotal.style.fontWeight = 'bold';
+    trTotal.innerHTML = `
+      <td colspan="2" style="text-align: right;">TOTAL:</td>
+      <td style="text-align: right; color: #fd7e14;">${totalPcs.toLocaleString('id-ID')} Pcs</td>
+      <td style="text-align: right; color: #0d6efd;">${totalYard.toLocaleString('id-ID', { maximumFractionDigits: 2 })} Yd</td>
+      <td style="text-align: right; color: #198754;">Rp ${totalOmset.toLocaleString('id-ID')}</td>`;
+    tbody.appendChild(trTotal);
+  }
+
+  function renderCanvasRingkasan(callback) {
+    var element = document.getElementById('capture-area-ringkasan');
+    if (typeof html2canvas !== 'function') {
+      showAppAlert("Pustaka gambar belum siap. Refresh browser Anda.", "error", "Gagal Ekspor");
+      return;
+    }
+    var namaFile = 'Ringkasan_Penjualan_KDH_' + (new Date().toISOString().split('T')[0]) + '.png';
+
+    var targetWidth = 794;
+    var targetHeight = 1123;
+    var bgWarna = window.getComputedStyle(element).backgroundColor || '#ffffff';
+
+    var clone = element.cloneNode(true);
+    clone.style.width = targetWidth + 'px';
+    clone.style.minHeight = targetHeight + 'px';
+    clone.style.boxSizing = 'border-box';
+    clone.style.margin = '0';
+    clone.style.padding = '35px 30px';
+    clone.style.position = 'fixed';
+    clone.style.left = '-9999px';
+    clone.style.top = '0';
+    clone.style.zIndex = '-9999';
+    clone.style.backgroundColor = '#ffffff';
+    document.body.appendChild(clone);
+
+    html2canvas(clone, { 
+      scale: 2, 
+      width: targetWidth, 
+      height: targetHeight, 
+      backgroundColor: bgWarna, 
+      useCORS: true 
+    }).then(function(canvas) {
+      document.body.removeChild(clone);
+      callback(canvas, namaFile);
+    }).catch(function(err) {
+      if (document.body.contains(clone)) document.body.removeChild(clone);
+      showAppAlert("Gagal memproses gambar ringkasan: " + err.message, "error", "Gagal Ekspor");
+    });
+  }
+
+  function bagikanRingkasanPenjualan() {
+    var btn = document.getElementById('btn-share-ringkasan-png');
+    btn.innerText = "Menyiapkan...";
+    btn.disabled = true;
+
+    renderCanvasRingkasan(function(canvas, namaFile) {
+      canvas.toBlob(function(blob) {
+        btn.innerHTML = '<i class="fi fi-rr-share"></i> Bagikan Ringkasan';
+        btn.disabled = false;
+        if (!blob) {
+          showAppAlert("Gagal menghasilkan file gambar.", "error", "Gagal");
+          return;
+        }
+        var fileGambar = new File([blob], namaFile, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [fileGambar] })) {
+          navigator.share({ files: [fileGambar] }).catch(err => {
+            if (err.name !== 'AbortError') console.log("Share batal/gagal: " + err.message);
+          });
+        } else {
+          showAppAlert("Fitur bagikan langsung tidak didukung browser ini. Silakan gunakan tombol 'Simpan Gambar' untuk mengunduh.", "info", "Info Perangkat");
+        }
+      }, 'image/png');
+    });
+  }
+
+  function downloadRingkasanPenjualanPNG() {
+    var btn = document.getElementById('btn-download-ringkasan-png');
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    renderCanvasRingkasan(function(canvas, namaFile) {
+      btn.innerHTML = '<i class="fi fi-rr-download"></i> Simpan Gambar';
+      btn.disabled = false;
+      var link = document.createElement('a');
+      link.download = namaFile;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+
+  var currentSelectedNotaRow = null;
+
+  // ============================================================
+  // PRATINJAU NOTA PENJUALAN MODEL FAKTUR FISIK (A5 LANDSCAPE)
+  // DINAMIS: UKURAN FONT & PADDING MENYESUAIKAN BANYAK/SEDIKITNYA BARANG
+  // ============================================================
+  function bukaModalCetakNota(index) {
+    var row = dataNotaJualList[index];
+    if (!row) return;
+
+    currentSelectedNotaRow = row;
+    var noNota = row[0] || '-';
+    var tglRaw = row[1] || '-';
+    var tglIndo = formatTanggalIndo(tglRaw);
+    var pelanggan = row[2] || '-';
+    var details = [];
+    try { details = JSON.parse(row[3]); } catch(e) {}
+    var grandTotalAwal = AppUtils.parseNumber(row[4]);
+    var caraBayar = row[5] || 'Cash';
+    var catatan = row[6] || '-';
+    var status = (row[7] || 'Belum Lunas').trim();
+
+    var potonganData = null;
+    if (row[8]) { try { potonganData = JSON.parse(row[8]); } catch(e) {} }
+
+    document.getElementById('nota-preview-nonota').innerText = '#' + noNota;
+    document.getElementById('nota-preview-tanggal').innerText = tglIndo;
+    document.getElementById('nota-preview-pelanggan').innerText = pelanggan;
+    document.getElementById('nota-preview-carabayar').innerText = caraBayar;
+    document.getElementById('nota-preview-catatan').innerText = catatan;
+
+    var paper = document.getElementById('nota-print-paper');
+    var watermark = document.getElementById('nota-preview-watermark');
+
+    if (status.toLowerCase() === 'lunas') {
+      paper.style.backgroundColor = '#ffffff'; 
+      watermark.innerText = 'LUNAS';
+      watermark.style.color = '#198754';
+    } else {
+      paper.style.backgroundColor = '#fff7f8'; 
+      watermark.innerText = 'BELUM LUNAS';
+      watermark.style.color = '#dc3545';
+    }
+    watermark.style.display = 'block';
+
+    var tempoRow = document.getElementById('nota-preview-tempo-row');
+    var wrapToggleJT = document.getElementById('wrap-toggle-jatuhtempo');
+    var chkToggleJT = document.getElementById('toggle-preview-jatuhtempo');
+    var hasJatuhTempo = Boolean((caraBayar === 'Tempo' || status.toLowerCase() === 'titip') && potonganData && potonganData.jatuhTempo);
+
+    if (hasJatuhTempo) {
+      document.getElementById('nota-preview-tempo').innerText = formatTanggalIndo(potonganData.jatuhTempo);
+      if (wrapToggleJT) wrapToggleJT.style.display = 'inline-flex';
+      if (chkToggleJT) chkToggleJT.checked = true;
+      tempoRow.style.display = 'block';
+    } else {
+      if (wrapToggleJT) wrapToggleJT.style.display = 'none';
+      tempoRow.style.display = 'none';
+    }
+
+    if ((caraBayar === 'Tempo' || status.toLowerCase() === 'titip') && potonganData && potonganData.jatuhTempo) {
+      tempoRow.style.display = 'block';
+      document.getElementById('nota-preview-tempo').innerText = formatTanggalIndo(potonganData.jatuhTempo);
+    } else {
+      tempoRow.style.display = 'none';
+    }
+
+    var lunasRow = document.getElementById('nota-preview-lunas-row');
+    if (status.toLowerCase() === 'lunas') {
+      var tglLunasVal = (potonganData && potonganData.tanggalLunas) ? potonganData.tanggalLunas : tglRaw;
+      if (lunasRow) {
+        lunasRow.style.display = 'block';
+        document.getElementById('nota-preview-tanggallunas').innerText = formatTanggalIndo(tglLunasVal);
+      }
+    } else {
+      if (lunasRow) lunasRow.style.display = 'none';
+    }
+
+    // HITUNG TOTAL BARIS RIIL (TERMASUK PECAHAN ROLL LEBIH DARI 10)
+    var totalBarisTabel = 0;
+    details.forEach(function(item) {
+      var rolls = (item.rincianYard && Array.isArray(item.rincianYard))
+        ? item.rincianYard.filter(function(v) { return v !== null && v !== "" && !isNaN(v); })
+        : [];
+      totalBarisTabel += Math.max(1, Math.ceil(rolls.length / 10));
+    });
+
+    var isBanyak = (totalBarisTabel >= 8);
+    var isSedang = (totalBarisTabel >= 5 && totalBarisTabel < 8);
+
+    // 1. Spasi & Padding Kertas A5 (Simetris Atas-Bawah-Kiri-Kanan)
+    paper.style.padding = isBanyak ? "10px" : (isSedang ? "14px" : "20px");
+    watermark.style.fontSize = isBanyak ? "42px" : "52px";
+
+    // 2. Kop Toko
+    var kopEl = document.getElementById('nota-preview-kop');
+    if (kopEl) kopEl.style.padding = isBanyak ? "0 0 2px 0" : (isSedang ? "1px 0 5px 0" : "2px 0 10px 0");
+    
+    var kopBadge = document.getElementById('nota-preview-kop-badge');
+    if (kopBadge) {
+      kopBadge.style.fontSize = isBanyak ? "18px" : (isSedang ? "20px" : "24px");
+      kopBadge.style.padding = isBanyak ? "1px 6px" : "2px 10px";
+    }
+    
+    var kopTitle = document.getElementById('nota-preview-kop-title');
+    if (kopTitle) kopTitle.style.fontSize = isBanyak ? "18px" : (isSedang ? "20px" : "24px");
+    
+    var kopSub = document.getElementById('nota-preview-kop-sub');
+    if (kopSub) {
+      kopSub.style.fontSize = isBanyak ? "9.5px" : (isSedang ? "10px" : "11px");
+      kopSub.style.marginTop = isBanyak ? "2px" : "5px";
+    }
+
+    var kopDivider = document.getElementById('nota-preview-kop-divider');
+    if (kopDivider) kopDivider.style.marginBottom = isBanyak ? "6px" : (isSedang ? "8px" : "12px");
+
+    // 3. Info Nota & Pelanggan
+    var infoRow = document.getElementById('nota-preview-info-row');
+    if (infoRow) {
+      infoRow.style.fontSize = isBanyak ? "10px" : (isSedang ? "11px" : "12px");
+      infoRow.style.paddingBottom = isBanyak ? "4px" : "8px";
+      infoRow.style.marginBottom = isBanyak ? "5px" : "10px";
+      infoRow.style.lineHeight = isBanyak ? "1.3" : "1.5";
+    }
+
+    // 4. Header Tabel
+    var thTopCells = document.querySelectorAll('#nota-preview-table thead tr:first-child th');
+    thTopCells.forEach(function(th) {
+      th.style.padding = isBanyak ? "2.5px 2px" : (isSedang ? "4px 3px" : "6px 4px");
+      th.style.fontSize = isBanyak ? "9.5px" : (isSedang ? "10px" : "11px");
+    });
+
+    var thSubCells = document.querySelectorAll('#nota-preview-table thead tr:nth-child(2) th');
+    thSubCells.forEach(function(th) {
+      th.style.padding = isBanyak ? "1.5px 1px" : (isSedang ? "2.5px 1px" : "3px 1px");
+      th.style.fontSize = isBanyak ? "8.5px" : (isSedang ? "9px" : "10px");
+    });
+
+    // 5. Render Baris Body Tabel
+    var tbody = document.getElementById('nota-preview-items-body');
+    tbody.innerHTML = '';
+    var totalPcs = 0;
+    var totalYard = 0;
+    var subtotalMurni = 0;
+
+    var rowPadY = isBanyak ? "1.5px" : (isSedang ? "3px" : "4px");
+    var rowPadX = isBanyak ? "2px" : "4px";
+    var bodyFontSize = isBanyak ? "9px" : (isSedang ? "10px" : "11px");
+    var subBodyFontSize = isBanyak ? "8px" : (isSedang ? "9px" : "10px");
+
+    var itemCounter = 0;
+    details.forEach(function(item) {
+      itemCounter++;
+      var pc = parseFloat(item.pcs) || 0;
+      var yd = parseFloat(item.yard) || 0;
+      var hg = parseFloat(item.harga) || 0;
+      var ttl = yd * hg;
+
+      totalPcs += pc;
+      totalYard += yd;
+      subtotalMurni += ttl;
+
+      var rolls = (item.rincianYard && Array.isArray(item.rincianYard))
+        ? item.rincianYard.filter(function(v) { return v !== null && v !== "" && !isNaN(v); })
+        : [];
+
+      var chunkSize = 10;
+      var chunks = [];
+      if (rolls.length === 0) {
+        chunks.push([]);
+      } else {
+        for (var c = 0; c < rolls.length; c += chunkSize) {
+          chunks.push(rolls.slice(c, c + chunkSize));
+        }
+      }
+
+      var numChunks = chunks.length;
+      var tr = document.createElement('tr');
+      tr.style.cssText = "text-align: center; vertical-align: middle;";
+
+      var cellYardHtml = "";
+      for (var col = 0; col < 10; col++) {
+        if (numChunks === 1) {
+          var valCol = (chunks[0][col] !== undefined && chunks[0][col] !== null) ? chunks[0][col] : "";
+          cellYardHtml += `<td style="border: 1px solid #000; padding: ${rowPadY} 1px; font-weight: ${valCol ? 'bold' : 'normal'}; font-size: ${subBodyFontSize}; vertical-align: middle;">${valCol}</td>`;
+        } else {
+          var innerDivs = "";
+          for (var cIdx = 0; cIdx < numChunks; cIdx++) {
+            var valC = (chunks[cIdx][col] !== undefined && chunks[cIdx][col] !== null) ? chunks[cIdx][col] : "&nbsp;";
+            var bBottom = (cIdx < numChunks - 1) ? "border-bottom: 1px solid #000;" : "";
+            innerDivs += `<div style="padding: ${rowPadY} 0; line-height: 1.35; ${bBottom} font-weight: ${valC !== '&nbsp;' ? 'bold' : 'normal'}; font-size: ${subBodyFontSize};">${valC}</div>`;
+          }
+          cellYardHtml += `<td style="border: 1px solid #000; padding: 0; vertical-align: middle;">${innerDivs}</td>`;
+        }
+      }
+
+      var banyaknyaTeks = `<b>${pc}</b> Pcs<br><span style="font-size: ${subBodyFontSize}; color: #444;">${yd.toLocaleString('id-ID', { maximumFractionDigits: 1 })} Yd</span>`;
+      // Gunakan nama inisial jika ada, jika tidak ada tetap gunakan nama asli barang
+      var namaTampilNota = (item.inisial && item.inisial.trim() !== '') ? item.inisial.trim() : item.nama;
+      var namaDanWarna = `<b>${namaTampilNota}</b> <span style="color: #495057;">(${item.warna})</span>`;
+
+      tr.innerHTML = `
+        <td style="border: 1px solid #000; padding: ${rowPadY} 2px; font-size: ${bodyFontSize}; vertical-align: middle;">${itemCounter}</td>
+        <td style="border: 1px solid #000; padding: ${rowPadY} ${rowPadX}; text-align: left; font-size: ${bodyFontSize}; vertical-align: middle;">${namaDanWarna}</td>
+        <td style="border: 1px solid #000; padding: ${rowPadY} 2px; font-size: ${bodyFontSize}; vertical-align: middle;">${banyaknyaTeks}</td>
+        ${cellYardHtml}
+        <td style="border: 1px solid #000; padding: ${rowPadY} ${rowPadX}; text-align: right; font-size: ${bodyFontSize}; vertical-align: middle;">${hg.toLocaleString('id-ID')}</td>
+        <td style="border: 1px solid #000; padding: ${rowPadY} ${rowPadX}; text-align: right; font-weight: bold; font-size: ${bodyFontSize}; vertical-align: middle;">${ttl.toLocaleString('id-ID')}</td>
+      `;
+
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('nota-preview-total-pcs').innerText = totalPcs.toLocaleString('id-ID');
+    document.getElementById('nota-preview-total-yard').innerText = totalYard.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+
+    // 6. Atur Tampilan Baris Footer Tabel (Potongan di atas Jumlah Rp)
+    var tfootPadY = isBanyak ? "3px" : (isSedang ? "4px" : "5px");
+    var tfootPadX = isBanyak ? "6px" : "8px";
+    var tfootFontSize = isBanyak ? "9.5px" : (isSedang ? "10.5px" : "11px");
+    var grandTotalFontSize = isBanyak ? "11px" : (isSedang ? "12px" : "12.5px");
+
+    var diskonRow = document.getElementById('nota-preview-diskon-row');
+    if (potonganData && potonganData.totalDiskon > 0) {
+      diskonRow.style.display = 'table-row';
+      var tipeLabel = potonganData.tipe === 'Yard' ? `Potongan (${potonganData.nilai}/Yd):` : 'Potongan Diskon:';
+      document.getElementById('nota-preview-diskon-label').innerText = tipeLabel;
+      document.getElementById('nota-preview-diskon-val').innerText = Number(potonganData.totalDiskon).toLocaleString('id-ID');
+    } else {
+      diskonRow.style.display = 'none';
+    }
+
+    var titipRow = document.getElementById('nota-preview-titip-row');
+    var nominalTitip = (potonganData && potonganData.nominalTitip) ? parseFloat(potonganData.nominalTitip) || 0 : 0;
+    var grandTotalFinal = grandTotalAwal;
+
+    if (status.toLowerCase() === 'titip' && nominalTitip > 0) {
+      titipRow.style.display = 'table-row';
+      document.getElementById('nota-preview-titip-val').innerText = nominalTitip.toLocaleString('id-ID');
+      grandTotalFinal = Math.max(0, grandTotalAwal - nominalTitip);
+      document.getElementById('nota-preview-grandtotal-label').innerText = 'Sisa Tagihan (Jumlah Rp.):';
+    } else {
+      titipRow.style.display = 'none';
+      document.getElementById('nota-preview-grandtotal-label').innerText = 'Jumlah Rp.';
+    }
+
+    var tfootCells = document.querySelectorAll('#nota-preview-table tfoot td');
+    tfootCells.forEach(function(td) {
+      td.style.padding = `${tfootPadY} ${tfootPadX}`;
+      td.style.fontSize = tfootFontSize;
+    });
+
+    var grandEl = document.getElementById('nota-preview-grandtotal');
+    if (grandEl && grandEl.parentElement) {
+      grandEl.parentElement.style.fontSize = grandTotalFontSize;
+    }
+    grandEl.innerText = grandTotalFinal.toLocaleString('id-ID');
+
+    // 7. Atur Footer Bawah (Tanda Terima, Perhatian, Hormat Kami)
+    var footerEl = document.getElementById('nota-preview-footer');
+    if (footerEl) {
+      footerEl.style.paddingTop = isBanyak ? "6px" : (isSedang ? "10px" : "15px");
+      footerEl.style.fontSize = isBanyak ? "9.5px" : (isSedang ? "10.5px" : "11px");
+    }
+
+    var ttdKiri = document.getElementById('nota-ttd-space-kiri');
+    if (ttdKiri) ttdKiri.style.marginTop = isBanyak ? "22px" : (isSedang ? "34px" : "48px");
+
+    var ttdKanan = document.getElementById('nota-ttd-space-kanan');
+    if (ttdKanan) ttdKanan.style.marginTop = "0px";
+
+    var stempelBox = document.getElementById('nota-stempel-box');
+    if (stempelBox) {
+      stempelBox.style.height = isBanyak ? "26px" : (isSedang ? "36px" : "48px");
+      var cap = stempelBox.querySelector('div');
+      if (cap) {
+        cap.style.fontSize = isBanyak ? "8.5px" : (isSedang ? "9px" : "10px");
+        cap.style.padding = isBanyak ? "1px 6px" : "2px 8px";
+      }
+    }
+
+    var boxPerhatian = document.getElementById('nota-box-perhatian');
+    if (boxPerhatian) {
+      boxPerhatian.style.padding = isBanyak ? "3px 6px" : (isSedang ? "4px 8px" : "6px 10px");
+      var pTitle = boxPerhatian.querySelector('.perhatian-title');
+      if (pTitle) pTitle.style.fontSize = isBanyak ? "9px" : (isSedang ? "9.5px" : "10.5px");
+      var pSub = boxPerhatian.querySelector('.perhatian-sub');
+      if (pSub) pSub.style.fontSize = isBanyak ? "8px" : (isSedang ? "8.5px" : "9px");
+    }
+
+    var catatanWrapper = document.getElementById('nota-preview-catatan-wrapper');
+    if (catatanWrapper) {
+      catatanWrapper.style.fontSize = isBanyak ? "8.5px" : (isSedang ? "9.5px" : "10px");
+      catatanWrapper.style.marginTop = isBanyak ? "2px" : "5px";
+    }
+
+    document.getElementById('modal-cetak-nota-view').style.display = 'flex';
+    requestAnimationFrame(aturSkalaNotaMobile);
+    setTimeout(aturSkalaNotaMobile, 50);
+  }
+
+  function tutupModalCetakNota() {
+    document.getElementById('modal-cetak-nota-view').style.display = 'none';
+  }
+
+  function togglePreviewJatuhTempo() {
+    var chk = document.getElementById('toggle-preview-jatuhtempo');
+    var tempoRow = document.getElementById('nota-preview-tempo-row');
+    if (!chk || !tempoRow) return;
+    tempoRow.style.display = chk.checked ? 'block' : 'none';
+  }
+
+  // ============================================================
+  // RENDER CANVAS A5 LANDSCAPE (842 x 595 px) DENGAN AUTO-SCALE SAFEGUARD
+  // ============================================================
+  function renderCanvasNota(callback) {
+    var element = document.getElementById('nota-print-paper');
+    if (typeof html2canvas !== 'function') {
+      showAppAlert("Pustaka export gambar belum siap. Silakan refresh browser Anda.", "error", "Gagal Ekspor");
+      return;
+    }
+
+    var noNotaNama = (currentSelectedNotaRow && currentSelectedNotaRow[0]) ? currentSelectedNotaRow[0] : 'Nota';
+    var bgWarna = window.getComputedStyle(element).backgroundColor || '#ffffff';
+    
+    // Dimensi Standar Proporsional A5 Landscape (210mm x 148mm = 842px x 595px)
+    var targetWidth = 842;
+    var targetHeight = 595;
+
+    var clone = element.cloneNode(true);
+    clone.style.transform = 'none';
+    clone.style.webkitTextSizeAdjust = '100%';
+    clone.style.textSizeAdjust = '100%';
+    clone.style.width = targetWidth + 'px';
+    clone.style.height = targetHeight + 'px';
+    clone.style.minHeight = targetHeight + 'px';
+    clone.style.maxHeight = targetHeight + 'px';
+    clone.style.boxSizing = 'border-box';
+    clone.style.margin = '0';
+    clone.style.position = 'fixed';
+    clone.style.left = '-9999px';
+    clone.style.top = '0';
+    clone.style.zIndex = '-9999';
+    clone.style.display = 'flex';
+    clone.style.flexDirection = 'column';
+    clone.style.justifyContent = 'space-between';
+
+    document.body.appendChild(clone);
+
+    // Proteksi Auto-Scale jika konten melebihi batas 595px
+    var innerWrap = clone.querySelector('#nota-preview-inner-wrap');
+    if (innerWrap && clone.scrollHeight > targetHeight) {
+      var padV = (parseFloat(window.getComputedStyle(clone).paddingTop) || 0) + (parseFloat(window.getComputedStyle(clone).paddingBottom) || 0);
+      var maxAllowed = targetHeight - padV;
+      var currentContentH = innerWrap.scrollHeight;
+      if (currentContentH > maxAllowed) {
+        var ratio = maxAllowed / currentContentH;
+        innerWrap.style.transformOrigin = 'top center';
+        innerWrap.style.transform = 'scale(' + ratio.toFixed(3) + ')';
+      }
+    }
+
+    html2canvas(clone, { 
+      scale: 2, 
+      width: targetWidth, 
+      height: targetHeight,
+      windowWidth: 1200,
+      backgroundColor: bgWarna, 
+      useCORS: true 
+    }).then(function(canvas) {
+      document.body.removeChild(clone);
+      callback(canvas, noNotaNama);
+    }).catch(function(err) {
+      if (document.body.contains(clone)) document.body.removeChild(clone);
+      showAppAlert("Gagal memproses gambar nota: " + err.message, "error", "Gagal Ekspor");
+    });
+  }
+
+  // ============================================================
+  // BAGIKAN NOTA
+  // ============================================================
+  function bagikanNotaGambar() {
+    var btn = document.getElementById('btn-share-nota-png');
+    btn.innerText = "Menyiapkan...";
+    btn.disabled = true;
+
+    renderCanvasNota(function(canvas, noNotaNama) {
+      canvas.toBlob(function(blob) {
+        btn.innerHTML = '<i class="fi fi-rr-share"></i> Bagikan Nota';
+        btn.disabled = false;
+        if (!blob) {
+          showAppAlert("Gagal menghasilkan file gambar nota.", "error", "Gagal");
+          return;
+        }
+
+        var namaFile = 'Nota_KDH_' + noNotaNama + '.png';
+        var fileNota = new File([blob], namaFile, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [fileNota] })) {
+          navigator.share({
+            files: [fileNota],
+            title: 'Nota Penjualan #' + noNotaNama,
+            text: 'Berikut Nota Penjualan KDH Jaya Textile #' + noNotaNama
+          }).catch(err => {
+            if (err.name !== 'AbortError') console.log("Share batal/gagal: " + err.message);
+          });
+        } else {
+          var link = document.createElement('a');
+          link.download = namaFile;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showAppAlert("Perangkat tidak mendukung bagikan langsung, nota otomatis disimpan ke perangkat.", "info", "Info Perangkat");
+        }
+      }, 'image/png');
+    });
+  }
+
+  // ============================================================
+  // UNDUH NOTA SEBAGAI PNG
+  // ============================================================
+  function downloadNotaSebagaiPNG() {
+    var btn = document.getElementById('btn-download-nota-png');
+    btn.innerText = "Menyimpan...";
+    btn.disabled = true;
+
+    renderCanvasNota(function(canvas, noNotaNama) {
+      btn.innerHTML = '<i class="fi fi-rr-download"></i> Simpan Gambar';
+      btn.disabled = false;
+      var link = document.createElement('a');
+      link.download = 'Nota_KDH_' + noNotaNama + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+
+  // Fungsi penyesuaian skala nota otomatis khusus layar HP (Full View Tanpa Terpotong)
+  function aturSkalaNotaMobile() {
+    var paper = document.getElementById('nota-print-paper');
+    var wrapper = document.getElementById('nota-scale-wrapper');
+    if (!paper || !wrapper) return;
+
+    var modalContent = wrapper.closest('.modal-content');
+    var cs = modalContent ? window.getComputedStyle(modalContent) : null;
+    var padH = cs ? (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) : 40;
+    var availWidth = modalContent ? (modalContent.clientWidth - padH) : (window.innerWidth - 24);
+    if (availWidth <= 0) availWidth = window.innerWidth - 24;
+
+    if (availWidth < 842) {
+      var scale = availWidth / 842;
+
+      wrapper.style.position = 'relative';
+      wrapper.style.width = (842 * scale) + 'px';
+      wrapper.style.height = (595 * scale) + 'px';
+      wrapper.style.margin = '0 auto';
+      wrapper.style.overflow = 'hidden';
+      wrapper.style.display = 'block';
+
+      paper.style.position = 'absolute';
+      paper.style.top = '0';
+      paper.style.left = '0';
+      paper.style.transformOrigin = '0 0';
+      paper.style.webkitTransformOrigin = '0 0';
+      paper.style.transform = 'scale(' + scale + ')';
+      paper.style.webkitTransform = 'scale(' + scale + ')';
+      paper.style.width = '842px';
+      paper.style.minWidth = '842px';
+      paper.style.maxWidth = '842px';
+      paper.style.height = '595px';
+      paper.style.minHeight = '595px';
+      paper.style.maxHeight = '595px';
+      paper.style.margin = '0';
+    } else {
+      wrapper.style.position = 'static';
+      wrapper.style.width = '100%';
+      wrapper.style.height = 'auto';
+      wrapper.style.margin = '0';
+      wrapper.style.overflow = 'visible';
+      wrapper.style.display = 'block';
+
+      paper.style.position = 'relative';
+      paper.style.top = 'auto';
+      paper.style.left = 'auto';
+      paper.style.transform = 'none';
+      paper.style.webkitTransform = 'none';
+      paper.style.transformOrigin = 'top center';
+      paper.style.width = '842px';
+      paper.style.minWidth = '842px';
+      paper.style.maxWidth = '842px';
+      paper.style.height = '595px';
+      paper.style.margin = '0 auto';
+    }
+  }
+
+  // Panggil saat layar di-rotate / di-resize
+  window.addEventListener('resize', function() {
+    var modal = document.getElementById('modal-cetak-nota-view');
+    if (modal && modal.style.display === 'flex') {
+      aturSkalaNotaMobile();
+    }
+  });
+</script>
